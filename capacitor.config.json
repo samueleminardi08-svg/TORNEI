@@ -1,0 +1,27 @@
+{
+  "appId": "com.tornei.multisport",
+  "appName": "TORNEI",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#0A0C10"
+  },
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0A0C10",
+    "preferredContentMode": "mobile"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 900,
+      "launchAutoHide": true,
+      "backgroundColor": "#0A0C10",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#0A0C10"
+    }
+  }
+}
