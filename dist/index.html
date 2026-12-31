@@ -3491,6 +3491,13 @@ class App {
       if (container.firstChild) container.insertBefore(thumb, container.firstChild);
       else container.appendChild(thumb);
     }
+    if (!container._lgResizeObs && typeof ResizeObserver === 'function') {
+      var selfRef = this;
+      container._lgResizeObs = new ResizeObserver(function() {
+        selfRef._syncLiquidTrack(container, activeSelector, true);
+      });
+      container._lgResizeObs.observe(container);
+    }
     container.classList.add('lg-has-thumb');
     var x = activeEl.offsetLeft;
     var y = activeEl.offsetTop;
