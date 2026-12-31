@@ -329,8 +329,6 @@
       padding: 0 9px;
       border-radius: 999px;
       background: linear-gradient(180deg, var(--glass-surface-strong) 0%, var(--glass-surface) 100%);
-      backdrop-filter: blur(14px) saturate(170%);
-      -webkit-backdrop-filter: blur(14px) saturate(170%);
       color: var(--text-primary);
       border: 1px solid var(--glass-border);
       font-size: 0.74rem;
@@ -368,7 +366,6 @@
       padding-left: calc(16px + env(safe-area-inset-left));
       padding-right: calc(16px + env(safe-area-inset-right));
       flex: 1;
-      will-change: transform, opacity;
       animation: viewFade 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     .container.view-enter-forward {
@@ -597,16 +594,14 @@
     .add-player-form input { margin-bottom: 0; flex: 1; }
     .add-player-form button { width: auto; padding: 0 20px; flex-shrink: 0; border-radius: var(--radius-md); }
 
-    /* Buttons — Translucent Liquid Glass Surface */
+    /* Buttons — Translucent Liquid Glass Surface (No nested backdrop-filter to prevent compositor flicker) */
     button {
       position: relative;
       overflow: hidden;
       isolation: isolate;
       background:
         linear-gradient(155deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.06) 46%, rgba(0, 0, 0, 0.06) 100%),
-        rgba(var(--accent-rgb), 0.80);
-      backdrop-filter: blur(16px) saturate(200%);
-      -webkit-backdrop-filter: blur(16px) saturate(200%);
+        rgba(var(--accent-rgb), 0.82);
       color: var(--accent-fg);
       border: 1px solid rgba(255, 255, 255, 0.34);
       padding: 13px 18px;
@@ -617,7 +612,7 @@
       cursor: pointer;
       width: 100%;
       box-shadow: var(--shadow-accent), inset 0 1px 1px var(--glass-rim-accent), inset 0 -1px 1px rgba(0, 0, 0, 0.14);
-      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease, background 0.24s ease, border-color 0.24s ease, box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
+      transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -626,8 +621,6 @@
     button:active { transform: scale(0.962); }
     button:disabled {
       background: var(--glass-surface);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
       color: var(--text-muted);
       border-color: var(--glass-border-subtle);
       cursor: not-allowed;
@@ -635,41 +628,31 @@
       opacity: 0.62;
     }
     .btn-secondary {
-      background: linear-gradient(155deg, var(--glass-surface-strong) 0%, var(--glass-surface) 52%, rgba(255, 255, 255, 0.04) 100%);
-      backdrop-filter: blur(18px) saturate(185%);
-      -webkit-backdrop-filter: blur(18px) saturate(185%);
+      background: linear-gradient(155deg, var(--glass-surface-strong) 0%, var(--glass-surface) 52%, rgba(255, 255, 255, 0.03) 100%);
       color: var(--text-primary);
       border: 1px solid var(--glass-border);
       box-shadow: var(--glass-shadow);
     }
     .btn-ghost {
       background: var(--glass-surface);
-      backdrop-filter: blur(14px) saturate(170%);
-      -webkit-backdrop-filter: blur(14px) saturate(170%);
       color: var(--text-secondary);
       border: 1px solid var(--glass-border);
       box-shadow: inset 0 1px 0 var(--glass-rim);
     }
     .btn-danger {
-      background: linear-gradient(155deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.04) 50%, rgba(0, 0, 0, 0.08) 100%), rgba(255, 69, 58, 0.80);
-      backdrop-filter: blur(16px) saturate(190%);
-      -webkit-backdrop-filter: blur(16px) saturate(190%);
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.04) 50%, rgba(0, 0, 0, 0.08) 100%), rgba(255, 69, 58, 0.82);
       color: #FFFFFF;
       border: 1px solid rgba(255, 255, 255, 0.30);
       box-shadow: 0 6px 20px rgba(255, 69, 58, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.46);
     }
     .btn-danger-soft {
       background: linear-gradient(155deg, rgba(255, 69, 58, 0.16) 0%, rgba(255, 69, 58, 0.07) 100%);
-      backdrop-filter: blur(16px) saturate(175%);
-      -webkit-backdrop-filter: blur(16px) saturate(175%);
       color: var(--danger-color);
       border: 1px solid rgba(255, 69, 58, 0.34);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
     }
     .btn-success {
-      background: linear-gradient(155deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.04) 50%, rgba(0, 0, 0, 0.06) 100%), rgba(34, 197, 94, 0.80);
-      backdrop-filter: blur(16px) saturate(190%);
-      -webkit-backdrop-filter: blur(16px) saturate(190%);
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.04) 50%, rgba(0, 0, 0, 0.06) 100%), rgba(34, 197, 94, 0.82);
       color: #04160A;
       border: 1px solid rgba(255, 255, 255, 0.34);
       box-shadow: 0 6px 20px rgba(34, 197, 94, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.50);
@@ -812,8 +795,6 @@
       padding: 0 9px 0 5px;
       border-radius: 999px;
       background: linear-gradient(180deg, var(--glass-surface-strong) 0%, var(--glass-surface) 100%);
-      backdrop-filter: blur(14px) saturate(170%);
-      -webkit-backdrop-filter: blur(14px) saturate(170%);
       border: 1px solid var(--glass-border);
       color: var(--text-primary);
       font-size: 0.74rem;
@@ -883,8 +864,6 @@
       padding: 12px;
       border-radius: var(--radius-md);
       background: linear-gradient(180deg, var(--glass-surface-strong) 0%, var(--glass-surface) 100%);
-      backdrop-filter: blur(12px) saturate(160%);
-      -webkit-backdrop-filter: blur(12px) saturate(160%);
       border: 1.5px solid var(--glass-border);
       box-shadow: inset 0 1px 0 var(--glass-rim);
       margin-bottom: 8px;
@@ -1012,8 +991,6 @@
       font-size: 0.76rem;
       font-weight: 800;
       background: linear-gradient(155deg, var(--glass-surface-strong) 0%, var(--glass-surface) 100%);
-      backdrop-filter: blur(16px) saturate(185%);
-      -webkit-backdrop-filter: blur(16px) saturate(185%);
       color: var(--text-secondary);
       border: 1px solid var(--glass-border);
       box-shadow: inset 0 1px 0 var(--glass-rim);
@@ -1064,9 +1041,7 @@
       text-align: center;
       gap: 6px;
       padding: 13px 8px 11px;
-      background: linear-gradient(155deg, var(--glass-surface-strong) 0%, var(--glass-card-bg) 100%);
-      backdrop-filter: blur(18px) saturate(185%);
-      -webkit-backdrop-filter: blur(18px) saturate(185%);
+      background: linear-gradient(155deg, var(--glass-surface-strong) 0%, var(--glass-surface) 100%);
       border: 1.5px solid var(--glass-border);
       box-shadow: inset 0 1px 0 var(--glass-rim);
       border-radius: var(--radius-lg);
@@ -1194,8 +1169,6 @@
       gap: 4px;
       padding: 4px;
       background: var(--glass-tray);
-      backdrop-filter: blur(18px) saturate(180%);
-      -webkit-backdrop-filter: blur(18px) saturate(180%);
       border: 1px solid var(--glass-border);
       box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.08);
       border-radius: 15px;
@@ -1250,8 +1223,6 @@
       padding: 11px 14px;
       border-radius: var(--radius-md);
       background: linear-gradient(155deg, var(--glass-surface-strong) 0%, var(--glass-surface) 100%);
-      backdrop-filter: blur(16px) saturate(180%);
-      -webkit-backdrop-filter: blur(16px) saturate(180%);
       border: 1px solid var(--glass-border);
       box-shadow: inset 0 1px 0 var(--glass-rim);
       cursor: pointer;
@@ -1310,8 +1281,6 @@
       gap: 10px;
       padding: 9px 12px;
       background: linear-gradient(155deg, var(--glass-surface-strong) 0%, var(--glass-surface) 100%);
-      backdrop-filter: blur(16px) saturate(180%);
-      -webkit-backdrop-filter: blur(16px) saturate(180%);
       border: 1px solid var(--glass-border);
       box-shadow: inset 0 1px 0 var(--glass-rim);
       border-radius: var(--radius-md);
@@ -1338,12 +1307,11 @@
     .known-chip {
       position: relative;
       overflow: hidden;
+      isolation: isolate;
       display: inline-flex;
       align-items: center;
       gap: 6px;
       background: linear-gradient(155deg, var(--glass-surface-strong) 0%, var(--glass-surface) 100%);
-      backdrop-filter: blur(16px) saturate(180%);
-      -webkit-backdrop-filter: blur(16px) saturate(180%);
       border: 1px solid var(--glass-border);
       box-shadow: inset 0 1px 0 var(--glass-rim);
       border-radius: 999px;
@@ -1385,8 +1353,13 @@
       cursor: pointer;
       font-weight: 700;
       color: var(--text-primary);
-      background: none;
+      background: transparent;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
       border: none;
+      border-radius: 0;
+      overflow: visible;
+      isolation: auto;
       padding: 0;
       width: auto;
       font-size: 0.8rem;
@@ -1395,14 +1368,20 @@
       align-items: center;
       gap: 6px;
     }
+    .known-chip-add:active { transform: none; }
     .known-chip-del {
       cursor: pointer;
       color: var(--text-muted);
       font-size: 1.05rem;
       font-weight: 800;
       line-height: 1;
-      background: none;
+      background: transparent;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
       border: none;
+      border-radius: 0;
+      overflow: visible;
+      isolation: auto;
       padding: 0 2px;
       width: auto;
       box-shadow: none;
@@ -1422,8 +1401,6 @@
       gap: 3px;
       padding: 3px;
       background: var(--glass-tray);
-      backdrop-filter: blur(18px) saturate(180%);
-      -webkit-backdrop-filter: blur(18px) saturate(180%);
       border: 1px solid var(--glass-border);
       box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.08);
       border-radius: 999px;
@@ -2003,8 +1980,6 @@
       font-weight: 700;
       cursor: pointer;
       background: linear-gradient(180deg, var(--glass-surface-strong) 0%, var(--glass-surface) 100%);
-      backdrop-filter: blur(12px) saturate(160%);
-      -webkit-backdrop-filter: blur(12px) saturate(160%);
       color: var(--text-secondary);
       border: 1px solid var(--glass-border);
       width: auto;
@@ -2126,9 +2101,7 @@
     .overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
+      background: rgba(0, 0, 0, 0.62);
       z-index: 2000;
       display: flex;
       justify-content: center;
@@ -2169,9 +2142,7 @@
     .sheet-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.64);
-      backdrop-filter: blur(5px);
-      -webkit-backdrop-filter: blur(5px);
+      background: rgba(0, 0, 0, 0.56);
       z-index: 2100;
       display: flex;
       align-items: flex-end;
@@ -2266,8 +2237,6 @@
       padding: 12px 14px;
       border-radius: var(--radius-md);
       background: linear-gradient(155deg, var(--glass-surface-strong) 0%, var(--glass-surface) 58%, rgba(255, 255, 255, 0.03) 100%);
-      backdrop-filter: blur(18px) saturate(185%);
-      -webkit-backdrop-filter: blur(18px) saturate(185%);
       border: 1px solid var(--glass-border);
       color: var(--text-primary);
       font-weight: 700;
@@ -2275,7 +2244,7 @@
       margin-bottom: 8px;
       box-shadow: inset 0 1px 0 var(--glass-rim), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
       text-align: left;
-      transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+      transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
     }
 
     /* ============================================================
@@ -2290,21 +2259,18 @@
       border-radius: 11px;
       background:
         linear-gradient(155deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.08) 46%, rgba(0, 0, 0, 0.06) 100%),
-        rgba(var(--accent-rgb), 0.80);
+        rgba(var(--accent-rgb), 0.84);
       border: 1px solid rgba(255, 255, 255, 0.46);
       box-shadow:
         0 4px 20px rgba(var(--accent-rgb), 0.34),
         inset 0 1.5px 1px rgba(255, 255, 255, 0.68),
         inset 0 -1px 1px rgba(0, 0, 0, 0.14);
-      backdrop-filter: blur(16px) saturate(210%);
-      -webkit-backdrop-filter: blur(16px) saturate(210%);
       will-change: transform, width, height;
       transition:
         transform 0.38s cubic-bezier(0.32, 0.72, 0, 1),
         width 0.34s cubic-bezier(0.32, 0.72, 0, 1),
         height 0.34s cubic-bezier(0.32, 0.72, 0, 1),
         opacity 0.22s ease,
-        filter 0.24s ease,
         box-shadow 0.28s ease;
       overflow: hidden;
     }
@@ -2319,7 +2285,6 @@
       pointer-events: none;
     }
     .lg-thumb.lg-moving {
-      filter: brightness(1.13) saturate(1.18);
       box-shadow:
         0 6px 24px rgba(var(--accent-rgb), 0.46),
         inset 0 1.5px 2px rgba(255, 255, 255, 0.78),
@@ -2346,10 +2311,9 @@
         inset 0 1px 1px var(--glass-rim);
     }
 
-    /* Specular glass press glow + touch origin ripple across ALL buttons */
+    /* Specular glass press feedback + touch origin ripple across ALL buttons */
     .lg-pressed {
-      transform: scale(0.96) !important;
-      filter: brightness(1.07);
+      transform: scale(0.964) !important;
     }
     .lg-ripple {
       position: absolute;
@@ -2388,8 +2352,6 @@
       padding: 3px 10px;
       border-radius: 999px;
       background: var(--glass-surface-strong);
-      backdrop-filter: blur(12px) saturate(170%);
-      -webkit-backdrop-filter: blur(12px) saturate(170%);
       color: var(--text-secondary);
       border: 1px solid var(--glass-border);
       box-shadow: inset 0 1px 0 var(--glass-rim);
@@ -2464,6 +2426,8 @@
       border: 2px solid #000000;
       box-shadow: none;
       background: #FFFFFF;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
     }
     body.high-contrast .nav-item {
       background: #FFFFFF;
@@ -3542,7 +3506,7 @@ class App {
 
   _bindLiquidGlassInteractions() {
     if (typeof document === 'undefined' || !document.addEventListener) return;
-    var INTERACTIVE_SEL = 'button:not(.legal-link-btn):not(:disabled), .sub-pill:not(.disabled-pill), .sport-card, .sport-cat-chip, .filter-pill, .nav-item, .header-btn, .ws-pill, .sheet-item, .team-list-item, .fs-pad, .known-chip-add, .switch-row';
+    var INTERACTIVE_SEL = 'button:not(.legal-link-btn):not(.known-chip-add):not(.known-chip-del):not(:disabled), .known-chip, .sub-pill:not(.disabled-pill), .sport-card, .sport-cat-chip, .filter-pill, .nav-item, .header-btn, .ws-pill, .sheet-item, .team-list-item, .fs-pad, .switch-row';
     var pressedEl = null;
     function clearPressed() {
       if (pressedEl) {
@@ -3640,7 +3604,7 @@ class App {
         thumb.classList.remove('lg-moving');
       }, 360);
     } else {
-      thumb.style.opacity = '1';
+      if (thumb.style.opacity !== '1') thumb.style.opacity = '1';
     }
     thumb._pos = { x: x, y: y, w: w, h: h };
   }
@@ -3838,38 +3802,42 @@ class App {
 
   syncSportTheme() {
     var sport = this.state.sport || '';
-    if (document.body && document.body.setAttribute) {
-      if (sport) document.body.setAttribute('data-sport', sport);
-      else if (document.body.removeAttribute) document.body.removeAttribute('data-sport');
-    }
-    var targets = [];
-    if (document.documentElement && document.documentElement.style && document.documentElement.style.setProperty) {
-      targets.push(document.documentElement.style);
-    }
-    if (document.body && document.body.style && document.body.style.setProperty) {
-      targets.push(document.body.style);
-    }
-    if (targets.length > 0) {
-      var clearProps = ['--accent', '--accent-rgb', '--accent-2', '--accent-soft', '--accent-border', '--accent-glow', '--accent-fg'];
-      if (!sport || this.theme === 'sole') {
-        targets.forEach(function(st) {
-          clearProps.forEach(function(p) { if (st.removeProperty) st.removeProperty(p); });
-        });
-      } else {
-        var m = getSportMetaSafe(sport);
-        var isLight = this.theme === 'light';
-        var acc = isLight ? (m.lightAccent || m.accent) : m.accent;
-        var rgb = isLight ? (m.lightAccentRgb || m.accentRgb || '90,128,0') : (m.accentRgb || '200,255,0');
-        var acc2 = isLight ? (m.lightAccent2 || m.accent2) : m.accent2;
-        targets.forEach(function(st) {
-          st.setProperty('--accent', acc);
-          st.setProperty('--accent-rgb', rgb);
-          st.setProperty('--accent-2', acc2);
-          st.setProperty('--accent-soft', 'rgba(' + rgb + ', ' + (isLight ? '0.12' : '0.14') + ')');
-          st.setProperty('--accent-border', 'rgba(' + rgb + ', ' + (isLight ? '0.32' : '0.36') + ')');
-          st.setProperty('--accent-glow', 'rgba(' + rgb + ', ' + (isLight ? '0.16' : '0.26') + ')');
-          st.setProperty('--accent-fg', isLight ? '#FFFFFF' : '#090B0F');
-        });
+    var themeSig = sport + '|' + this.theme + '|' + (this.highContrast ? '1' : '0');
+    if (this._lastSportThemeSig !== themeSig) {
+      this._lastSportThemeSig = themeSig;
+      if (document.body && document.body.setAttribute) {
+        if (sport) document.body.setAttribute('data-sport', sport);
+        else if (document.body.removeAttribute) document.body.removeAttribute('data-sport');
+      }
+      var targets = [];
+      if (document.documentElement && document.documentElement.style && document.documentElement.style.setProperty) {
+        targets.push(document.documentElement.style);
+      }
+      if (document.body && document.body.style && document.body.style.setProperty) {
+        targets.push(document.body.style);
+      }
+      if (targets.length > 0) {
+        var clearProps = ['--accent', '--accent-rgb', '--accent-2', '--accent-soft', '--accent-border', '--accent-glow', '--accent-fg'];
+        if (!sport || this.theme === 'sole') {
+          targets.forEach(function(st) {
+            clearProps.forEach(function(p) { if (st.removeProperty) st.removeProperty(p); });
+          });
+        } else {
+          var m = getSportMetaSafe(sport);
+          var isLight = this.theme === 'light';
+          var acc = isLight ? (m.lightAccent || m.accent) : m.accent;
+          var rgb = isLight ? (m.lightAccentRgb || m.accentRgb || '90,128,0') : (m.accentRgb || '200,255,0');
+          var acc2 = isLight ? (m.lightAccent2 || m.accent2) : m.accent2;
+          targets.forEach(function(st) {
+            st.setProperty('--accent', acc);
+            st.setProperty('--accent-rgb', rgb);
+            st.setProperty('--accent-2', acc2);
+            st.setProperty('--accent-soft', 'rgba(' + rgb + ', ' + (isLight ? '0.12' : '0.14') + ')');
+            st.setProperty('--accent-border', 'rgba(' + rgb + ', ' + (isLight ? '0.32' : '0.36') + ')');
+            st.setProperty('--accent-glow', 'rgba(' + rgb + ', ' + (isLight ? '0.16' : '0.26') + ')');
+            st.setProperty('--accent-fg', isLight ? '#FFFFFF' : '#090B0F');
+          });
+        }
       }
     }
     var authed = !!(this.cloud && this.cloud.isAuthenticated());
@@ -3880,9 +3848,14 @@ class App {
       if (!authed && sport) {
         var sm = getSportMetaSafe(sport);
         var dispName = this.getSportDisplayName(sport, this.state.sportConfig);
-        pill.innerHTML = E(sm.icon, '0.82rem') + '<span>' + escapeHtml(dispName) + '</span>';
+        var pillSig = sport + '|' + dispName;
+        if (this._lastHeaderPillSig !== pillSig) {
+          this._lastHeaderPillSig = pillSig;
+          pill.innerHTML = E(sm.icon, '0.82rem') + '<span>' + escapeHtml(dispName) + '</span>';
+        }
         pill.classList.remove('hidden');
       } else {
+        this._lastHeaderPillSig = '';
         pill.classList.add('hidden');
       }
     }
@@ -4299,12 +4272,21 @@ class App {
 
     if (wsAv && wsName) {
       if (team) {
-        wsAv.innerHTML = getPlayerAvatarHtml(team.name, 'avatar-xs', team.avatar_url);
-        wsName.textContent = team.name;
+        var teamAvSig = 't|' + (team.id || '') + '|' + (team.name || '') + '|' + (team.avatar_url || '');
+        if (this._lastWsAvSig !== teamAvSig) {
+          this._lastWsAvSig = teamAvSig;
+          wsAv.innerHTML = getPlayerAvatarHtml(team.name, 'avatar-xs', team.avatar_url);
+        }
+        if (wsName.textContent !== team.name) wsName.textContent = team.name;
       } else {
         var pn = (this.cloud.profile && this.cloud.profile.display_name) || T('personal_space');
-        wsAv.innerHTML = getPlayerAvatarHtml(pn, 'avatar-xs', this.cloud.profile && this.cloud.profile.avatar_url);
-        wsName.textContent = T('personal_space');
+        var persAvSig = 'p|' + pn + '|' + ((this.cloud.profile && this.cloud.profile.avatar_url) || '');
+        if (this._lastWsAvSig !== persAvSig) {
+          this._lastWsAvSig = persAvSig;
+          wsAv.innerHTML = getPlayerAvatarHtml(pn, 'avatar-xs', this.cloud.profile && this.cloud.profile.avatar_url);
+        }
+        var psLbl = T('personal_space');
+        if (wsName.textContent !== psLbl) wsName.textContent = psLbl;
       }
     }
     if (dot) {
@@ -7510,27 +7492,36 @@ class App {
 
       var self = this;
       var list = document.getElementById('playersList');
-      list.innerHTML = this.state.players.map(function(p, idx){
-        var esc = escapeHtml(p);
-        return '<div class="roster-row" data-player="' + esc + '">'
-          + '<div class="roster-left">'
-          + getPlayerAvatarHtml(p, 'avatar-sm')
-          + '<span class="roster-name">' + esc + '</span>'
-          + '</div>'
-          + (active
-              ? '<span class="badge badge-soft">#' + (idx + 1) + '</span>'
-              : '<button class="btn-danger-soft btn-small" style="min-height:30px;padding:4px 10px;" data-player="' + esc + '" onclick="app.removePlayer(this.dataset.player, this.closest(\'.roster-row\'))" aria-label="Rimuovi ' + esc + '">&times;</button>')
-          + '</div>';
-      }).join('');
+      var rosterKey = (active ? '1' : '0') + '|' + this.state.players.join('\u0001');
+      if (list && list.getAttribute('data-roster-key') !== rosterKey) {
+        list.innerHTML = this.state.players.map(function(p, idx){
+          var esc = escapeHtml(p);
+          return '<div class="roster-row" data-player="' + esc + '">'
+            + '<div class="roster-left">'
+            + getPlayerAvatarHtml(p, 'avatar-sm')
+            + '<span class="roster-name">' + esc + '</span>'
+            + '</div>'
+            + (active
+                ? '<span class="badge badge-soft">#' + (idx + 1) + '</span>'
+                : '<button class="btn-danger-soft btn-small" style="min-height:30px;padding:4px 10px;" data-player="' + esc + '" onclick="app.removePlayer(this.dataset.player, this.closest(\'.roster-row\'))" aria-label="Rimuovi ' + esc + '">&times;</button>')
+            + '</div>';
+        }).join('');
+        list.setAttribute('data-roster-key', rosterKey);
+      }
 
       var avail = (this.state.knownPlayers || []).filter(function(p){ return !self.state.players.includes(p); });
-      document.getElementById('knownPlayersList').innerHTML = avail.map(function(p){
-        var esc = escapeHtml(p);
-        return '<div class="known-chip" data-player="' + esc + '">'
-          + '<button type="button" class="known-chip-add" data-player="' + esc + '" onclick="app.addPlayerName(this.dataset.player, this.closest(\'.known-chip\'))">' + getPlayerAvatarHtml(p, 'avatar-sm') + ' + ' + esc + '</button>'
-          + '<button type="button" class="known-chip-del" data-player="' + esc + '" onclick="app.removeKnownPlayer(this.dataset.player)" aria-label="Elimina ' + esc + ' dalla rubrica">&times;</button>'
-          + '</div>';
-      }).join('');
+      var knownList = document.getElementById('knownPlayersList');
+      var knownKey = avail.join('\u0001');
+      if (knownList && knownList.getAttribute('data-known-key') !== knownKey) {
+        knownList.innerHTML = avail.map(function(p){
+          var esc = escapeHtml(p);
+          return '<div class="known-chip" data-player="' + esc + '">'
+            + '<button type="button" class="known-chip-add" data-player="' + esc + '" onclick="app.addPlayerName(this.dataset.player, this.closest(\'.known-chip\'))">' + getPlayerAvatarHtml(p, 'avatar-sm') + ' + ' + esc + '</button>'
+            + '<button type="button" class="known-chip-del" data-player="' + esc + '" onclick="app.removeKnownPlayer(this.dataset.player)" aria-label="Elimina ' + esc + ' dalla rubrica">&times;</button>'
+            + '</div>';
+        }).join('');
+        knownList.setAttribute('data-known-key', knownKey);
+      }
 
       var btn = document.getElementById('btnGenerate');
       var minP = mode === 'americano' ? 4 : 3;
