@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tornei-v11';
+const CACHE_NAME = 'tornei-v12';
 const ASSETS = [
   './',
   './index.html',

@@ -16,7 +16,7 @@ assert(html.includes('viewport-fit=cover'), 'Must include viewport-fit=cover for
 assert(html.includes('safe-area-inset-top'), 'Must use safe-area-inset CSS');
 assert(html.includes('tbody tr:first-child td'), 'Must highlight leader row with tbody tr:first-child td');
 assert(html.includes('logo-racket-frame'), 'Logo racket frame must adapt in high-contrast mode');
-assert(sw.includes('tornei-v11'), 'SW cache must be tornei-v11');
+assert(sw.includes('tornei-v12'), 'SW cache must be tornei-v12');
 assert(sw.includes('js/i18n.js'), 'SW must precache js/i18n.js');
 assert(html.includes('js/i18n.js'), 'Must load js/i18n.js');
 assert(html.includes('js/sports-catalog.js'), 'Must load js/sports-catalog.js');

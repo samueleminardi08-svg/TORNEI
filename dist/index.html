@@ -1941,38 +1941,10 @@
       border-color: var(--accent);
     }
 
-    /* Toast Notifications */
+    /* Toast Notifications (disabled per UX preference — no bottom pop-ups) */
     #toastContainer {
-      position: fixed;
-      bottom: calc(88px + env(safe-area-inset-bottom));
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 3500;
-      width: calc(100% - 32px);
-      max-width: 400px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+      display: none !important;
       pointer-events: none;
-    }
-    .toast {
-      background: var(--bg-elevated);
-      color: var(--text-primary);
-      padding: 11px 16px;
-      border-radius: 14px;
-      font-size: 0.86rem;
-      font-weight: 700;
-      border: 1.5px solid var(--border-strong);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
-      text-align: center;
-      animation: toastIn 0.2s ease-out;
-    }
-    .toast-success { border-color: var(--success-color); color: var(--success-color); }
-    .toast-error { border-color: var(--danger-color); color: var(--danger-color); }
-    .toast-warn { border-color: var(--warn-color); color: var(--warn-color); }
-    @keyframes toastIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
     }
 
     /* ============================================================
@@ -3805,15 +3777,9 @@ class App {
   }
 
   showToast(msg, type) {
-    var cont = document.getElementById('toastContainer');
-    if (!cont) return;
-    var el = document.createElement('div');
-    el.className = 'toast' + (type ? ' toast-' + type : '');
-    el.textContent = msg;
-    cont.appendChild(el);
-    setTimeout(function() {
-      if (el.parentNode) el.parentNode.removeChild(el);
-    }, 2900);
+    // Bottom toast pop-ups intentionally disabled so controls are never covered.
+    void msg;
+    void type;
   }
 
   speak(text) {
