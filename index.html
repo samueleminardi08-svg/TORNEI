@@ -1986,7 +1986,7 @@
   <!-- VIEW: TEAM & ACCOUNT -->
   <section id="view-team" class="container view">
     <div class="page-header">
-      <h2>I Tuoi TEAM</h2>
+      <h2 id="teamViewTitle">I Tuoi TEAM</h2>
       <span class="badge badge-soft" id="teamSyncLabel">Sync Live</span>
     </div>
     <div id="teamContainer"></div>
@@ -5005,23 +5005,17 @@ class App {
     var activeTeam = this.cloud.getActiveTeam();
     var activeWs = this.cloud.activeWorkspace || 'personal';
     var legacyCnt = this.cloud.getLegacyLocalHistoryCount();
+    var titleEl = document.getElementById('teamViewTitle');
+    if (titleEl) {
+      titleEl.textContent = activeTeam ? activeTeam.name : 'I Tuoi TEAM';
+    }
     var html = '';
 
-    // 1. Personal Profile Card
-    html += '<div class="card card-tight mb-3"><div class="profile-banner">'
-      + '<div class="profile-meta">'
-      + getPlayerAvatarHtml(prof.display_name, 'avatar-lg', prof.avatar_url)
-      + '<div class="profile-meta-text"><div class="profile-name">' + escapeHtml(prof.display_name) + '</div>'
-      + '<div class="profile-email">' + escapeHtml(email) + '</div></div></div>'
-      + '<div class="flex gap-2" style="flex-shrink:0;">'
-      + '<button class="btn-small btn-secondary" onclick="app.openEditProfileModal()">Modifica</button>'
-      + '<button class="btn-small btn-danger-soft" onclick="app.handleSignOut()">Esci</button>'
-      + '</div></div></div>';
-
-    // 2. Pending Invites Inbox
+    // Pending Invites Inbox (always surfaced when present)
+    var invitesHtml = '';
     if (invites.length > 0) {
-      html += '<div class="card mb-3"><div class="section-label"><span>Inviti Ricevuti</span><span class="badge">' + invites.length + '</span></div>';
-      html += invites.map(function(inv) {
+      invitesHtml += '<div class="card mb-3"><div class="section-label"><span>Inviti Ricevuti</span><span class="badge">' + invites.length + '</span></div>';
+      invitesHtml += invites.map(function(inv) {
         return '<div class="invite-card">'
           + '<div class="flex items-center gap-2 mb-2">'
           + getPlayerAvatarHtml(inv.team_name, '', inv.team_avatar)
@@ -5032,39 +5026,12 @@ class App {
           + '<button class="btn-small btn-secondary" style="flex:1;" onclick="app.handleRespondInvite(\'' + inv.id + '\', false)">Rifiuta</button>'
           + '</div></div>';
       }).join('');
-      html += '</div>';
+      invitesHtml += '</div>';
     }
 
-    // 3. Multi-TEAM Selector + Create / Join Actions
-    html += '<div class="card mb-3">'
-      + '<div class="section-label"><span>I Tuoi TEAM &amp; Spazi</span><span class="tabular">' + teams.length + ' TEAM</span></div>'
-      + '<div class="flex gap-2 mb-3">'
-      + '<button class="btn-small" style="flex:1;" onclick="app.openCreateTeamModal()">+ Crea TEAM</button>'
-      + '<button class="btn-small btn-secondary" style="flex:1;" onclick="app.openJoinCodeModal()">Entra con Codice</button>'
-      + '</div>';
-
-    teams.forEach(function(t) {
-      var isAct = activeWs === t.id;
-      html += '<div class="team-list-item ' + (isAct ? 'active' : '') + '" onclick="app.selectWorkspaceUi(\'' + t.id + '\')">'
-        + '<div class="flex items-center gap-2" style="min-width:0;flex:1;">'
-        + getPlayerAvatarHtml(t.name, '', t.avatar_url)
-        + '<div style="min-width:0;"><div style="font-weight:900;font-size:0.94rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escapeHtml(t.name) + '</div>'
-        + '<div class="text-secondary" style="font-size:0.74rem;">' + (t.members ? t.members.length : 1) + ' membri · ' + (t.role === 'admin' ? 'Admin' : 'Membro')
-        + (t.liveActive ? ' · <strong class="text-primary">LIVE</strong>' : '') + '</div></div></div>'
-        + (isAct ? '<span class="badge">Attivo</span>' : '<span class="badge badge-soft">Seleziona</span>')
-        + '</div>';
-    });
-
-    html += '<div class="team-list-item ' + (activeWs === 'personal' ? 'active' : '') + '" onclick="app.selectWorkspaceUi(\'personal\')">'
-      + '<div class="flex items-center gap-2" style="min-width:0;flex:1;">'
-      + getPlayerAvatarHtml(prof.display_name, '', prof.avatar_url)
-      + '<div style="min-width:0;"><div style="font-weight:800;font-size:0.92rem;">Spazio Personale</div>'
-      + '<div class="text-secondary" style="font-size:0.74rem;">Partite private · sincronizzato sul tuo account</div></div></div>'
-      + (activeWs === 'personal' ? '<span class="badge">Attivo</span>' : '<span class="badge badge-soft">Seleziona</span>')
-      + '</div></div>';
-
-    // 4. Active TEAM Details, Invites & Roster Management
+    // ===== STATE A: Active TEAM — show ONLY this TEAM's screen =====
     if (activeTeam) {
+      html += invitesHtml;
       var isAdmin = activeTeam.role === 'admin';
       html += '<div class="card mb-3">'
         + '<div class="flex items-center justify-between gap-2 mb-3">'
@@ -5119,9 +5086,49 @@ class App {
         + '<button class="btn-small btn-secondary" style="flex:1;" data-name="' + escapeHtml(activeTeam.name) + '" onclick="app.handleLeaveTeam(\'' + activeTeam.id + '\', this.dataset.name)">Esci dal TEAM</button>'
         + (isAdmin ? '<button class="btn-small btn-danger-soft" style="flex:1;" data-name="' + escapeHtml(activeTeam.name) + '" onclick="app.handleDeleteTeam(\'' + activeTeam.id + '\', this.dataset.name)">Elimina TEAM</button>' : '')
         + '</div></div>';
+
+      cont.innerHTML = html;
+      return;
     }
 
-    // 5. Optional 1-Tap Legacy Local History Import Banner
+    // ===== STATE B: Spazio Personale / Lobby — Profile + TEAM Selector =====
+    html += '<div class="card card-tight mb-3"><div class="profile-banner">'
+      + '<div class="profile-meta">'
+      + getPlayerAvatarHtml(prof.display_name, 'avatar-lg', prof.avatar_url)
+      + '<div class="profile-meta-text"><div class="profile-name">' + escapeHtml(prof.display_name) + '</div>'
+      + '<div class="profile-email">' + escapeHtml(email) + '</div></div></div>'
+      + '<div class="flex gap-2" style="flex-shrink:0;">'
+      + '<button class="btn-small btn-secondary" onclick="app.openEditProfileModal()">Modifica</button>'
+      + '<button class="btn-small btn-danger-soft" onclick="app.handleSignOut()">Esci</button>'
+      + '</div></div></div>';
+
+    html += invitesHtml;
+
+    html += '<div class="card mb-3">'
+      + '<div class="section-label"><span>I Tuoi TEAM</span><span class="tabular">' + teams.length + ' TEAM</span></div>'
+      + '<div class="flex gap-2 mb-3">'
+      + '<button class="btn-small" style="flex:1;" onclick="app.openCreateTeamModal()">+ Crea TEAM</button>'
+      + '<button class="btn-small btn-secondary" style="flex:1;" onclick="app.openJoinCodeModal()">Entra con Codice</button>'
+      + '</div>';
+
+    if (teams.length === 0) {
+      html += '<p class="text-secondary text-center" style="font-size:0.84rem;padding:12px 4px;">Non fai ancora parte di nessun TEAM. Creane uno o entra con un codice invito.</p>';
+    } else {
+      teams.forEach(function(t) {
+        var isAct = activeWs === t.id;
+        html += '<div class="team-list-item ' + (isAct ? 'active' : '') + '" onclick="app.selectWorkspaceUi(\'' + t.id + '\')">'
+          + '<div class="flex items-center gap-2" style="min-width:0;flex:1;">'
+          + getPlayerAvatarHtml(t.name, '', t.avatar_url)
+          + '<div style="min-width:0;"><div style="font-weight:900;font-size:0.94rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escapeHtml(t.name) + '</div>'
+          + '<div class="text-secondary" style="font-size:0.74rem;">' + (t.members ? t.members.length : 1) + ' membri · ' + (t.role === 'admin' ? 'Admin' : 'Membro')
+          + (t.liveActive ? ' · <strong class="text-primary">LIVE</strong>' : '') + '</div></div></div>'
+          + '<span class="badge badge-soft">Apri &rsaquo;</span>'
+          + '</div>';
+      });
+    }
+    html += '</div>';
+
+    // Optional 1-Tap Legacy Local History Import Banner
     if (legacyCnt > 0) {
       html += '<div class="card card-tight" style="border-color:var(--accent-border);">'
         + '<div class="flex justify-between items-center gap-2" style="flex-wrap:wrap;">'

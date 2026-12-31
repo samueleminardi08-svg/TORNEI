@@ -16,7 +16,7 @@ assert(html.includes('viewport-fit=cover'), 'Must include viewport-fit=cover for
 assert(html.includes('safe-area-inset-top'), 'Must use safe-area-inset CSS');
 assert(html.includes('tbody tr:first-child td'), 'Must highlight leader row with tbody tr:first-child td');
 assert(html.includes('logo-racket-frame'), 'Logo racket frame must adapt in high-contrast mode');
-assert(sw.includes('tornei-v8'), 'SW cache must be tornei-v8');
+assert(sw.includes('tornei-v9'), 'SW cache must be tornei-v9');
 assert(html.includes('id="view-team" class="container view"'), 'Team view must be visible by default');
 assert(html.includes('id="view-setup" class="container view hidden"'), 'Setup view must be hidden by default');
 assert(html.includes('class="nav-item active" onclick="app.switchTab(\'team\')" id="tab-team"'), 'Team tab must be active by default');
@@ -466,10 +466,20 @@ app.cloud.activeWorkspace = 't-1';
 app.cloud.liveVersion = 1;
 app.onAuthChanged(true);
 assert(getEl('authOverlay').classList.contains('hidden'), 'Auth overlay hides when signed in');
-assert(getEl('teamContainer').innerHTML.includes('TEAM Circolo'), 'TEAM view renders first TEAM');
-assert(getEl('teamContainer').innerHTML.includes('TEAM Spiaggia'), 'TEAM view renders second TEAM (multi-TEAM)');
-assert(getEl('teamContainer').innerHTML.includes('TEAM-7X4K9'), 'TEAM view displays invite code');
+assert(getEl('teamContainer').innerHTML.includes('TEAM Circolo'), 'Active TEAM view renders active TEAM');
+assert(getEl('teamContainer').innerHTML.includes('TEAM-7X4K9'), 'Active TEAM view displays invite code');
+assert(!getEl('teamContainer').innerHTML.includes('TEAM Spiaggia'), 'Active TEAM view hides other TEAMs');
+assert(!getEl('teamContainer').innerHTML.includes('Spazio Personale'), 'Active TEAM view hides Spazio Personale selector');
 assert(app.cloud.getMemberAvatarMap()['marco'] === 'https://example.com/a.webp', 'Member avatar map resolves photo URL');
+
+// Personal / Lobby state shows profile + TEAM selector list
+app.cloud.activeWorkspace = 'personal';
+app.renderTeam();
+assert(getEl('teamContainer').innerHTML.includes('TEAM Circolo'), 'Lobby shows first TEAM');
+assert(getEl('teamContainer').innerHTML.includes('TEAM Spiaggia'), 'Lobby shows second TEAM (multi-TEAM)');
+assert(!getEl('teamContainer').innerHTML.includes('TEAM-7X4K9'), 'Lobby hides active TEAM invite code');
+app.cloud.activeWorkspace = 't-1';
+app.renderTeam();
 
 // Simulate conflict resolution (local v1 vs server v2)
 mockVersion = 2;
