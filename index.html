@@ -1984,7 +1984,7 @@
   <input type="file" id="importFile" class="hidden" accept=".json,application/json" onchange="app.importData(event)">
 
   <!-- VIEW: TEAM & ACCOUNT -->
-  <section id="view-team" class="container view hidden">
+  <section id="view-team" class="container view">
     <div class="page-header">
       <h2>I Tuoi TEAM</h2>
       <span class="badge badge-soft" id="teamSyncLabel">Sync Live</span>
@@ -1993,7 +1993,7 @@
   </section>
 
   <!-- VIEW: SETUP -->
-  <main id="view-setup" class="container view">
+  <main id="view-setup" class="container view hidden">
     <div class="page-header">
       <h2>Nuovo Torneo</h2>
       <span class="badge badge-soft" id="setupStatusBadge">Pronto</span>
@@ -2188,8 +2188,8 @@
   <!-- Native Fixed Bottom Tab Bar (5 Tabs) -->
   <nav class="bottom-nav" aria-label="Navigazione principale">
     <div class="bottom-nav-inner">
-      <button class="nav-item" onclick="app.switchTab('team')" id="tab-team"><span data-emoji="players" data-size="1.25rem"></span><span>Team</span><span id="teamInviteBadge" class="nav-badge hidden">0</span></button>
-      <button class="nav-item active" onclick="app.switchTab('setup')" id="tab-setup"><span data-emoji="setup" data-size="1.25rem"></span><span>Setup</span></button>
+      <button class="nav-item active" onclick="app.switchTab('team')" id="tab-team"><span data-emoji="players" data-size="1.25rem"></span><span>Team</span><span id="teamInviteBadge" class="nav-badge hidden">0</span></button>
+      <button class="nav-item" onclick="app.switchTab('setup')" id="tab-setup"><span data-emoji="setup" data-size="1.25rem"></span><span>Setup</span></button>
       <button class="nav-item" onclick="app.switchTab('matches')" id="tab-matches"><span data-emoji="matches" data-size="1.25rem"></span><span>Partite</span></button>
       <button class="nav-item" onclick="app.switchTab('standings')" id="tab-standings"><span data-emoji="standings" data-size="1.25rem"></span><span>Classifica</span></button>
       <button class="nav-item" onclick="app.switchTab('history')" id="tab-history"><span data-emoji="history" data-size="1.25rem"></span><span>Storico</span></button>

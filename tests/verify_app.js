@@ -16,7 +16,10 @@ assert(html.includes('viewport-fit=cover'), 'Must include viewport-fit=cover for
 assert(html.includes('safe-area-inset-top'), 'Must use safe-area-inset CSS');
 assert(html.includes('tbody tr:first-child td'), 'Must highlight leader row with tbody tr:first-child td');
 assert(html.includes('logo-racket-frame'), 'Logo racket frame must adapt in high-contrast mode');
-assert(sw.includes('tornei-v7'), 'SW cache must be tornei-v7');
+assert(sw.includes('tornei-v8'), 'SW cache must be tornei-v8');
+assert(html.includes('id="view-team" class="container view"'), 'Team view must be visible by default');
+assert(html.includes('id="view-setup" class="container view hidden"'), 'Setup view must be hidden by default');
+assert(html.includes('class="nav-item active" onclick="app.switchTab(\'team\')" id="tab-team"'), 'Team tab must be active by default');
 assert(!html.includes("url('bg.jpg')"), 'Must not rely on bg.jpg photo background');
 assert(html.includes('data-sport="ping_pong"'), 'Must include sport-adaptive CSS themes');
 assert(html.includes('data-theme="light"'), 'Must include clean light theme');
