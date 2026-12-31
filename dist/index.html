@@ -2914,9 +2914,10 @@ class App {
     this._homeTab = 'team';
     this._navHistory = [];
     this._authFromGuest = false;
-    this._guardActive = false;
-    this._ignorePop = false;
-    this._guardReleaseTimer = null;
+    this._pushedDepth = 0;
+    this._pendingPops = 0;
+    this._histSeq = 0;
+    this._reconcileTimer = null;
     this.state = this.loadState();
     this.cloud = (typeof CloudSync === 'function') ? new CloudSync(this) : null;
 
@@ -2952,27 +2953,27 @@ class App {
     return !!(el && !el.classList.contains('hidden') && !el.classList.contains('closing'));
   }
 
-  _showOverlayAnimated(el) {
+  _showOverlayAnimated(el, fromPopstate) {
     if (!el) return;
     if (el._closeTimer) { clearTimeout(el._closeTimer); el._closeTimer = null; }
     el.classList.remove('closing');
     el.classList.remove('hidden');
-    this._syncHistoryGuard();
+    if (!fromPopstate) this._pushHistoryStep(el.id || 'overlay');
   }
 
-  _hideOverlayAnimated(el, closeMs) {
+  _hideOverlayAnimated(el, closeMs, fromPopstate) {
     if (!el) return;
     if (el._closeTimer) { clearTimeout(el._closeTimer); el._closeTimer = null; }
     if (el.classList.contains('hidden')) {
       el.classList.remove('closing');
-      this._syncHistoryGuard();
+      if (!fromPopstate) this._scheduleHistoryReconcile();
       return;
     }
     var canAnim = typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function';
     if (!canAnim) {
       el.classList.remove('closing');
       el.classList.add('hidden');
-      this._syncHistoryGuard();
+      if (!fromPopstate) this._scheduleHistoryReconcile();
       return;
     }
     el.classList.add('closing');
@@ -2981,7 +2982,7 @@ class App {
       el.classList.remove('closing');
       el.classList.add('hidden');
     }, closeMs || 190);
-    this._syncHistoryGuard();
+    if (!fromPopstate) this._scheduleHistoryReconcile();
   }
 
   _getHomeTab() {
@@ -2991,66 +2992,83 @@ class App {
     return isGuest ? 'setup' : (this._homeTab || 'team');
   }
 
-  _canGoBack() {
-    if (this._isOverlayOpen('dialogOverlay')) return true;
-    if (this._isOverlayOpen('modalFormOverlay')) return true;
-    if (this._isOverlayOpen('fullscreenOverlay') || this.fullscreenMatchId != null) return true;
-    if (this._isOverlayOpen('toolsSheetOverlay')) return true;
-    if (this._isOverlayOpen('workspaceSheetOverlay')) return true;
-    if (this._isOverlayOpen('authOverlay') && this._authFromGuest) return true;
-    if (this._navHistory && this._navHistory.length > 0) return true;
-    if (this.activeTab && this.activeTab !== this._getHomeTab()) return true;
-    return false;
+  _getNavDepth() {
+    var d = 0;
+    if (this._isOverlayOpen('dialogOverlay')) d++;
+    if (this._isOverlayOpen('modalFormOverlay')) d++;
+    if (this._isOverlayOpen('fullscreenOverlay') || this.fullscreenMatchId != null) d++;
+    if (this._isOverlayOpen('toolsSheetOverlay')) d++;
+    if (this._isOverlayOpen('workspaceSheetOverlay')) d++;
+    if (this._isOverlayOpen('authOverlay') && this._authFromGuest) d++;
+    if (this._navHistory && this._navHistory.length > 0) d += this._navHistory.length;
+    return d;
   }
 
-  _syncHistoryGuard() {
+  _pushHistoryStep(kind) {
     if (typeof window === 'undefined' || !window.history || typeof window.history.pushState !== 'function') return;
-    if (this._guardReleaseTimer) {
-      clearTimeout(this._guardReleaseTimer);
-      this._guardReleaseTimer = null;
+    if (this._reconcileTimer) {
+      clearTimeout(this._reconcileTimer);
+      this._reconcileTimer = null;
     }
-    var needGuard = this._canGoBack();
-    if (needGuard) {
-      if (!this._guardActive) {
+    var liveDepth = this._getNavDepth();
+    if (liveDepth > this._pushedDepth) {
+      while (this._pushedDepth < liveDepth) {
         try {
-          window.history.pushState({ torneiGuard: true }, '');
-          this._guardActive = true;
-        } catch(e) {}
-      }
-    } else if (this._guardActive) {
-      var self = this;
-      this._guardReleaseTimer = setTimeout(function() {
-        self._guardReleaseTimer = null;
-        if (!self._canGoBack() && self._guardActive) {
-          self._guardActive = false;
-          if (window.history.state && window.history.state.torneiGuard && typeof window.history.back === 'function') {
-            self._ignorePop = true;
-            try { window.history.back(); } catch(e) { self._ignorePop = false; }
-          }
+          window.history.pushState({ torneiNav: true, step: ++this._histSeq, kind: kind || 'nav' }, '');
+          this._pushedDepth++;
+        } catch(e) {
+          break;
         }
-      }, 60);
+      }
+    } else if (liveDepth === this._pushedDepth && liveDepth > 0 && typeof window.history.replaceState === 'function') {
+      try {
+        window.history.replaceState({ torneiNav: true, step: this._histSeq, kind: kind || 'nav' }, '');
+      } catch(e) {}
     }
   }
 
-  handleBackButton(overlaysOnly) {
+  _scheduleHistoryReconcile() {
+    if (typeof window === 'undefined' || !window.history || typeof window.history.go !== 'function') return;
+    if (this._reconcileTimer) {
+      clearTimeout(this._reconcileTimer);
+      this._reconcileTimer = null;
+    }
+    var self = this;
+    this._reconcileTimer = setTimeout(function() {
+      self._reconcileTimer = null;
+      var liveDepth = self._getNavDepth();
+      if (self._pushedDepth > liveDepth && window.history.state && window.history.state.torneiNav === true) {
+        var diff = self._pushedDepth - liveDepth;
+        self._pushedDepth = liveDepth;
+        self._pendingPops += 1;
+        try {
+          window.history.go(-diff);
+        } catch(e) {
+          self._pendingPops = Math.max(0, self._pendingPops - 1);
+        }
+      }
+    }, 60);
+  }
+
+  handleBackButton(overlaysOnly, fromPopstate) {
     if (this._isOverlayOpen('dialogOverlay')) {
-      this.closeDialog();
+      this.closeDialog(fromPopstate);
       return true;
     }
     if (this._isOverlayOpen('modalFormOverlay')) {
-      this.closeModalForm();
+      this.closeModalForm(fromPopstate);
       return true;
     }
     if (this._isOverlayOpen('fullscreenOverlay') || this.fullscreenMatchId != null) {
-      this.closeFullscreen();
+      this.closeFullscreen(fromPopstate);
       return true;
     }
     if (this._isOverlayOpen('toolsSheetOverlay')) {
-      this.closeToolsSheet();
+      this.closeToolsSheet(fromPopstate);
       return true;
     }
     if (this._isOverlayOpen('workspaceSheetOverlay')) {
-      this.closeWorkspaceSheet();
+      this.closeWorkspaceSheet(fromPopstate);
       return true;
     }
     if (overlaysOnly) return false;
@@ -3060,9 +3078,9 @@ class App {
         if (this.cloud && typeof this.cloud.enableGuestMode === 'function') {
           this.cloud.enableGuestMode();
         } else {
-          this._hideOverlayAnimated(document.getElementById('authOverlay'), 200);
+          this._hideOverlayAnimated(document.getElementById('authOverlay'), 200, fromPopstate);
         }
-        this._syncHistoryGuard();
+        if (!fromPopstate) this._scheduleHistoryReconcile();
         return true;
       }
       return false;
@@ -3070,13 +3088,13 @@ class App {
     while (this._navHistory && this._navHistory.length > 0) {
       var prev = this._navHistory.pop();
       if (prev && prev !== this.activeTab) {
-        this.switchTab(prev, { fromBack: true, direction: 'back' });
+        this.switchTab(prev, { fromBack: true, fromPopstate: !!fromPopstate, direction: 'back' });
         return true;
       }
     }
     var homeTab = this._getHomeTab();
     if (this.activeTab && this.activeTab !== homeTab) {
-      this.switchTab(homeTab, { fromBack: true, direction: 'back' });
+      this.switchTab(homeTab, { fromBack: true, fromPopstate: !!fromPopstate, direction: 'back' });
       return true;
     }
     return false;
@@ -3153,18 +3171,15 @@ class App {
     });
     if (typeof window !== 'undefined' && window.addEventListener) {
       window.addEventListener('popstate', function() {
-        if (self._ignorePop) {
-          self._ignorePop = false;
+        if (self._pendingPops > 0) {
+          self._pendingPops--;
           return;
         }
-        self._guardActive = false;
-        var consumed = self.handleBackButton(false);
-        if (consumed && self._canGoBack()) {
-          self._syncHistoryGuard();
-        }
+        self._pushedDepth = Math.max(0, self._pushedDepth - 1);
+        self.handleBackButton(false, true);
       });
       window.__torneiHandleNativeBack = function() {
-        return self.handleBackButton(false);
+        return self.handleBackButton(false, false);
       };
     }
     this._bindBottomSheetGestures();
@@ -3226,9 +3241,9 @@ class App {
     this.applyHeaderToggles();
   }
 
-  closeToolsSheet() {
+  closeToolsSheet(fromPopstate) {
     var s = document.getElementById('toolsSheetOverlay');
-    this._hideOverlayAnimated(s, 200);
+    this._hideOverlayAnimated(s, 200, fromPopstate);
   }
 
   setTheme(mode) {
@@ -3346,13 +3361,13 @@ class App {
     var isGuest = !isAuthed && !!(this.cloud && this.cloud.isGuestMode && this.cloud.isGuestMode());
     var authOv = document.getElementById('authOverlay');
     if (authOv) {
-      if (isAuthed || isGuest) this._hideOverlayAnimated(authOv, 200);
-      else this._showOverlayAnimated(authOv);
+      if (isAuthed || isGuest) this._hideOverlayAnimated(authOv, 200, true);
+      else this._showOverlayAnimated(authOv, true);
     }
     if (!isAuthed) {
-      this.closeToolsSheet();
-      this.closeWorkspaceSheet();
-      this.closeModalForm();
+      this.closeToolsSheet(true);
+      this.closeWorkspaceSheet(true);
+      this.closeModalForm(true);
       if (isGuest) {
         this._homeTab = 'setup';
         this.updateSyncBadge();
@@ -3366,7 +3381,7 @@ class App {
       this.updateSyncBadge();
       this.render();
     }
-    this._syncHistoryGuard();
+    this._scheduleHistoryReconcile();
   }
 
   continueAsGuest() {
@@ -3801,9 +3816,9 @@ class App {
     this._showOverlayAnimated(document.getElementById('workspaceSheetOverlay'));
   }
 
-  closeWorkspaceSheet() {
+  closeWorkspaceSheet(fromPopstate) {
     var el = document.getElementById('workspaceSheetOverlay');
-    this._hideOverlayAnimated(el, 200);
+    this._hideOverlayAnimated(el, 200, fromPopstate);
   }
 
   selectWorkspaceUi(wsId) {
@@ -3823,9 +3838,9 @@ class App {
     this._showOverlayAnimated(ov);
   }
 
-  closeModalForm() {
+  closeModalForm(fromPopstate) {
     var ov = document.getElementById('modalFormOverlay');
-    this._hideOverlayAnimated(ov, 170);
+    this._hideOverlayAnimated(ov, 170, fromPopstate);
   }
 
   buildSportSelectOptions(selectedId) {
@@ -4572,7 +4587,7 @@ class App {
     this._showOverlayAnimated(document.getElementById('dialogOverlay'));
   }
 
-  closeDialog() { this._hideOverlayAnimated(document.getElementById('dialogOverlay'), 170); }
+  closeDialog(fromPopstate) { this._hideOverlayAnimated(document.getElementById('dialogOverlay'), 170, fromPopstate); }
 
   switchTab(tabId, opts) {
     opts = opts || {};
@@ -4583,11 +4598,13 @@ class App {
     var prevIdx = TAB_ORDER.indexOf(prevTab);
     var nextIdx = TAB_ORDER.indexOf(tabId);
     var dir = opts.direction || (nextIdx > prevIdx ? 'forward' : (nextIdx < prevIdx ? 'back' : 'none'));
+    var pushed = false;
     if (!opts.fromBack && prevTab && prevTab !== tabId) {
       if (!this._navHistory) this._navHistory = [];
       if (this._navHistory[this._navHistory.length - 1] !== prevTab) {
         this._navHistory.push(prevTab);
         if (this._navHistory.length > 25) this._navHistory.shift();
+        pushed = true;
       }
     }
     this.activeTab = tabId;
@@ -4609,7 +4626,8 @@ class App {
       try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch(e) { window.scrollTo(0, 0); }
     }
     this.render();
-    this._syncHistoryGuard();
+    if (pushed) this._pushHistoryStep('tab:' + tabId);
+    else if (!opts.fromPopstate && opts.fromBack) this._scheduleHistoryReconcile();
   }
 
   setMatchesViewMode(mode) {
@@ -5646,10 +5664,10 @@ class App {
     this._showOverlayAnimated(document.getElementById('fullscreenOverlay'));
   }
 
-  closeFullscreen() {
+  closeFullscreen(fromPopstate) {
     this.fullscreenMatchId = null;
     if (!this.wakeLockEnabled) NativeBridge.setKeepAwake(false);
-    this._hideOverlayAnimated(document.getElementById('fullscreenOverlay'), 190);
+    this._hideOverlayAnimated(document.getElementById('fullscreenOverlay'), 190, fromPopstate);
   }
 
   renderFullscreen() {

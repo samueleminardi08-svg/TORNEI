@@ -16,7 +16,8 @@ assert(html.includes('viewport-fit=cover'), 'Must include viewport-fit=cover for
 assert(html.includes('safe-area-inset-top'), 'Must use safe-area-inset CSS');
 assert(html.includes('tbody tr:first-child td'), 'Must highlight leader row with tbody tr:first-child td');
 assert(html.includes('logo-racket-frame'), 'Logo racket frame must adapt in high-contrast mode');
-assert(sw.includes('tornei-v14'), 'SW cache must be tornei-v14');
+assert(sw.includes('tornei-v15'), 'SW cache must be tornei-v15');
+assert(sw.includes("url.pathname.startsWith('/js/')"), 'SW must use network-first for /js/ to prevent version skew');
 assert(sw.includes('/_vercel/'), 'SW must bypass /_vercel/ analytics requests');
 assert(html.includes('/_vercel/insights/script.js'), 'Must include Vercel Web Analytics script loader');
 assert(html.includes('viewSlideInForward') && html.includes('prefers-reduced-motion'), 'Must include directional smooth transitions and reduced-motion support');

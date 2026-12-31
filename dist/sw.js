@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tornei-v14';
+const CACHE_NAME = 'tornei-v15';
 const ASSETS = [
   './',
   './index.html',
@@ -58,6 +58,22 @@ self.addEventListener('fetch', (e) => {
           return res;
         })
         .catch(() => caches.match('./index.html'))
+    );
+    return;
+  }
+
+  // Keep app JS modules in sync with network-first HTML to prevent version skew on updates
+  if (url.pathname.startsWith('/js/')) {
+    e.respondWith(
+      fetch(e.request)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(e.request, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(e.request))
     );
     return;
   }
