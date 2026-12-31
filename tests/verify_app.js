@@ -16,9 +16,12 @@ assert(html.includes('viewport-fit=cover'), 'Must include viewport-fit=cover for
 assert(html.includes('safe-area-inset-top'), 'Must use safe-area-inset CSS');
 assert(html.includes('tbody tr:first-child td'), 'Must highlight leader row with tbody tr:first-child td');
 assert(html.includes('logo-racket-frame'), 'Logo racket frame must adapt in high-contrast mode');
-assert(sw.includes('tornei-v13'), 'SW cache must be tornei-v13');
+assert(sw.includes('tornei-v14'), 'SW cache must be tornei-v14');
 assert(sw.includes('/_vercel/'), 'SW must bypass /_vercel/ analytics requests');
 assert(html.includes('/_vercel/insights/script.js'), 'Must include Vercel Web Analytics script loader');
+assert(html.includes('viewSlideInForward') && html.includes('prefers-reduced-motion'), 'Must include directional smooth transitions and reduced-motion support');
+const mainActivityJava = fs.readFileSync(path.join(root, 'android/app/src/main/java/it/samueleminardi/tornei/MainActivity.java'), 'utf8');
+assert(mainActivityJava.includes('OnBackPressedCallback') && mainActivityJava.includes('__torneiHandleNativeBack'), 'MainActivity.java must bridge Android hardware Back button');
 assert(sw.includes('js/i18n.js'), 'SW must precache js/i18n.js');
 assert(html.includes('js/i18n.js'), 'Must load js/i18n.js');
 assert(html.includes('js/sports-catalog.js'), 'Must load js/sports-catalog.js');
@@ -768,7 +771,55 @@ app.cloud.flushSync(false).then(() => {
     assert(getEl('teamContainer').innerHTML.includes('Modalità Solo Locale'), 'Team tab shows clean Guest Mode sign-in CTA');
 
     console.log('PASS 11: Store Compliance (GDPR Consent/Deletion, UGC Blocking/Reporting, XSS, Profanity, Guest Mode & IT/EN i18n)');
-    console.log('\nALL 11 V7 LEGAL & STORE-COMPLIANCE TEST SUITES PASSED!');
+
+    // 12. Smooth Transitions & Mobile Back-Button Navigation
+    app.continueAsGuest();
+    assert.strictEqual(app.activeTab, 'setup', 'Guest home tab must be setup');
+    assert.strictEqual(app.handleBackButton(false), false, 'At guest root with no overlays, back returns false to allow exit');
+
+    // Tab history navigation + directional animation classes
+    app.switchTab('matches');
+    assert(getEl('view-matches').classList.contains('view-enter-forward'), 'Forward tab switch applies view-enter-forward');
+    app.switchTab('standings');
+    assert(getEl('view-standings').classList.contains('view-enter-forward'), 'Standings switch applies view-enter-forward');
+    app.switchTab('charts');
+    assert.strictEqual(app.handleBackButton(false), true, 'Back pops charts -> standings');
+    assert.strictEqual(app.activeTab, 'standings');
+    assert(getEl('view-standings').classList.contains('view-enter-back'), 'Back navigation applies view-enter-back');
+    assert.strictEqual(app.handleBackButton(false), true, 'Back pops standings -> matches');
+    assert.strictEqual(app.activeTab, 'matches');
+    assert.strictEqual(app.handleBackButton(false), true, 'Back pops matches -> setup');
+    assert.strictEqual(app.activeTab, 'setup');
+    assert.strictEqual(app.handleBackButton(false), false, 'At root setup, back returns false');
+
+    // Overlay closing priority (z-index order: dialog > modalForm > fullscreen > toolsSheet > workspaceSheet)
+    app.openToolsSheet();
+    app.openModalForm('<p>test modal</p>');
+    app.showInfoDialog('Info', 'Test dialog');
+    assert.strictEqual(app.handleBackButton(false), true, 'Back closes dialog first');
+    assert(getEl('dialogOverlay').classList.contains('hidden'));
+    assert(!getEl('modalFormOverlay').classList.contains('hidden'));
+    assert.strictEqual(app.handleBackButton(false), true, 'Back closes modalForm second');
+    assert(getEl('modalFormOverlay').classList.contains('hidden'));
+    assert(!getEl('toolsSheetOverlay').classList.contains('hidden'));
+    assert.strictEqual(app.handleBackButton(false), true, 'Back closes toolsSheet third');
+    assert(getEl('toolsSheetOverlay').classList.contains('hidden'));
+
+    // Auth gate opened from Guest Mode returns to Guest Mode on Back
+    app.openAuthFromGuest();
+    assert(!getEl('authOverlay').classList.contains('hidden'), 'Auth overlay shown from Guest');
+    assert.strictEqual(app.handleBackButton(false), true, 'Back from auth opened from Guest returns to Guest Mode');
+    assert(getEl('authOverlay').classList.contains('hidden'), 'Auth overlay hidden after Back');
+    assert.strictEqual(app.cloud.isGuestMode(), true, 'Guest mode restored after Back');
+
+    // Fullscreen close on Back
+    app.openFullscreen(999);
+    getEl('fullscreenOverlay').classList.remove('hidden');
+    assert.strictEqual(app.handleBackButton(false), true, 'Back closes fullscreen scoreboard');
+    assert(getEl('fullscreenOverlay').classList.contains('hidden'), 'Fullscreen overlay hidden after Back');
+
+    console.log('PASS 12: Smooth Transitions & Mobile Back-Button Navigation (History, Overlays, Guest Auth & Android Bridge)');
+    console.log('\nALL 12 V7.1 TEST SUITES PASSED!');
   });
 }).catch((err) => {
   console.error(err);

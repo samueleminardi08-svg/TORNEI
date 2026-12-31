@@ -145,6 +145,9 @@
       padding: 0;
       font-family: var(--font-sans);
     }
+    html {
+      scroll-behavior: smooth;
+    }
     html, body {
       min-height: 100%;
       height: auto;
@@ -152,7 +155,10 @@
       color: var(--text-primary);
       -webkit-font-smoothing: antialiased;
       -webkit-tap-highlight-color: transparent;
-      transition: background-color 0.25s ease, color 0.2s ease;
+      transition: background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1), color 0.22s ease;
+    }
+    button, a, [role="button"], .nav-item, .sport-card, .sub-pill, .filter-pill, .team-list-item, .sheet-item {
+      touch-action: manipulation;
     }
 
     /* Dynamic Sport-Colored Ambient Mesh Glow (Zero Photo Clutter) */
@@ -325,11 +331,32 @@
       padding-left: calc(16px + env(safe-area-inset-left));
       padding-right: calc(16px + env(safe-area-inset-right));
       flex: 1;
-      animation: viewFade 0.18s ease-out;
+      will-change: transform, opacity;
+      animation: viewFade 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .container.view-enter-forward {
+      animation: viewSlideInForward 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .container.view-enter-back {
+      animation: viewSlideInBack 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .match-slide-next {
+      animation: viewSlideInForward 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .match-slide-prev {
+      animation: viewSlideInBack 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     @keyframes viewFade {
-      from { opacity: 0; transform: translateY(5px); }
-      to { opacity: 1; transform: translateY(0); }
+      from { opacity: 0; transform: translate3d(0, 8px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes viewSlideInForward {
+      from { opacity: 0; transform: translate3d(18px, 0, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes viewSlideInBack {
+      from { opacity: 0; transform: translate3d(-18px, 0, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
     }
 
     /* Native Fixed Bottom Tab Bar */
@@ -371,7 +398,13 @@
       width: 100%;
       box-shadow: none;
       cursor: pointer;
-      transition: all 0.18s ease;
+      transition: background-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  color 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .nav-item .svg-icon {
+      transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     .nav-badge {
       position: absolute;
@@ -390,11 +423,14 @@
       justify-content: center;
       line-height: 1;
     }
-    .nav-item:active { transform: scale(0.95); }
+    .nav-item:active { transform: scale(0.92); }
     .nav-item.active {
       background: var(--accent-soft);
       color: var(--accent);
       border-color: var(--accent-border);
+    }
+    .nav-item.active .svg-icon {
+      transform: scale(1.1) translateY(-1px);
     }
 
     /* Cards & Typography */
@@ -643,6 +679,13 @@
       justify-content: center;
       padding: calc(20px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));
       overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      animation: backdropFadeIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    #authOverlay.closing {
+      animation: backdropFadeOut 0.2s ease-in both;
+      pointer-events: none;
     }
     .auth-card {
       width: 100%;
@@ -652,6 +695,11 @@
       border-radius: var(--radius-xl);
       padding: 26px 20px 22px;
       box-shadow: var(--shadow-card);
+      will-change: transform, opacity;
+      animation: dialogSpringIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    #authOverlay.closing .auth-card {
+      animation: dialogSpringOut 0.18s ease-in both;
     }
     .auth-brand {
       display: flex;
@@ -1480,6 +1528,13 @@
       display: flex;
       flex-direction: column;
       padding: calc(12px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
+      overscroll-behavior: contain;
+      will-change: transform, opacity;
+      animation: fullscreenIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    #fullscreenOverlay.closing {
+      animation: fullscreenOut 0.19s ease-in both;
+      pointer-events: none;
     }
     .fs-topbar {
       display: flex;
@@ -1858,6 +1913,12 @@
       justify-content: center;
       align-items: center;
       padding: 16px;
+      overscroll-behavior: contain;
+      animation: backdropFadeIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .overlay.closing {
+      animation: backdropFadeOut 0.17s ease-in both;
+      pointer-events: none;
     }
     #modalFormOverlay { z-index: 3100; }
     #dialogOverlay { z-index: 3300; }
@@ -1872,6 +1933,13 @@
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
       max-height: 88vh;
       overflow-y: auto;
+      overscroll-behavior-y: contain;
+      -webkit-overflow-scrolling: touch;
+      will-change: transform, opacity;
+      animation: dialogSpringIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .overlay.closing .dialog {
+      animation: dialogSpringOut 0.17s ease-in both;
     }
 
     /* Tools Bottom Sheet */
@@ -1885,6 +1953,12 @@
       display: flex;
       align-items: flex-end;
       justify-content: center;
+      overscroll-behavior: contain;
+      animation: backdropFadeIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .sheet-overlay.closing {
+      animation: backdropFadeOut 0.2s ease-in both;
+      pointer-events: none;
     }
     .bottom-sheet {
       width: 100%;
@@ -1895,11 +1969,57 @@
       padding: 10px 18px calc(22px + env(safe-area-inset-bottom));
       max-height: 88vh;
       overflow-y: auto;
-      animation: sheetUp 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      overscroll-behavior-y: contain;
+      -webkit-overflow-scrolling: touch;
+      will-change: transform, opacity;
+      animation: sheetUp 0.32s cubic-bezier(0.32, 0.72, 0, 1) both;
+    }
+    .sheet-overlay.closing .bottom-sheet {
+      animation: sheetDown 0.2s cubic-bezier(0.4, 0, 1, 1) both;
+    }
+    .bottom-sheet.dragging {
+      animation: none !important;
+      transition: none !important;
+    }
+    @keyframes backdropFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes backdropFadeOut {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+    @keyframes dialogSpringIn {
+      from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.95); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    @keyframes dialogSpringOut {
+      from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+      to { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.96); }
     }
     @keyframes sheetUp {
-      from { transform: translateY(40px); opacity: 0.4; }
-      to { transform: translateY(0); opacity: 1; }
+      from { transform: translate3d(0, 100%, 0); opacity: 0.85; }
+      to { transform: translate3d(0, 0, 0); opacity: 1; }
+    }
+    @keyframes sheetDown {
+      from { transform: translate3d(0, 0, 0); opacity: 1; }
+      to { transform: translate3d(0, 100%, 0); opacity: 0.6; }
+    }
+    @keyframes fullscreenIn {
+      from { opacity: 0; transform: translate3d(0, 20px, 0) scale(0.97); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    @keyframes fullscreenOut {
+      from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+      to { opacity: 0; transform: translate3d(0, 16px, 0) scale(0.97); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
     }
     .sheet-handle {
       width: 40px;
@@ -2790,6 +2910,13 @@ class App {
     this.wakeLockEnabled = this._safeGetItem(WAKE_KEY) === '1';
     this.authMode = 'login';
     this._lastAuthEmail = '';
+    this.activeTab = 'team';
+    this._homeTab = 'team';
+    this._navHistory = [];
+    this._authFromGuest = false;
+    this._guardActive = false;
+    this._ignorePop = false;
+    this._guardReleaseTimer = null;
     this.state = this.loadState();
     this.cloud = (typeof CloudSync === 'function') ? new CloudSync(this) : null;
 
@@ -2820,26 +2947,227 @@ class App {
     }
   }
 
+  _isOverlayOpen(id) {
+    var el = typeof document !== 'undefined' ? document.getElementById(id) : null;
+    return !!(el && !el.classList.contains('hidden') && !el.classList.contains('closing'));
+  }
+
+  _showOverlayAnimated(el) {
+    if (!el) return;
+    if (el._closeTimer) { clearTimeout(el._closeTimer); el._closeTimer = null; }
+    el.classList.remove('closing');
+    el.classList.remove('hidden');
+    this._syncHistoryGuard();
+  }
+
+  _hideOverlayAnimated(el, closeMs) {
+    if (!el) return;
+    if (el._closeTimer) { clearTimeout(el._closeTimer); el._closeTimer = null; }
+    if (el.classList.contains('hidden')) {
+      el.classList.remove('closing');
+      this._syncHistoryGuard();
+      return;
+    }
+    var canAnim = typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function';
+    if (!canAnim) {
+      el.classList.remove('closing');
+      el.classList.add('hidden');
+      this._syncHistoryGuard();
+      return;
+    }
+    el.classList.add('closing');
+    el._closeTimer = setTimeout(function() {
+      el._closeTimer = null;
+      el.classList.remove('closing');
+      el.classList.add('hidden');
+    }, closeMs || 190);
+    this._syncHistoryGuard();
+  }
+
+  _getHomeTab() {
+    var isAuthed = !!(this.cloud && this.cloud.isAuthenticated());
+    if (isAuthed) return 'team';
+    var isGuest = !!(this.cloud && this.cloud.isGuestMode && this.cloud.isGuestMode());
+    return isGuest ? 'setup' : (this._homeTab || 'team');
+  }
+
+  _canGoBack() {
+    if (this._isOverlayOpen('dialogOverlay')) return true;
+    if (this._isOverlayOpen('modalFormOverlay')) return true;
+    if (this._isOverlayOpen('fullscreenOverlay') || this.fullscreenMatchId != null) return true;
+    if (this._isOverlayOpen('toolsSheetOverlay')) return true;
+    if (this._isOverlayOpen('workspaceSheetOverlay')) return true;
+    if (this._isOverlayOpen('authOverlay') && this._authFromGuest) return true;
+    if (this._navHistory && this._navHistory.length > 0) return true;
+    if (this.activeTab && this.activeTab !== this._getHomeTab()) return true;
+    return false;
+  }
+
+  _syncHistoryGuard() {
+    if (typeof window === 'undefined' || !window.history || typeof window.history.pushState !== 'function') return;
+    if (this._guardReleaseTimer) {
+      clearTimeout(this._guardReleaseTimer);
+      this._guardReleaseTimer = null;
+    }
+    var needGuard = this._canGoBack();
+    if (needGuard) {
+      if (!this._guardActive) {
+        try {
+          window.history.pushState({ torneiGuard: true }, '');
+          this._guardActive = true;
+        } catch(e) {}
+      }
+    } else if (this._guardActive) {
+      var self = this;
+      this._guardReleaseTimer = setTimeout(function() {
+        self._guardReleaseTimer = null;
+        if (!self._canGoBack() && self._guardActive) {
+          self._guardActive = false;
+          if (window.history.state && window.history.state.torneiGuard && typeof window.history.back === 'function') {
+            self._ignorePop = true;
+            try { window.history.back(); } catch(e) { self._ignorePop = false; }
+          }
+        }
+      }, 60);
+    }
+  }
+
+  handleBackButton(overlaysOnly) {
+    if (this._isOverlayOpen('dialogOverlay')) {
+      this.closeDialog();
+      return true;
+    }
+    if (this._isOverlayOpen('modalFormOverlay')) {
+      this.closeModalForm();
+      return true;
+    }
+    if (this._isOverlayOpen('fullscreenOverlay') || this.fullscreenMatchId != null) {
+      this.closeFullscreen();
+      return true;
+    }
+    if (this._isOverlayOpen('toolsSheetOverlay')) {
+      this.closeToolsSheet();
+      return true;
+    }
+    if (this._isOverlayOpen('workspaceSheetOverlay')) {
+      this.closeWorkspaceSheet();
+      return true;
+    }
+    if (overlaysOnly) return false;
+    if (this._isOverlayOpen('authOverlay')) {
+      if (this._authFromGuest) {
+        this._authFromGuest = false;
+        if (this.cloud && typeof this.cloud.enableGuestMode === 'function') {
+          this.cloud.enableGuestMode();
+        } else {
+          this._hideOverlayAnimated(document.getElementById('authOverlay'), 200);
+        }
+        this._syncHistoryGuard();
+        return true;
+      }
+      return false;
+    }
+    while (this._navHistory && this._navHistory.length > 0) {
+      var prev = this._navHistory.pop();
+      if (prev && prev !== this.activeTab) {
+        this.switchTab(prev, { fromBack: true, direction: 'back' });
+        return true;
+      }
+    }
+    var homeTab = this._getHomeTab();
+    if (this.activeTab && this.activeTab !== homeTab) {
+      this.switchTab(homeTab, { fromBack: true, direction: 'back' });
+      return true;
+    }
+    return false;
+  }
+
+  _bindBottomSheetGestures() {
+    if (typeof document === 'undefined' || !document.querySelectorAll) return;
+    var self = this;
+    document.querySelectorAll('.sheet-overlay').forEach(function(overlay) {
+      var sheet = overlay.querySelector ? overlay.querySelector('.bottom-sheet') : null;
+      if (!sheet || !sheet.addEventListener) return;
+      var startY = 0;
+      var deltaY = 0;
+      var dragging = false;
+      sheet.addEventListener('touchstart', function(e) {
+        if (!e.touches || e.touches.length !== 1 || sheet.scrollTop > 0) return;
+        startY = e.touches[0].clientY;
+        deltaY = 0;
+        dragging = true;
+      }, { passive: true });
+      sheet.addEventListener('touchmove', function(e) {
+        if (!dragging || !e.touches || e.touches.length !== 1) return;
+        var dy = e.touches[0].clientY - startY;
+        if (dy > 0 && sheet.scrollTop <= 0) {
+          deltaY = dy;
+          sheet.classList.add('dragging');
+          sheet.style.transform = 'translate3d(0,' + Math.min(dy, 360) + 'px,0)';
+          overlay.style.opacity = String(Math.max(0.35, 1 - dy / 380));
+        } else if (dy < -8) {
+          dragging = false;
+          sheet.classList.remove('dragging');
+          sheet.style.transform = '';
+          overlay.style.opacity = '';
+        }
+      }, { passive: true });
+      function endDrag() {
+        if (!dragging) return;
+        dragging = false;
+        sheet.classList.remove('dragging');
+        if (deltaY > 85) {
+          sheet.style.transform = '';
+          overlay.style.opacity = '';
+          if (overlay.id === 'toolsSheetOverlay') self.closeToolsSheet();
+          else if (overlay.id === 'workspaceSheetOverlay') self.closeWorkspaceSheet();
+          else self._hideOverlayAnimated(overlay, 200);
+        } else {
+          sheet.style.transition = 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)';
+          overlay.style.transition = 'opacity 0.2s ease';
+          sheet.style.transform = '';
+          overlay.style.opacity = '';
+          setTimeout(function() {
+            sheet.style.transition = '';
+            overlay.style.transition = '';
+          }, 240);
+        }
+        deltaY = 0;
+      }
+      sheet.addEventListener('touchend', endDrag, { passive: true });
+      sheet.addEventListener('touchcancel', endDrag, { passive: true });
+    });
+  }
+
   _bindGlobalEvents() {
     var self = this;
     if (typeof document === 'undefined' || !document.addEventListener) return;
     document.addEventListener('keydown', function(e) {
       if (e.key === 'Escape') {
-        var mf = document.getElementById('modalFormOverlay');
-        if (mf && !mf.classList.contains('hidden')) { self.closeModalForm(); return; }
-        var ws = document.getElementById('workspaceSheetOverlay');
-        if (ws && !ws.classList.contains('hidden')) { self.closeWorkspaceSheet(); return; }
-        var sheet = document.getElementById('toolsSheetOverlay');
-        if (sheet && !sheet.classList.contains('hidden')) { self.closeToolsSheet(); return; }
-        var dlg = document.getElementById('dialogOverlay');
-        if (dlg && !dlg.classList.contains('hidden')) { self.closeDialog(); return; }
-        if (self.fullscreenMatchId != null) { self.closeFullscreen(); return; }
+        if (self.handleBackButton(true)) return;
       }
       if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.getAttribute && e.target.getAttribute('role') === 'button') {
         e.preventDefault();
         e.target.click();
       }
     });
+    if (typeof window !== 'undefined' && window.addEventListener) {
+      window.addEventListener('popstate', function() {
+        if (self._ignorePop) {
+          self._ignorePop = false;
+          return;
+        }
+        self._guardActive = false;
+        var consumed = self.handleBackButton(false);
+        if (consumed && self._canGoBack()) {
+          self._syncHistoryGuard();
+        }
+      });
+      window.__torneiHandleNativeBack = function() {
+        return self.handleBackButton(false);
+      };
+    }
+    this._bindBottomSheetGestures();
     document.addEventListener('visibilitychange', function() {
       if (document.visibilityState === 'visible') {
         if (self.wakeLockEnabled) NativeBridge.setKeepAwake(true);
@@ -2881,7 +3209,7 @@ class App {
 
   openToolsSheet() {
     var s = document.getElementById('toolsSheetOverlay');
-    if (s) s.classList.remove('hidden');
+    this._showOverlayAnimated(s);
     var authed = !!(this.cloud && this.cloud.isAuthenticated());
     var profBtn = document.getElementById('btnProfileSheet');
     var blkBtn = document.getElementById('btnBlockedUsersSheet');
@@ -2900,7 +3228,7 @@ class App {
 
   closeToolsSheet() {
     var s = document.getElementById('toolsSheetOverlay');
-    if (s) s.classList.add('hidden');
+    this._hideOverlayAnimated(s, 200);
   }
 
   setTheme(mode) {
@@ -3017,38 +3345,51 @@ class App {
   onAuthChanged(isAuthed) {
     var isGuest = !isAuthed && !!(this.cloud && this.cloud.isGuestMode && this.cloud.isGuestMode());
     var authOv = document.getElementById('authOverlay');
-    if (authOv) authOv.classList.toggle('hidden', !!(isAuthed || isGuest));
+    if (authOv) {
+      if (isAuthed || isGuest) this._hideOverlayAnimated(authOv, 200);
+      else this._showOverlayAnimated(authOv);
+    }
     if (!isAuthed) {
       this.closeToolsSheet();
       this.closeWorkspaceSheet();
       this.closeModalForm();
       if (isGuest) {
+        this._homeTab = 'setup';
         this.updateSyncBadge();
         this.render();
+      } else {
+        this._navHistory = [];
       }
     } else {
+      this._homeTab = 'team';
+      this._authFromGuest = false;
       this.updateSyncBadge();
       this.render();
     }
+    this._syncHistoryGuard();
   }
 
   continueAsGuest() {
+    this._homeTab = 'setup';
+    this._navHistory = [];
+    this._authFromGuest = false;
     if (this.cloud && typeof this.cloud.enableGuestMode === 'function') {
       this.cloud.enableGuestMode();
     } else {
       var authOv = document.getElementById('authOverlay');
-      if (authOv) authOv.classList.add('hidden');
+      this._hideOverlayAnimated(authOv, 200);
     }
-    this.switchTab('setup');
+    this.switchTab('setup', { fromBack: true });
     this.showToast(T('local_guest_sub'), 'info');
   }
 
   openAuthFromGuest() {
+    this._authFromGuest = true;
     if (this.cloud && typeof this.cloud.disableGuestMode === 'function') {
       this.cloud.disableGuestMode();
     }
     var authOv = document.getElementById('authOverlay');
-    if (authOv) authOv.classList.remove('hidden');
+    this._showOverlayAnimated(authOv);
   }
 
   switchAuthMode(mode) {
@@ -3457,12 +3798,12 @@ class App {
       + '</div>';
 
     list.innerHTML = html;
-    document.getElementById('workspaceSheetOverlay').classList.remove('hidden');
+    this._showOverlayAnimated(document.getElementById('workspaceSheetOverlay'));
   }
 
   closeWorkspaceSheet() {
     var el = document.getElementById('workspaceSheetOverlay');
-    if (el) el.classList.add('hidden');
+    this._hideOverlayAnimated(el, 200);
   }
 
   selectWorkspaceUi(wsId) {
@@ -3479,12 +3820,12 @@ class App {
     var box = document.getElementById('modalFormContent');
     var ov = document.getElementById('modalFormOverlay');
     if (box) box.innerHTML = innerHtml;
-    if (ov) ov.classList.remove('hidden');
+    this._showOverlayAnimated(ov);
   }
 
   closeModalForm() {
     var ov = document.getElementById('modalFormOverlay');
-    if (ov) ov.classList.add('hidden');
+    this._hideOverlayAnimated(ov, 170);
   }
 
   buildSportSelectOptions(selectedId) {
@@ -4221,24 +4562,54 @@ class App {
       '<button class="btn-secondary" style="flex:1" onclick="app.closeDialog()">Annulla</button>' +
       '<button class="' + confirmClass + '" style="flex:1" id="dialogConfirm">' + confirmLabel + '</button>';
     document.getElementById('dialogConfirm').onclick = function(){ onConfirm(); app.closeDialog(); };
-    document.getElementById('dialogOverlay').classList.remove('hidden');
+    this._showOverlayAnimated(document.getElementById('dialogOverlay'));
   }
 
   showInfoDialog(titleHtml, msgHtml) {
     document.getElementById('dialogTitle').innerHTML = titleHtml;
     document.getElementById('dialogMsg').innerHTML = (msgHtml || '').replace(/\n/g, '<br>');
     document.getElementById('dialogBtns').innerHTML = '<button onclick="app.closeDialog()" style="max-width:200px;margin:0 auto;">OK</button>';
-    document.getElementById('dialogOverlay').classList.remove('hidden');
+    this._showOverlayAnimated(document.getElementById('dialogOverlay'));
   }
 
-  closeDialog() { document.getElementById('dialogOverlay').classList.add('hidden'); }
+  closeDialog() { this._hideOverlayAnimated(document.getElementById('dialogOverlay'), 170); }
 
-  switchTab(tabId) {
-    document.querySelectorAll('.view').forEach(function(v){ v.classList.add('hidden'); });
+  switchTab(tabId, opts) {
+    opts = opts || {};
+    var nextView = document.getElementById('view-' + tabId);
+    if (!nextView) return;
+    var TAB_ORDER = ['team', 'setup', 'matches', 'standings', 'charts'];
+    var prevTab = this.activeTab || 'team';
+    var prevIdx = TAB_ORDER.indexOf(prevTab);
+    var nextIdx = TAB_ORDER.indexOf(tabId);
+    var dir = opts.direction || (nextIdx > prevIdx ? 'forward' : (nextIdx < prevIdx ? 'back' : 'none'));
+    if (!opts.fromBack && prevTab && prevTab !== tabId) {
+      if (!this._navHistory) this._navHistory = [];
+      if (this._navHistory[this._navHistory.length - 1] !== prevTab) {
+        this._navHistory.push(prevTab);
+        if (this._navHistory.length > 25) this._navHistory.shift();
+      }
+    }
+    this.activeTab = tabId;
+    document.querySelectorAll('.view').forEach(function(v){
+      v.classList.add('hidden');
+      v.classList.remove('view-enter-forward', 'view-enter-back');
+    });
     document.querySelectorAll('.nav-item').forEach(function(v){ v.classList.remove('active'); });
-    document.getElementById('view-' + tabId).classList.remove('hidden');
-    document.getElementById('tab-' + tabId).classList.add('active');
+    nextView.classList.remove('hidden');
+    if (dir === 'forward' || dir === 'back') {
+      if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+        void nextView.offsetWidth;
+      }
+      nextView.classList.add(dir === 'forward' ? 'view-enter-forward' : 'view-enter-back');
+    }
+    var navBtn = document.getElementById('tab-' + tabId);
+    if (navBtn) navBtn.classList.add('active');
+    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function' && (window.scrollY || 0) > 40) {
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch(e) { window.scrollTo(0, 0); }
+    }
     this.render();
+    this._syncHistoryGuard();
   }
 
   setMatchesViewMode(mode) {
@@ -4257,6 +4628,12 @@ class App {
     var nextIdx = (idx + dir + playable.length) % playable.length;
     sel.value = playable[nextIdx].id;
     this.renderMatches();
+    var mc = document.getElementById('matchesContainer');
+    if (mc && typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+      mc.classList.remove('match-slide-next', 'match-slide-prev');
+      void mc.offsetWidth;
+      mc.classList.add(dir >= 0 ? 'match-slide-next' : 'match-slide-prev');
+    }
   }
 
   selectMatchAndOpen(matchId) {
@@ -5266,13 +5643,13 @@ class App {
     this.fullscreenMatchId = matchId;
     if (!this.wakeLockEnabled) NativeBridge.setKeepAwake(true);
     this.renderFullscreen();
-    document.getElementById('fullscreenOverlay').classList.remove('hidden');
+    this._showOverlayAnimated(document.getElementById('fullscreenOverlay'));
   }
 
   closeFullscreen() {
     this.fullscreenMatchId = null;
     if (!this.wakeLockEnabled) NativeBridge.setKeepAwake(false);
-    document.getElementById('fullscreenOverlay').classList.add('hidden');
+    this._hideOverlayAnimated(document.getElementById('fullscreenOverlay'), 190);
   }
 
   renderFullscreen() {
