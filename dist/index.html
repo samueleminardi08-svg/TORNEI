@@ -580,7 +580,223 @@
       border-color: var(--accent);
       box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.16);
     }
-    select { cursor: pointer; }
+    select {
+      cursor: pointer;
+      color-scheme: dark;
+    }
+    body[data-theme="light"] select,
+    body.high-contrast select {
+      color-scheme: light;
+    }
+    select option, select optgroup {
+      background-color: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+
+    /* ============================================================
+       THEMED LIQUID GLASS DROPDOWNS (COLLAPSIBLE & CUSTOM SELECTS)
+       ============================================================ */
+    .lg-dd-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.22s ease, border-color 0.22s ease, color 0.2s ease, transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .lg-dd-btn.open {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+    .lg-dd-chevron {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .lg-dd-btn.open .lg-dd-chevron,
+    .lg-select-trigger.open .lg-dd-chevron {
+      transform: rotate(180deg);
+    }
+    .lg-dd-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      margin-bottom: 0;
+      transition:
+        grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.22s ease,
+        margin-bottom 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0.28s ease;
+    }
+    .lg-dd-panel.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      margin-bottom: 14px;
+    }
+    .lg-dd-panel-inner {
+      overflow: hidden;
+      min-height: 0;
+    }
+    .lg-dd-surface {
+      padding: 13px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(160deg, var(--glass-surface-strong) 0%, var(--glass-tray) 100%);
+      border: 1px solid var(--accent-border);
+      box-shadow: inset 0 1px 0 var(--glass-rim), 0 8px 24px rgba(0, 0, 0, 0.16);
+    }
+    .lg-dd-surface .add-player-form { margin-bottom: 0; }
+
+    /* Global Themed Select Wrapper, Trigger & Floating Glass Menu */
+    .lg-select-wrap {
+      position: relative;
+      width: 100%;
+      margin-bottom: 12px;
+      min-width: 0;
+    }
+    .match-nav-bar .lg-select-wrap {
+      margin-bottom: 0;
+      flex: 1;
+      min-width: 0;
+    }
+    .flex > .lg-select-wrap {
+      flex: 1;
+      min-width: 0;
+      margin-bottom: 0;
+    }
+    select.lg-select-native {
+      position: absolute !important;
+      inset: 0 !important;
+      width: 1px !important;
+      height: 1px !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+    }
+    .lg-select-trigger {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(155deg, var(--glass-surface-strong) 0%, var(--glass-surface) 100%);
+      border: 1px solid var(--glass-border);
+      box-shadow: inset 0 1px 0 var(--glass-rim);
+      color: var(--text-primary);
+      font-size: 0.92rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .match-nav-bar .lg-select-trigger {
+      min-height: 42px;
+      height: 42px;
+      padding: 0 12px;
+      font-size: 0.85rem;
+    }
+    .lg-select-trigger.open {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.18), inset 0 1px 0 var(--glass-rim);
+    }
+    .lg-select-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+      flex: 1;
+    }
+    .lg-select-menu {
+      position: fixed;
+      z-index: 3600;
+      background: linear-gradient(165deg, var(--glass-surface-strong) 0%, var(--glass-sheet-bg) 38%, var(--glass-sheet-bg) 100%);
+      backdrop-filter: blur(28px) saturate(195%);
+      -webkit-backdrop-filter: blur(28px) saturate(195%);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.48), inset 0 1px 0 var(--glass-rim);
+      padding: 6px;
+      max-height: min(300px, 46vh);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      animation: lgMenuIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes lgMenuIn {
+      from { opacity: 0; transform: translate3d(0, -6px, 0) scale(0.97); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    .lg-select-menu.flip-up {
+      animation-name: lgMenuInUp;
+    }
+    @keyframes lgMenuInUp {
+      from { opacity: 0; transform: translate3d(0, 6px, 0) scale(0.97); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    .lg-select-group-label {
+      padding: 8px 10px 4px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      user-select: none;
+    }
+    .lg-select-option {
+      width: 100%;
+      min-height: 38px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      box-shadow: none;
+      color: var(--text-primary);
+      font-size: 0.86rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    }
+    .lg-select-option:hover:not(:disabled) {
+      background: var(--glass-surface-strong);
+    }
+    .lg-select-option.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+      font-weight: 800;
+    }
+    .lg-select-option:disabled {
+      opacity: 0.38;
+      background: transparent;
+      border-color: transparent;
+      cursor: not-allowed;
+    }
+    .lg-select-opt-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+      flex: 1;
+    }
+    .lg-select-check {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      color: var(--accent);
+    }
     .add-player-form {
       display: flex;
       gap: 8px;
@@ -2516,6 +2732,28 @@
     body.high-contrast .lg-ripple {
       background: radial-gradient(circle, rgba(0, 0, 0, 0.22) 0%, transparent 70%);
     }
+    body.high-contrast .lg-dd-surface,
+    body.high-contrast .lg-select-trigger,
+    body.high-contrast .lg-select-menu {
+      background: #FFFFFF !important;
+      color: #000000 !important;
+      border: 2px solid #000000 !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    body.high-contrast .lg-dd-btn.open,
+    body.high-contrast .lg-select-option.selected {
+      background: #000000 !important;
+      color: #FFFFFF !important;
+      border-color: #000000 !important;
+    }
+    body.high-contrast .lg-select-option {
+      color: #000000 !important;
+    }
+    body.high-contrast .lg-select-option.selected .lg-select-check {
+      color: #FFFFFF !important;
+    }
   </style>
   <script data-vercel-analytics="1">
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -3253,6 +3491,10 @@ class App {
     this.wakeLockEnabled = this._safeGetItem(WAKE_KEY) === '1';
     this.authMode = 'login';
     this._lastAuthEmail = '';
+    this.teamInviteMenuOpen = false;
+    this._activeSelectMenu = null;
+    this._activeSelectEl = null;
+    this._activeSelectTrigger = null;
     this.activeTab = 'team';
     this._homeTab = 'team';
     this._navHistory = [];
@@ -3394,6 +3636,9 @@ class App {
   }
 
   handleBackButton(overlaysOnly, fromPopstate) {
+    if (this._closeActiveSelectMenu && this._closeActiveSelectMenu()) {
+      return true;
+    }
     if (this._isOverlayOpen('dialogOverlay')) {
       this.closeDialog(fromPopstate);
       return true;
@@ -3660,10 +3905,213 @@ class App {
     el.classList.add(cls);
   }
 
+  _chevronSvg(cls) {
+    return '<svg class="' + (cls || 'lg-dd-chevron') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>';
+  }
+
+  _initThemedSelects() {
+    if (typeof document === 'undefined' || typeof window === 'undefined' || typeof window.requestAnimationFrame !== 'function') return;
+    var self = this;
+    this._enhanceSelectsIn(document);
+    if (typeof MutationObserver === 'function' && document.body && !this._selectObserver) {
+      this._selectObserver = new MutationObserver(function() {
+        if (self._selectEnhanceRaf) return;
+        self._selectEnhanceRaf = window.requestAnimationFrame(function() {
+          self._selectEnhanceRaf = null;
+          self._enhanceSelectsIn(document);
+        });
+      });
+      this._selectObserver.observe(document.body, { childList: true, subtree: true });
+    }
+    document.addEventListener('pointerdown', function(e) {
+      if (!self._activeSelectMenu) return;
+      if (self._activeSelectMenu.contains(e.target)) return;
+      if (self._activeSelectTrigger && self._activeSelectTrigger.contains(e.target)) return;
+      self._closeActiveSelectMenu();
+    });
+    window.addEventListener('resize', function() { self._closeActiveSelectMenu(); }, { passive: true });
+    window.addEventListener('scroll', function(e) {
+      if (!self._activeSelectMenu) return;
+      if (e && e.target && self._activeSelectMenu.contains(e.target)) return;
+      self._closeActiveSelectMenu();
+    }, true);
+  }
+
+  _enhanceSelectsIn(root) {
+    if (!root || typeof window === 'undefined' || typeof window.requestAnimationFrame !== 'function') return;
+    if (typeof root.querySelectorAll !== 'function') return;
+    var self = this;
+    root.querySelectorAll('select').forEach(function(sel) {
+      if (sel._lgEnhanced && sel._lgTrigger && sel._lgTrigger.isConnected) {
+        self._syncSelectTrigger(sel);
+        return;
+      }
+      if (!sel.parentNode) return;
+      var wrap = document.createElement('div');
+      wrap.className = 'lg-select-wrap';
+      if (sel.classList.contains('mb-3')) wrap.classList.add('mb-3');
+      sel.parentNode.insertBefore(wrap, sel);
+      wrap.appendChild(sel);
+      sel.classList.add('lg-select-native');
+      sel.tabIndex = -1;
+
+      var trigger = document.createElement('button');
+      trigger.type = 'button';
+      trigger.className = 'lg-select-trigger';
+      trigger.setAttribute('aria-haspopup', 'listbox');
+      trigger.setAttribute('aria-expanded', 'false');
+      if (sel.getAttribute('aria-label')) trigger.setAttribute('aria-label', sel.getAttribute('aria-label'));
+      trigger.innerHTML = '<span class="lg-select-label"></span>' + self._chevronSvg('lg-dd-chevron');
+      wrap.appendChild(trigger);
+
+      sel._lgEnhanced = true;
+      sel._lgTrigger = trigger;
+      sel._lgWrap = wrap;
+      self._syncSelectTrigger(sel);
+
+      trigger.addEventListener('click', function(ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (sel.disabled) return;
+        if (self._activeSelectEl === sel && self._activeSelectMenu) {
+          self._closeActiveSelectMenu();
+        } else {
+          self._openSelectMenu(sel, trigger);
+        }
+      });
+      sel.addEventListener('change', function() {
+        self._syncSelectTrigger(sel);
+      });
+    });
+  }
+
+  _syncSelectTrigger(sel) {
+    if (!sel || !sel._lgTrigger) return;
+    var lbl = sel._lgTrigger.querySelector('.lg-select-label');
+    if (!lbl) return;
+    var opt = (sel.options && sel.selectedIndex >= 0) ? sel.options[sel.selectedIndex] : null;
+    var txt = opt ? opt.textContent : '';
+    if (lbl.textContent !== txt) lbl.textContent = txt;
+    sel._lgTrigger.disabled = !!sel.disabled;
+  }
+
+  _openSelectMenu(sel, trigger) {
+    this._closeActiveSelectMenu();
+    if (!sel || !trigger || typeof document === 'undefined' || !document.body) return;
+    var self = this;
+    var menu = document.createElement('div');
+    menu.className = 'lg-select-menu';
+    menu.setAttribute('role', 'listbox');
+
+    function appendOptionBtn(optEl, container) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'lg-select-option' + (optEl.selected ? ' selected' : '');
+      btn.setAttribute('role', 'option');
+      btn.setAttribute('aria-selected', optEl.selected ? 'true' : 'false');
+      if (optEl.disabled) btn.disabled = true;
+      var checkSvg = optEl.selected
+        ? '<svg class="lg-select-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>'
+        : '';
+      btn.innerHTML = '<span class="lg-select-opt-text">' + escapeHtml(optEl.textContent) + '</span>' + checkSvg;
+      btn.addEventListener('click', function(ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (optEl.disabled) return;
+        var changed = sel.value !== optEl.value;
+        sel.value = optEl.value;
+        self._syncSelectTrigger(sel);
+        self._closeActiveSelectMenu();
+        if (changed) {
+          sel.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      });
+      container.appendChild(btn);
+    }
+
+    Array.from(sel.children || []).forEach(function(child) {
+      if (child.tagName === 'OPTGROUP') {
+        var grp = document.createElement('div');
+        grp.className = 'lg-select-group-label';
+        grp.textContent = child.label || '';
+        menu.appendChild(grp);
+        Array.from(child.children || []).forEach(function(o) {
+          if (o.tagName === 'OPTION') appendOptionBtn(o, menu);
+        });
+      } else if (child.tagName === 'OPTION') {
+        appendOptionBtn(child, menu);
+      }
+    });
+
+    document.body.appendChild(menu);
+    var rect = trigger.getBoundingClientRect();
+    var vw = window.innerWidth || 375;
+    var vh = window.innerHeight || 812;
+    var menuW = Math.min(Math.max(rect.width, 190), vw - 16);
+    var left = Math.min(Math.max(8, rect.left), vw - menuW - 8);
+    menu.style.width = menuW + 'px';
+    menu.style.left = left + 'px';
+
+    var menuH = Math.min(menu.scrollHeight || 220, Math.min(300, Math.round(vh * 0.46)));
+    var spaceBelow = vh - rect.bottom - 12;
+    var spaceAbove = rect.top - 12;
+    if (spaceBelow < menuH && spaceAbove > spaceBelow) {
+      menu.classList.add('flip-up');
+      menu.style.top = Math.max(8, rect.top - Math.min(menuH, spaceAbove) - 6) + 'px';
+      menu.style.maxHeight = Math.max(120, Math.min(300, spaceAbove - 6)) + 'px';
+    } else {
+      menu.style.top = (rect.bottom + 6) + 'px';
+      menu.style.maxHeight = Math.max(120, Math.min(300, spaceBelow)) + 'px';
+    }
+
+    trigger.classList.add('open');
+    trigger.setAttribute('aria-expanded', 'true');
+    this._activeSelectMenu = menu;
+    this._activeSelectEl = sel;
+    this._activeSelectTrigger = trigger;
+
+    var selItem = menu.querySelector('.lg-select-option.selected');
+    if (selItem && typeof selItem.scrollIntoView === 'function') {
+      try { selItem.scrollIntoView({ block: 'nearest' }); } catch(e) {}
+    }
+  }
+
+  _closeActiveSelectMenu() {
+    if (!this._activeSelectMenu) return false;
+    if (this._activeSelectMenu.parentNode) {
+      this._activeSelectMenu.parentNode.removeChild(this._activeSelectMenu);
+    }
+    if (this._activeSelectTrigger) {
+      this._activeSelectTrigger.classList.remove('open');
+      this._activeSelectTrigger.setAttribute('aria-expanded', 'false');
+    }
+    this._activeSelectMenu = null;
+    this._activeSelectEl = null;
+    this._activeSelectTrigger = null;
+    return true;
+  }
+
+  toggleTeamInviteMenu(force) {
+    this.teamInviteMenuOpen = force !== undefined ? !!force : !this.teamInviteMenuOpen;
+    var btn = document.getElementById('teamInviteToggleBtn');
+    var panel = document.getElementById('teamInviteDropdown');
+    if (btn && panel) {
+      btn.classList.toggle('open', this.teamInviteMenuOpen);
+      btn.setAttribute('aria-expanded', this.teamInviteMenuOpen ? 'true' : 'false');
+      panel.classList.toggle('open', this.teamInviteMenuOpen);
+      panel.setAttribute('aria-hidden', this.teamInviteMenuOpen ? 'false' : 'true');
+      var cont = document.getElementById('teamContainer');
+      if (cont) cont._lastRenderedHtml = null;
+    } else {
+      this.renderTeam();
+    }
+  }
+
   _bindGlobalEvents() {
     var self = this;
     if (typeof document === 'undefined' || !document.addEventListener) return;
     this._bindLiquidGlassInteractions();
+    this._initThemedSelects();
     document.addEventListener('keydown', function(e) {
       if (e.key === 'Escape') {
         if (self.handleBackButton(true)) return;
@@ -4357,6 +4805,7 @@ class App {
 
   selectWorkspaceUi(wsId) {
     this.closeWorkspaceSheet();
+    this.teamInviteMenuOpen = false;
     if (!this.cloud) return;
     var self = this;
     this.cloud.selectWorkspace(wsId).then(function() {
@@ -4368,11 +4817,15 @@ class App {
   openModalForm(innerHtml) {
     var box = document.getElementById('modalFormContent');
     var ov = document.getElementById('modalFormOverlay');
-    if (box) box.innerHTML = innerHtml;
+    if (box) {
+      box.innerHTML = innerHtml;
+      this._enhanceSelectsIn(box);
+    }
     this._showOverlayAnimated(ov);
   }
 
   closeModalForm(fromPopstate) {
+    this._closeActiveSelectMenu();
     var ov = document.getElementById('modalFormOverlay');
     this._hideOverlayAnimated(ov, 170, fromPopstate);
   }
@@ -5126,6 +5579,7 @@ class App {
 
   switchTab(tabId, opts) {
     opts = opts || {};
+    this._closeActiveSelectMenu();
     var nextView = document.getElementById('view-' + tabId);
     if (!nextView) return;
     var TAB_ORDER = ['team', 'setup', 'matches', 'standings', 'history'];
@@ -7097,33 +7551,38 @@ class App {
     if (activeTeam) {
       html += invitesHtml;
       var isAdmin = activeTeam.role === 'admin';
+      var invOpen = !!this.teamInviteMenuOpen;
       html += '<div class="card mb-3">'
-        + '<div class="flex items-center justify-between gap-2 mb-3">'
+        + '<div class="flex items-center justify-between gap-2 mb-3" style="flex-wrap:wrap;">'
         + '<div class="flex items-center gap-3" style="min-width:0;flex:1;">'
         + getPlayerAvatarHtml(activeTeam.name, 'avatar-lg', activeTeam.avatar_url)
         + '<div style="min-width:0;"><h3 style="margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escapeHtml(activeTeam.name) + '</h3>'
         + (activeTeam.description ? '<p class="text-secondary" style="font-size:0.78rem;margin-top:2px;">' + escapeHtml(activeTeam.description) + '</p>' : '')
         + '</div></div>'
-        + (isAdmin ? '<button class="btn-small btn-secondary" onclick="app.openEditTeamModal(\'' + activeTeam.id + '\')">' + escapeHtml(T('edit')) + '</button>' : '')
-        + '</div>';
+        + '<div class="flex items-center gap-2" style="flex-shrink:0;">'
+        + (isAdmin ? '<button type="button" class="btn-small btn-secondary" onclick="app.openEditTeamModal(\'' + activeTeam.id + '\')">' + escapeHtml(T('edit')) + '</button>' : '')
+        + '<button type="button" id="teamInviteToggleBtn" class="btn-small btn-secondary lg-dd-btn' + (invOpen ? ' open' : '') + '" aria-expanded="' + (invOpen ? 'true' : 'false') + '" aria-controls="teamInviteDropdown" onclick="app.toggleTeamInviteMenu()">'
+        + '<span>' + escapeHtml(T('team_invite_btn')) + '</span>' + this._chevronSvg('lg-dd-chevron') + '</button>'
+        + '</div></div>';
 
-      // Invite Code Box
-      html += '<div class="section-label"><span>' + escapeHtml(T('team_invite_code')) + '</span>'
+      // Collapsible Themed Invite Dropdown (Invite Code + Direct Invite by Email/Nickname — hidden by default)
+      html += '<div id="teamInviteDropdown" class="lg-dd-panel' + (invOpen ? ' open' : '') + '" aria-hidden="' + (invOpen ? 'false' : 'true') + '">'
+        + '<div class="lg-dd-panel-inner"><div class="lg-dd-surface">'
+        + '<div class="section-label"><span>' + escapeHtml(T('team_invite_code')) + '</span>'
         + (isAdmin ? '<button type="button" class="btn-ghost btn-small" style="min-height:24px;padding:2px 8px;font-size:0.7rem;" onclick="app.handleRegenerateCode(\'' + activeTeam.id + '\')">' + escapeHtml(T('team_regenerate')) + '</button>' : '')
         + '</div>'
         + '<div class="invite-code-box">'
         + '<span class="invite-code-text">' + escapeHtml(activeTeam.invite_code) + '</span>'
         + '<div class="flex gap-2">'
-        + '<button class="btn-small btn-secondary" style="min-height:32px;padding:4px 10px;" data-code="' + escapeHtml(activeTeam.invite_code) + '" onclick="app.copyInviteCode(this.dataset.code)">' + escapeHtml(T('copy')) + '</button>'
-        + '<button class="btn-small" style="min-height:32px;padding:4px 10px;" data-team="' + escapeHtml(activeTeam.name) + '" data-code="' + escapeHtml(activeTeam.invite_code) + '" onclick="app.shareInviteCode(this.dataset.team, this.dataset.code)">' + E('share', '0.88rem') + ' ' + escapeHtml(T('send')) + '</button>'
-        + '</div></div>';
-
-      // Direct Invite by Nickname / Email
-      html += '<div class="section-label mt-4"><span>' + escapeHtml(T('team_invite_direct')) + '</span></div>'
+        + '<button type="button" class="btn-small btn-secondary" style="min-height:32px;padding:4px 10px;" data-code="' + escapeHtml(activeTeam.invite_code) + '" onclick="app.copyInviteCode(this.dataset.code)">' + escapeHtml(T('copy')) + '</button>'
+        + '<button type="button" class="btn-small" style="min-height:32px;padding:4px 10px;" data-team="' + escapeHtml(activeTeam.name) + '" data-code="' + escapeHtml(activeTeam.invite_code) + '" onclick="app.shareInviteCode(this.dataset.team, this.dataset.code)">' + E('share', '0.88rem') + ' ' + escapeHtml(T('send')) + '</button>'
+        + '</div></div>'
+        + '<div class="section-label mt-3"><span>' + escapeHtml(T('team_invite_direct')) + '</span></div>'
         + '<form onsubmit="app.handleInviteMember(event, \'' + activeTeam.id + '\')" class="add-player-form">'
         + '<input type="text" id="inviteIdentifierInput" placeholder="' + escapeHtml(T('team_invite_ph')) + '" maxlength="80" required>'
         + '<button type="submit">' + escapeHtml(T('team_invite_btn')) + '</button>'
-        + '</form>';
+        + '</form>'
+        + '</div></div></div>';
 
       // Member Roster (with UGC Block / Report actions for Apple 1.2 & Play UGC)
       var members = activeTeam.members || [];
@@ -7163,7 +7622,7 @@ class App {
         + '<button type="button" class="btn-ghost btn-small" style="font-size:0.74rem;padding:4px 10px;min-height:28px;" data-team-id="' + activeTeam.id + '" data-team-name="' + escapeHtml(activeTeam.name) + '" onclick="app.openReportTeamModal(this.dataset.teamId, this.dataset.teamName)">' + E('flag', '0.82rem') + ' ' + escapeHtml(T('team_report_btn')) + '</button>'
         + '</div></div>';
 
-      cont.innerHTML = html;
+      this._setHtmlIfChanged(cont, html);
       return;
     }
 
@@ -7684,6 +8143,7 @@ class App {
         + '</option>';
     }).join('');
     selector.value = selectedId;
+    this._syncSelectTrigger(selector);
 
     if (this.matchesViewMode === 'list') {
       if (navBar) navBar.classList.add('hidden');
@@ -8561,9 +9021,9 @@ class App {
 
     chartsHtml += '</div>';
     if (bodyBox) {
-      this._setHtmlIfChanged(bodyBox, html + chartsHtml);
+      if (this._setHtmlIfChanged(bodyBox, html + chartsHtml)) this._enhanceSelectsIn(bodyBox);
     } else {
-      this._setHtmlIfChanged(container, html + chartsHtml);
+      if (this._setHtmlIfChanged(container, html + chartsHtml)) this._enhanceSelectsIn(container);
     }
     if (!useSplit) this._syncAllLiquidTracks(true);
   }
