@@ -2054,6 +2054,31 @@
     }
     body.high-contrast .invite-code-text { color: #000000; }
   </style>
+  <script data-vercel-analytics="1">
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    window.va('beforeSend', function (event) {
+      try {
+        var u = new URL(event.url);
+        u.search = '';
+        u.hash = '';
+        return Object.assign({}, event, { url: u.toString() });
+      } catch (e) {
+        return event;
+      }
+    });
+    (function () {
+      try {
+        var h = window.location.hostname;
+        var p = window.location.protocol;
+        if ((p === 'https:' || p === 'http:') && h && h !== 'localhost' && h !== '127.0.0.1' && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) {
+          var s = document.createElement('script');
+          s.defer = true;
+          s.src = '/_vercel/insights/script.js';
+          document.head.appendChild(s);
+        }
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body data-theme="dark">
 <div class="ambient-mesh" aria-hidden="true"></div>
@@ -3184,9 +3209,9 @@ class App {
           + '<h4>1. Data Collected &amp; Mandatory vs Optional (Art. 13.2.e GDPR)</h4>'
           + '<p>You can use local offline tournaments without an account. Creating a cloud account requires email, encrypted password, and nickname; profile/TEAM photos and descriptions are optional. No GPS, contacts, or advertising IDs (IDFA/GAID) are collected.</p>'
           + '<h4>2. Infrastructure, EU Storage &amp; Transfers (Art. 13.1.f GDPR)</h4>'
-          + '<p>Data is stored in the EU (<strong>Supabase, Ireland eu-west-1</strong>) over TLS/HTTPS with Row-Level Security. Static hosting is provided by <strong>Vercel Inc.</strong> Any limited extra-EEA technical transfers rely on the EU-US Data Privacy Framework (DPF) and/or Standard Contractual Clauses (SCC). Other members of your TEAMs see your nickname, photo, and match stats.</p>'
-          + '<h4>3. Technical Local Storage (ePrivacy)</h4>'
-          + '<p>TORNEI uses strictly technical browser/device storage (<code>localStorage</code>, Service Worker cache, Capacitor Preferences) for authentication, theme, language, and offline play. No advertising or tracking cookies are used.</p>'
+          + '<p>Data is stored in the EU (<strong>Supabase, Ireland eu-west-1</strong>) over TLS/HTTPS with Row-Level Security. Static hosting and cookieless aggregate web analytics are provided by <strong>Vercel Inc.</strong> (web version only; URL query strings and hash fragments are stripped before sending). Any limited extra-EEA technical transfers rely on the EU-US Data Privacy Framework (DPF) and/or Standard Contractual Clauses (SCC). Other members of your TEAMs see your nickname, photo, and match stats.</p>'
+          + '<h4>3. Technical Local Storage &amp; Cookieless Web Analytics (ePrivacy)</h4>'
+          + '<p>TORNEI uses strictly technical browser/device storage (<code>localStorage</code>, Service Worker cache, Capacitor Preferences) for authentication, theme, language, and offline play. On the web version, <strong>Vercel Web Analytics</strong> collects anonymous, aggregate visit counts without cookies, PII, or cross-site tracking. No advertising or profiling cookies are used.</p>'
           + '<h4>4. Minimum Age, Rights &amp; Instant Deletion</h4>'
           + '<p>Account creation is restricted to users aged <strong>14+</strong> in Italy (13+ US/COPPA) or with parental consent. No automated profiling (Art. 22) takes place. You have rights of access, rectification, restriction (Art. 18), JSON export, objection, and instant deletion (Tools &rarr; Permanently Delete Account).</p>'
           + '<p class="mt-2"><a href="' + webUrl + '" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700;">Open full web policy &rsaquo;</a></p>'
@@ -3196,9 +3221,9 @@ class App {
           + '<h4>1. Dati raccolti (obbligatori vs facoltativi — Art. 13.2.e GDPR)</h4>'
           + '<p>Puoi usare i tornei locali anche senza account. Per l\'account cloud sono obbligatori email, password cifrata e nickname; foto avatar e descrizione TEAM sono facoltativi. Non raccogliamo GPS, rubrica né ID pubblicitari (IDFA/GAID).</p>'
           + '<h4>2. Infrastruttura, Destinatari &amp; Trasferimenti Extra-SEE (Art. 13.1.e-f)</h4>'
-          + '<p>I dati risiedono nell\'UE (<strong>Supabase, Irlanda eu-west-1</strong>) con cifratura TLS e Row-Level Security; l\'hosting statico usa <strong>Vercel Inc.</strong> Eventuali trasferimenti tecnici extra-SEE avvengono con garanzie EU-US Data Privacy Framework (DPF) / SCC. I membri dei tuoi TEAM vedono nickname, avatar e statistiche.</p>'
-          + '<h4>3. Storage Tecnico Locale (ePrivacy)</h4>'
-          + '<p>Usiamo solo archiviazione tecnica locale (<code>localStorage</code>, Service Worker, preferenze dispositivo) per sessione, lingua, tema e modalità offline. Nessun cookie pubblicitario o di profilazione.</p>'
+          + '<p>I dati risiedono nell\'UE (<strong>Supabase, Irlanda eu-west-1</strong>) con cifratura TLS e Row-Level Security; l\'hosting statico e le statistiche aggregate senza cookie (solo versione web, senza parametri URL né frammenti hash) usano <strong>Vercel Inc.</strong> Eventuali trasferimenti tecnici extra-SEE avvengono con garanzie EU-US Data Privacy Framework (DPF) / SCC. I membri dei tuoi TEAM vedono nickname, avatar e statistiche.</p>'
+          + '<h4>3. Storage Tecnico Locale &amp; Statistiche Aggregate senza Cookie (ePrivacy)</h4>'
+          + '<p>Usiamo solo archiviazione tecnica locale (<code>localStorage</code>, Service Worker, preferenze dispositivo) per sessione, lingua, tema e modalità offline. Sulla versione web è attivo <strong>Vercel Web Analytics</strong> per conteggi anonimi e aggregati delle visite senza cookie, dati personali né tracciamento cross-site. Nessun cookie pubblicitario o di profilazione.</p>'
           + '<h4>4. Età Minima (14+), Diritti &amp; Cancellazione</h4>'
           + '<p>Account riservato a utenti con almeno <strong>14 anni</strong> in Italia (o consenso genitoriale). Nessuna profilazione automatizzata (Art. 22). Hai diritto di accesso, rettifica, limitazione (Art. 18), export JSON, opposizione, reclamo al Garante Privacy e cancellazione immediata dall\'app.</p>'
           + '<p class="mt-2"><a href="' + webUrl + '" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700;">Apri versione completa web &rsaquo;</a></p>'

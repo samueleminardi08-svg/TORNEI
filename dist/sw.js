@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tornei-v12';
+const CACHE_NAME = 'tornei-v13';
 const ASSETS = [
   './',
   './index.html',
@@ -45,6 +45,7 @@ self.addEventListener('fetch', (e) => {
 
   const url = new URL(e.request.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith('/_vercel/')) return;
 
   if (e.request.mode === 'navigate') {
     e.respondWith(
