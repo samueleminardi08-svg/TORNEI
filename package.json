@@ -2,7 +2,7 @@
   "name": "tornei-multisport",
   "version": "4.0.0",
   "private": true,
-  "description": "TORNEI — App offline Multi-Sport (Mini Tennis, Ping Pong, Beach Tennis) per Web PWA, Android e iOS via Capacitor.",
+  "description": "TORNEI — Multi-Sport Tournament & Live TEAM Sync App (36+ sports, IT/EN) for Web PWA, Android & iOS via Capacitor.",
   "scripts": {
     "sync:web": "node scripts/sync-web.js",
     "cap:sync": "npm run sync:web && npx cap sync",

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tornei-v10';
+const CACHE_NAME = 'tornei-v11';
 const ASSETS = [
   './',
   './index.html',
@@ -9,6 +9,7 @@ const ASSETS = [
   './icon.png',
   './icon-192.png',
   './vendor/supabase.js',
+  './js/i18n.js',
   './js/sports-catalog.js',
   './js/supabase-config.js',
   './js/cloud-sync.js'

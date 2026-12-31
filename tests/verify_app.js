@@ -16,14 +16,36 @@ assert(html.includes('viewport-fit=cover'), 'Must include viewport-fit=cover for
 assert(html.includes('safe-area-inset-top'), 'Must use safe-area-inset CSS');
 assert(html.includes('tbody tr:first-child td'), 'Must highlight leader row with tbody tr:first-child td');
 assert(html.includes('logo-racket-frame'), 'Logo racket frame must adapt in high-contrast mode');
-assert(sw.includes('tornei-v10'), 'SW cache must be tornei-v10');
+assert(sw.includes('tornei-v11'), 'SW cache must be tornei-v11');
+assert(sw.includes('js/i18n.js'), 'SW must precache js/i18n.js');
+assert(html.includes('js/i18n.js'), 'Must load js/i18n.js');
 assert(html.includes('js/sports-catalog.js'), 'Must load js/sports-catalog.js');
 assert(html.includes('id="sportSearchInput"'), 'Must include sport search bar');
 assert(html.includes('id="authConsentCheck"'), 'Must include registration legal/age consent checkbox');
+assert(html.includes('id="btnGuestContinue"'), 'Must include Guest Mode button for Apple 5.1.1(v)');
+assert(html.includes('id="langOpt-en"'), 'Must include Settings language selector (IT/EN)');
+assert(!fs.existsSync(path.join(root, 'bg.jpg')), 'Unused bg.jpg must be removed');
 assert(fs.existsSync(path.join(root, 'privacy.html')), 'Must provide public privacy.html');
 assert(fs.existsSync(path.join(root, 'terms.html')), 'Must provide public terms.html');
 assert(fs.existsSync(path.join(root, 'delete-account.html')), 'Must provide public delete-account.html');
 assert(fs.existsSync(path.join(root, 'ios/App/App/PrivacyInfo.xcprivacy')), 'Must provide iOS PrivacyInfo.xcprivacy');
+// Native Android & iOS 2026 Store Compliance checks
+const capCfg = JSON.parse(fs.readFileSync(path.join(root, 'capacitor.config.json'), 'utf8'));
+const androidVars = fs.readFileSync(path.join(root, 'android/variables.gradle'), 'utf8');
+const androidManifest = fs.readFileSync(path.join(root, 'android/app/src/main/AndroidManifest.xml'), 'utf8');
+const iosPlist = fs.readFileSync(path.join(root, 'ios/App/App/Info.plist'), 'utf8');
+const iosPbx = fs.readFileSync(path.join(root, 'ios/App/App.xcodeproj/project.pbxproj'), 'utf8');
+const vercelCfg = fs.readFileSync(path.join(root, 'vercel.json'), 'utf8');
+assert.strictEqual(capCfg.appId, 'it.samueleminardi.tornei', 'Capacitor appId must be it.samueleminardi.tornei');
+assert(androidVars.includes('targetSdkVersion = 36'), 'Android targetSdkVersion must be 36 for Google Play 2026');
+assert(androidManifest.includes('android:allowBackup="false"'), 'AndroidManifest must disable allowBackup');
+assert(fs.existsSync(path.join(root, 'android/app/src/main/java/it/samueleminardi/tornei/MainActivity.java')), 'New MainActivity.java package must exist');
+assert(iosPlist.includes('ITSAppUsesNonExemptEncryption'), 'iOS Info.plist must declare ITSAppUsesNonExemptEncryption');
+assert(iosPlist.includes('NSCameraUsageDescription'), 'iOS Info.plist must declare NSCameraUsageDescription');
+assert(iosPlist.includes('NSPhotoLibraryUsageDescription'), 'iOS Info.plist must declare NSPhotoLibraryUsageDescription');
+assert(iosPbx.includes('PrivacyInfo.xcprivacy in Resources'), 'Xcode project.pbxproj must bundle PrivacyInfo.xcprivacy');
+assert(iosPbx.includes('PRODUCT_BUNDLE_IDENTIFIER = it.samueleminardi.tornei;'), 'Xcode bundle ID must be it.samueleminardi.tornei');
+assert(vercelCfg.includes('X-Content-Type-Options'), 'vercel.json must configure security headers');
 assert(html.includes('id="view-team" class="container view"'), 'Team view must be visible by default');
 assert(html.includes('id="view-setup" class="container view hidden"'), 'Setup view must be hidden by default');
 assert(html.includes('class="nav-item active" onclick="app.switchTab(\'team\')" id="tab-team"'), 'Team tab must be active by default');
@@ -125,7 +147,9 @@ const sandbox = {
   localStorage: {
     getItem: (k) => (k in storage ? storage[k] : null),
     setItem: (k, v) => { storage[k] = String(v); },
-    removeItem: (k) => { delete storage[k]; }
+    removeItem: (k) => { delete storage[k]; },
+    key: (i) => Object.keys(storage)[i] || null,
+    get length() { return Object.keys(storage).length; }
   },
   document: {
     visibilityState: 'visible',
@@ -166,7 +190,9 @@ sandbox.window = {
 };
 
 vm.createContext(sandbox);
+const i18nCode = fs.readFileSync(path.join(root, 'js', 'i18n.js'), 'utf8');
 const catalogCode = fs.readFileSync(path.join(root, 'js', 'sports-catalog.js'), 'utf8');
+vm.runInContext(i18nCode, sandbox);
 vm.runInContext(catalogCode, sandbox);
 vm.runInContext(scriptCode, sandbox);
 const app = sandbox.app;
@@ -416,6 +442,9 @@ console.log('PASS 7: ELO ranking, Expandable History, Single Delete, Quick Backu
 const cloudSyncCode = fs.readFileSync(path.join(root, 'js', 'cloud-sync.js'), 'utf8');
 vm.runInContext(cloudSyncCode, sandbox);
 
+const validAvUrl = 'https://bnbyqyaiggqivyugfqpr.supabase.co/storage/v1/object/public/avatars/users/11111111-1111-1111-1111-111111111111/avatar.webp?v=1';
+let blockedRows = [];
+let soloTeamsRemovedPaths = [];
 let rpcCalls = [];
 let mockVersion = 1;
 const mockTeams = [
@@ -449,17 +478,21 @@ const mockSb = {
       in: () => chain,
       order: () => chain,
       maybeSingle: () => {
-        if (table === 'profiles') return Promise.resolve({ data: { id: 'u-1', display_name: 'Marco', avatar_url: 'https://example.com/a.webp' } });
+        if (table === 'profiles') return Promise.resolve({ data: { id: 'u-1', display_name: 'Marco', avatar_url: validAvUrl } });
         if (table === 'team_live_state') return Promise.resolve({ data: { team_id: 't-1', state_json: {}, version: mockVersion } });
         return Promise.resolve({ data: null });
       },
       upsert: () => Promise.resolve({ error: null }),
       then: (cb) => {
-        if (table === 'team_members') return Promise.resolve(cb({ data: [{ team_id: 't-1', user_id: 'u-1', role: 'admin', profiles: { id: 'u-1', display_name: 'Marco', avatar_url: null } }] }));
+        if (table === 'team_members') return Promise.resolve(cb({ data: [
+          { team_id: 't-1', user_id: 'u-1', role: 'admin', profiles: { id: 'u-1', display_name: 'Marco', avatar_url: validAvUrl } },
+          { team_id: 't-1', user_id: 'u-2', role: 'member', profiles: { id: 'u-2', display_name: 'Luca', avatar_url: validAvUrl } }
+        ] }));
         if (table === 'teams') return Promise.resolve(cb({ data: mockTeams }));
         if (table === 'team_invites') return Promise.resolve(cb({ data: [] }));
         if (table === 'team_live_state') return Promise.resolve(cb({ data: [{ team_id: 't-1', state_json: {}, version: 1 }] }));
         if (table === 'team_tournaments') return Promise.resolve(cb({ data: [] }));
+        if (table === 'user_blocks') return Promise.resolve(cb({ data: blockedRows }));
         return Promise.resolve(cb({ data: [] }));
       }
     };
@@ -476,8 +509,11 @@ sandbox.window.TorneiCloud = { client: mockSb };
 app.cloud = new sandbox.window.CloudSync(app);
 app.cloud.session = { user: { id: 'u-1', email: 'marco@test.it' } };
 app.cloud.user = { id: 'u-1', email: 'marco@test.it' };
-app.cloud.profile = { id: 'u-1', display_name: 'Marco', avatar_url: 'https://example.com/a.webp' };
-app.cloud.teams = mockTeams.map(t => Object.assign({}, t, { role: 'admin', members: [{ user_id: 'u-1', display_name: 'Marco', role: 'admin', avatar_url: 'https://example.com/a.webp' }] }));
+app.cloud.profile = { id: 'u-1', display_name: 'Marco', avatar_url: validAvUrl };
+app.cloud.teams = mockTeams.map(t => Object.assign({}, t, { role: 'admin', members: [
+  { user_id: 'u-1', display_name: 'Marco', role: 'admin', avatar_url: validAvUrl },
+  { user_id: 'u-2', display_name: 'Luca', role: 'member', avatar_url: validAvUrl }
+] }));
 app.cloud.activeWorkspace = 't-1';
 app.cloud.liveVersion = 1;
 app.onAuthChanged(true);
@@ -486,7 +522,7 @@ assert(getEl('teamContainer').innerHTML.includes('TEAM Circolo'), 'Active TEAM v
 assert(getEl('teamContainer').innerHTML.includes('TEAM-7X4K9'), 'Active TEAM view displays invite code');
 assert(!getEl('teamContainer').innerHTML.includes('TEAM Spiaggia'), 'Active TEAM view hides other TEAMs');
 assert(!getEl('teamContainer').innerHTML.includes('Spazio Personale'), 'Active TEAM view hides Spazio Personale selector');
-assert(app.cloud.getMemberAvatarMap()['marco'] === 'https://example.com/a.webp', 'Member avatar map resolves photo URL');
+assert(app.cloud.getMemberAvatarMap()['marco'] === validAvUrl, 'Member avatar map resolves photo URL');
 
 // Personal / Lobby state shows profile + TEAM selector list
 app.cloud.activeWorkspace = 'personal';
@@ -501,12 +537,15 @@ let reportedRows = [];
 let deletedAccountCalled = false;
 mockSb.storage = {
   from: () => ({
-    list: () => Promise.resolve({ data: [{ name: 'avatar.webp' }] }),
-    remove: () => Promise.resolve({ data: [], error: null })
+    list: (folder) => Promise.resolve({ data: [{ name: 'avatar.webp' }] }),
+    remove: (paths) => { soloTeamsRemovedPaths.push(...paths); return Promise.resolve({ data: [], error: null }); }
   })
 };
 const origRpc = mockSb.rpc;
 mockSb.rpc = (fn, args) => {
+  if (fn === 'get_my_solo_team_ids') {
+    return Promise.resolve({ data: ['solo-team-1'], error: null });
+  }
   if (fn === 'delete_my_account') {
     deletedAccountCalled = true;
     return Promise.resolve({ data: { ok: true }, error: null });
@@ -519,6 +558,25 @@ mockSb.from = (table) => {
   ch.insert = (row) => {
     if (table === 'content_reports') reportedRows.push(row);
     return Promise.resolve({ data: [row], error: null });
+  };
+  ch.upsert = (row) => {
+    if (table === 'user_blocks') {
+      blockedRows = blockedRows.filter(b => b.blocked_id !== row.blocked_id);
+      blockedRows.push(row);
+    }
+    return Promise.resolve({ data: [row], error: null });
+  };
+  ch.delete = () => {
+    const delChain = {
+      eq: (col, val) => {
+        if (table === 'user_blocks' && col === 'blocked_id') {
+          blockedRows = blockedRows.filter(b => b.blocked_id !== val);
+        }
+        return delChain;
+      },
+      then: (cb) => Promise.resolve(cb({ error: null }))
+    };
+    return delChain;
   };
   return ch;
 };
@@ -536,7 +594,9 @@ app.cloud.flushSync(false).then(() => {
   assert(cat.length >= 36, 'Catalog must contain at least 36 sports + custom');
   cat.forEach((s) => {
     assert(icons[s.icon], `Missing SVG icon for sport ${s.id} (${s.icon})`);
-    assert(!/\b(FIFA|NBA|UEFA|Mario Kart|Tekken|Uno)\b/i.test(s.label), `Trademarked name found in visible label: ${s.label}`);
+    assert(s.labelEn, `Missing English label for sport ${s.id}`);
+    const checkAll = `${s.label} ${s.labelEn} ${(s.keywords || []).join(' ')}`;
+    assert(!/\b(FIFA|NBA|UEFA|Mario Kart|Tekken|Uno|Subbuteo|Teqball|Ping[- ]?Pong|eFootball|PES|F1|Poker)\b/i.test(checkAll), `Trademark/gambling term found in ${s.id}: ${checkAll}`);
   });
   const sCalcetto = sandbox.window.TorneiSports.search('calcetto', 'all', []);
   assert(sCalcetto.some(s => s.id === 'calcio_5'), 'Search "calcetto" must find calcio_5');
@@ -639,7 +699,7 @@ app.cloud.flushSync(false).then(() => {
   assert(app.sportLabelHtml('custom', '1rem', app.state.sportConfig).includes('Curling Club'));
   console.log('PASS 10: All 4 Scoring Engines (Rally Sets, Points Race, Score Free + Draws/ELO 0.5, Custom Sport)');
 
-  // ===== PASS 11: Store Compliance (Consent, Legal Modal, UGC Report & Account Deletion) =====
+  // ===== PASS 11: Store Compliance (Consent, Legal Modal, UGC Report, Blocking & Account Deletion) =====
   app.switchAuthMode('signup');
   assert(!getEl('authConsentWrap').classList.contains('hidden'), 'Consent checkbox visible in signup mode');
   getEl('authConsentCheck').checked = false;
@@ -647,18 +707,66 @@ app.cloud.flushSync(false).then(() => {
   app.submitAuthForm({ preventDefault: () => {} });
   assert(toasts.length > toastBefore && toasts[toasts.length - 1].msg.includes('Privacy'), 'Signup blocked without legal/age consent');
   app.openLegalModal('privacy');
-  assert(getEl('modalFormContent').innerHTML.includes('GDPR'), 'Privacy modal displays GDPR notice');
+  assert(getEl('modalFormContent').innerHTML.includes('Samuele Minardi') && getEl('modalFormContent').innerHTML.includes('tornei.sm.privacy@gmail.com'), 'Privacy modal displays controller & email');
   app.openLegalModal('terms');
-  assert(getEl('modalFormContent').innerHTML.includes('Tolleranza zero'), 'Terms modal displays UGC zero-tolerance clause');
+  assert(getEl('modalFormContent').innerHTML.includes('Tolleranza zero') && getEl('modalFormContent').innerHTML.includes('MIT'), 'Terms modal displays UGC zero-tolerance & MIT attribution');
 
-  return app.cloud.reportContent('t-1', 'TEAM Circolo', 'offensive_name', 'Test segnalazione').then(() => {
+  // XSS & Avatar domain hardening checks
+  const evilAv = sandbox.getPlayerAvatarHtml('Evil', '', 'https://evil.tld/ip-logger.png');
+  assert(!evilAv.includes('evil.tld'), 'getPlayerAvatarHtml must block non-Supabase external avatar URLs');
+  const safeAv = sandbox.getPlayerAvatarHtml('Good', '', validAvUrl);
+  assert(safeAv.includes(validAvUrl), 'getPlayerAvatarHtml must allow Supabase avatars bucket URLs');
+  app.openReportTeamModal('t-1', "L'Aquila');alert(1);//", 'u-2');
+  const reportHtml = getEl('modalFormContent').innerHTML;
+  assert(reportHtml.includes('data-team-name="L&#39;Aquila&#39;);alert(1);//"') && reportHtml.includes('this.dataset.teamName'), 'Report modal must use data-* attributes (zero XSS)');
+
+  // Client profanity filter check
+  assert(sandbox.window.TorneiI18n.containsObjectionableText('test vaffanculo team') === true, 'Profanity filter catches abusive Italian terms');
+  assert(sandbox.window.TorneiI18n.containsObjectionableText('TEAM Circolo Padel') === false, 'Profanity filter allows clean team names');
+
+  // Language switcher check (IT -> EN -> IT)
+  app.setLanguage('en');
+  assert.strictEqual(sandbox.window.TorneiI18n.getLang(), 'en', 'Language switches to English');
+  assert.strictEqual(app.getSportDisplayName('ping_pong'), 'Table Tennis', 'Table Tennis localized in English');
+  assert.strictEqual(getEl('navLblStandings').textContent, 'Standings', 'Bottom nav translated to English');
+  app.setLanguage('it');
+  assert.strictEqual(sandbox.window.TorneiI18n.getLang(), 'it', 'Language switches back to Italian');
+  assert.strictEqual(app.getSportDisplayName('ping_pong'), 'Tennistavolo', 'Tennistavolo localized in Italian');
+
+  // Seed localStorage keys to prove deleteAccount() clears them cleanly without CACHE_PREFIX ReferenceError
+  storage['tornei_ws_u-1_t-1'] = '{"test":1}';
+  storage['tornei_supabase_auth'] = '{"access_token":"secret"}';
+  storage['tornei_active_workspace'] = 't-1';
+
+  return app.cloud.blockUser('u-2', 'Abuse').then(() => {
+    assert(app.cloud.isUserBlocked('u-2'), 'blockUser adds u-2 to blockedUserIds');
+    app.cloud.activeWorkspace = 't-1';
+    app.renderTeam();
+    assert(getEl('teamContainer').innerHTML.includes('Utente bloccato'), 'Blocked user is immediately masked in TEAM roster');
+    return app.cloud.unblockUser('u-2');
+  }).then(() => {
+    assert(!app.cloud.isUserBlocked('u-2'), 'unblockUser removes u-2 from blockedUserIds');
+    return app.cloud.reportContent('t-1', 'TEAM Circolo', 'offensive_name', 'Test segnalazione', 'u-2');
+  }).then(() => {
     assert.strictEqual(reportedRows.length, 1, 'UGC report inserted into content_reports');
+    assert.strictEqual(reportedRows[0].reported_user_id, 'u-2', 'UGC report records reported_user_id');
     return app.cloud.deleteAccount();
   }).then(() => {
     assert.strictEqual(deletedAccountCalled, true, 'deleteAccount invokes delete_my_account RPC');
     assert.strictEqual(app.cloud.user, null, 'deleteAccount clears local authenticated user');
-    console.log('PASS 11: Store Compliance (Consent/Age Gate, Legal Modals, UGC Report & Account Deletion)');
-    console.log('\nALL 11 V6 COMPREHENSIVE TEST SUITES PASSED!');
+    assert(!('tornei_ws_u-1_t-1' in storage), 'deleteAccount clears workspace cache from localStorage');
+    assert(!('tornei_supabase_auth' in storage), 'deleteAccount clears auth token from localStorage');
+    assert(soloTeamsRemovedPaths.includes('users/u-1/avatar.webp') && soloTeamsRemovedPaths.includes('teams/solo-team-1/avatar.webp'), 'deleteAccount cleans up BOTH user and solo-TEAM avatars in Storage');
+
+    // Guest Mode (Apple 5.1.1(v))
+    app.continueAsGuest();
+    assert.strictEqual(app.cloud.isGuestMode(), true, 'Guest mode enabled cleanly');
+    assert(getEl('authOverlay').classList.contains('hidden'), 'Auth overlay hides in Guest Mode');
+    app.renderTeam();
+    assert(getEl('teamContainer').innerHTML.includes('Modalità Solo Locale'), 'Team tab shows clean Guest Mode sign-in CTA');
+
+    console.log('PASS 11: Store Compliance (GDPR Consent/Deletion, UGC Blocking/Reporting, XSS, Profanity, Guest Mode & IT/EN i18n)');
+    console.log('\nALL 11 V7 LEGAL & STORE-COMPLIANCE TEST SUITES PASSED!');
   });
 }).catch((err) => {
   console.error(err);

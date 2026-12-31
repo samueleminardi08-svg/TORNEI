@@ -2089,14 +2089,14 @@
 <div id="app-container">
   <!-- System Banners (SW Update / PWA Install) -->
   <div id="swUpdateBanner" class="sys-banner hidden">
-    <span>Nuova versione disponibile!</span>
-    <button class="btn-small" onclick="app.applySwUpdate()">Aggiorna</button>
+    <span id="swBannerText">Nuova versione disponibile!</span>
+    <button class="btn-small" id="swBannerBtn" onclick="app.applySwUpdate()">Aggiorna</button>
   </div>
   <div id="pwaInstallBanner" class="sys-banner hidden">
-    <span>Installa TORNEI sulla Home</span>
+    <span id="pwaBannerText">Installa TORNEI sulla Home</span>
     <div class="flex gap-2">
-      <button class="btn-small" onclick="app.installPwa()">Installa</button>
-      <button class="btn-small btn-secondary" onclick="document.getElementById('pwaInstallBanner').classList.add('hidden')">Chiudi</button>
+      <button class="btn-small" id="pwaBannerInstallBtn" onclick="app.installPwa()">Installa</button>
+      <button class="btn-small btn-secondary" id="pwaBannerCloseBtn" onclick="document.getElementById('pwaInstallBanner').classList.add('hidden')">Chiudi</button>
     </div>
   </div>
 
@@ -2153,21 +2153,21 @@
   <!-- VIEW: SETUP -->
   <main id="view-setup" class="container view hidden">
     <div class="page-header">
-      <h2>Nuovo Torneo</h2>
+      <h2 id="setupPageTitle">Nuovo Torneo</h2>
       <span class="badge badge-soft" id="setupStatusBadge">Pronto</span>
     </div>
 
     <div id="sportSelection">
       <div class="card card-tight">
         <label class="section-label" for="tournamentNameInput">
-          <span>Nome Torneo</span>
-          <span style="font-weight:600;text-transform:none;letter-spacing:0;">Opzionale</span>
+          <span id="lblTourName">Nome Torneo</span>
+          <span id="lblTourOptional" style="font-weight:600;text-transform:none;letter-spacing:0;">Opzionale</span>
         </label>
         <input type="text" id="tournamentNameInput" placeholder="Es. Coppa Ferragosto, Sfida Circolo..." maxlength="40" oninput="app.setTournamentName(this.value)" style="margin-bottom:0;">
       </div>
 
       <div class="section-label">
-        <span>1. Scegli lo Sport</span>
+        <span id="lblStep1Sport">1. Scegli lo Sport</span>
         <span id="sportCatalogCount" class="tabular">37 sport</span>
       </div>
 
@@ -2190,7 +2190,7 @@
 
       <!-- Play Mode & Tournament Format -->
       <div id="modeFormatSection" class="card card-tight hidden">
-        <div class="section-label"><span>2. Modalità &amp; Struttura</span></div>
+        <div class="section-label"><span id="lblStep2Mode">2. Modalità &amp; Struttura</span></div>
         <div class="sub-choice">
           <div class="sub-pill" id="pill-mode-singles" onclick="app.selectPlayMode('singles')" role="button" tabindex="0">Singolo 1v1</div>
           <div class="sub-pill" id="pill-mode-doubles" onclick="app.selectPlayMode('doubles')" role="button" tabindex="0">Coppie 2v2</div>
@@ -2209,14 +2209,14 @@
 
       <div class="card" id="rosterCard">
         <div class="section-label">
-          <span>3. Partecipanti</span>
+          <span id="lblStep3Players">3. Partecipanti</span>
           <span id="rosterCounter" class="tabular">0 / 8</span>
         </div>
         <div id="playerEditControls">
           <p class="text-secondary mb-3" id="playerHint" style="font-size:0.82rem;">Aggiungi da 3 a 8 giocatori.</p>
           <form onsubmit="app.addPlayer(event)" class="add-player-form">
             <input type="text" id="playerName" placeholder="Nome giocatore..." maxlength="24" required autocomplete="off">
-            <button type="submit">Aggiungi</button>
+            <button type="submit" id="btnAddPlayer">Aggiungi</button>
           </form>
           <div id="knownPlayersList" class="flex gap-2 mb-3" style="flex-wrap:wrap;"></div>
         </div>
@@ -2224,8 +2224,8 @@
 
         <label id="doubleRoundWrap" class="switch-row mt-2" style="margin-bottom:0;">
           <div>
-            <span class="switch-row-text">Andata e Ritorno</span>
-            <span class="switch-row-sub">Raddoppia il calendario con sfide incrociate</span>
+            <span class="switch-row-text" id="lblDoubleRound">Andata e Ritorno</span>
+            <span class="switch-row-sub" id="lblDoubleRoundSub">Raddoppia il calendario con sfide incrociate</span>
           </div>
           <input type="checkbox" class="switch-input" id="doubleRound">
         </label>
@@ -2272,18 +2272,18 @@
     <div id="standingsContainer"></div>
     <div class="text-secondary mt-4" id="standingsLegend" style="font-size:0.78rem;line-height:1.45;"></div>
     <div class="flex gap-2 mt-4" style="flex-wrap:wrap;">
-      <button onclick="app.shareStandings()" style="flex:1 1 150px;" id="btnShare"><span data-emoji="share" data-size="1.05rem"></span> Condividi Testo</button>
-      <button class="btn-secondary" onclick="app.shareStandingsCard()" style="flex:1 1 150px;" id="btnShareCard"><span data-emoji="image" data-size="1.05rem"></span> Card PNG</button>
+      <button onclick="app.shareStandings()" style="flex:1 1 150px;" id="btnShare"><span data-emoji="share" data-size="1.05rem"></span> <span id="btnShareLbl">Condividi Testo</span></button>
+      <button class="btn-secondary" onclick="app.shareStandingsCard()" style="flex:1 1 150px;" id="btnShareCard"><span data-emoji="image" data-size="1.05rem"></span> <span id="btnShareCardLbl">Card PNG</span></button>
     </div>
   </section>
 
   <!-- VIEW: HISTORY -->
   <section id="view-history" class="container view hidden">
     <div class="page-header">
-      <h2>Storico &amp; Stats</h2>
+      <h2 id="historyPageTitle">Storico &amp; Stats</h2>
     </div>
     <div class="card card-tight mb-3">
-      <div class="section-label" style="margin-bottom:8px;"><span>Filtra per Sport</span></div>
+      <div class="section-label" style="margin-bottom:8px;"><span id="lblFilterSport">Filtra per Sport</span></div>
       <div class="filter-pills" id="historySportFilters">
         <button class="filter-pill active" id="fpAll" onclick="app.setChartSport('all')">Tutti</button>
       </div>
@@ -2292,15 +2292,15 @@
     <div id="chartsContainer" class="card"></div>
     <div class="card" id="statsContainer"></div>
     <div class="section-label mt-4">
-      <span>Archivio Tornei</span>
-      <span style="font-weight:600;text-transform:none;letter-spacing:0;">Tocca per dettagli</span>
+      <span id="lblArchiveTitle">Archivio Tornei</span>
+      <span id="lblArchiveHint" style="font-weight:600;text-transform:none;letter-spacing:0;">Tocca per dettagli</span>
     </div>
     <div id="historyContainer"></div>
     <div class="card text-center mt-4" style="border-color:rgba(255,69,58,0.32);">
-      <h3 style="color:var(--danger-color);margin-bottom:6px;">Gestione Memoria</h3>
-      <p class="text-secondary mb-3" style="font-size:0.82rem;">Elimina l'intero archivio dei tornei e azzera le statistiche locali.</p>
+      <h3 id="lblMemoryTitle" style="color:var(--danger-color);margin-bottom:6px;">Gestione Memoria</h3>
+      <p id="lblMemoryDesc" class="text-secondary mb-3" style="font-size:0.82rem;">Elimina l'intero archivio dei tornei e azzera le statistiche locali.</p>
       <button class="btn-danger-soft" onclick="app.confirmClearAllData()" style="max-width:280px;margin:0 auto;">
-        <span data-emoji="delete" data-size="1.05rem"></span> Azzera Memoria
+        <span data-emoji="delete" data-size="1.05rem"></span> <span id="btnClearMemoryLbl">Azzera Memoria</span>
       </button>
     </div>
   </section>
@@ -2308,11 +2308,11 @@
   <!-- Native Fixed Bottom Tab Bar (5 Tabs) -->
   <nav class="bottom-nav" aria-label="Navigazione principale">
     <div class="bottom-nav-inner">
-      <button class="nav-item active" onclick="app.switchTab('team')" id="tab-team"><span data-emoji="players" data-size="1.25rem"></span><span>Team</span><span id="teamInviteBadge" class="nav-badge hidden">0</span></button>
-      <button class="nav-item" onclick="app.switchTab('setup')" id="tab-setup"><span data-emoji="setup" data-size="1.25rem"></span><span>Setup</span></button>
-      <button class="nav-item" onclick="app.switchTab('matches')" id="tab-matches"><span data-emoji="matches" data-size="1.25rem"></span><span>Partite</span></button>
-      <button class="nav-item" onclick="app.switchTab('standings')" id="tab-standings"><span data-emoji="standings" data-size="1.25rem"></span><span>Classifica</span></button>
-      <button class="nav-item" onclick="app.switchTab('history')" id="tab-history"><span data-emoji="history" data-size="1.25rem"></span><span>Storico</span></button>
+      <button class="nav-item active" onclick="app.switchTab('team')" id="tab-team"><span data-emoji="players" data-size="1.25rem"></span><span id="navLblTeam">Team</span><span id="teamInviteBadge" class="nav-badge hidden">0</span></button>
+      <button class="nav-item" onclick="app.switchTab('setup')" id="tab-setup"><span data-emoji="setup" data-size="1.25rem"></span><span id="navLblSetup">Setup</span></button>
+      <button class="nav-item" onclick="app.switchTab('matches')" id="tab-matches"><span data-emoji="matches" data-size="1.25rem"></span><span id="navLblMatches">Partite</span></button>
+      <button class="nav-item" onclick="app.switchTab('standings')" id="tab-standings"><span data-emoji="standings" data-size="1.25rem"></span><span id="navLblStandings">Classifica</span></button>
+      <button class="nav-item" onclick="app.switchTab('history')" id="tab-history"><span data-emoji="history" data-size="1.25rem"></span><span id="navLblHistory">Storico</span></button>
     </div>
   </nav>
 </div>
@@ -2322,13 +2322,13 @@
   <div class="bottom-sheet">
     <div class="sheet-handle"></div>
     <div class="flex justify-between items-center mb-3">
-      <h3 style="margin:0;">Cambia TEAM</h3>
-      <button class="btn-small btn-secondary" onclick="app.closeWorkspaceSheet()">Chiudi</button>
+      <h3 id="wsSheetTitle" style="margin:0;">Cambia TEAM</h3>
+      <button class="btn-small btn-secondary" id="wsSheetCloseBtn" onclick="app.closeWorkspaceSheet()">Chiudi</button>
     </div>
     <div id="workspaceSheetList"></div>
     <div class="flex gap-2 mt-4">
-      <button class="btn-small" style="flex:1;" onclick="app.closeWorkspaceSheet();app.openCreateTeamModal();">+ Crea TEAM</button>
-      <button class="btn-small btn-secondary" style="flex:1;" onclick="app.closeWorkspaceSheet();app.openJoinCodeModal();">Entra con Codice</button>
+      <button class="btn-small" id="wsSheetCreateBtn" style="flex:1;" onclick="app.closeWorkspaceSheet();app.openCreateTeamModal();">+ Crea TEAM</button>
+      <button class="btn-small btn-secondary" id="wsSheetJoinBtn" style="flex:1;" onclick="app.closeWorkspaceSheet();app.openJoinCodeModal();">Entra con Codice</button>
     </div>
   </div>
 </div>
@@ -2338,9 +2338,15 @@
   <div class="dialog" style="text-align:left;" id="modalFormContent"></div>
 </div>
 
-<!-- MANDATORY PERSONAL ACCOUNT AUTH GATE -->
+<!-- PERSONAL ACCOUNT AUTH GATE (WITH LOCAL GUEST OPTION FOR APPLE 5.1.1(v)) -->
 <div id="authOverlay" class="hidden" role="dialog" aria-modal="true" aria-label="Accesso Account Personale">
   <div class="auth-card">
+    <div class="flex justify-end mb-2">
+      <div class="sub-choice" style="margin-bottom:0;max-width:150px;">
+        <div class="sub-pill selected" id="authLang-it" style="padding:4px 10px;font-size:0.72rem;" onclick="app.setLanguage('it')" role="button" tabindex="0">IT</div>
+        <div class="sub-pill" id="authLang-en" style="padding:4px 10px;font-size:0.72rem;" onclick="app.setLanguage('en')" role="button" tabindex="0">EN</div>
+      </div>
+    </div>
     <div class="auth-brand">
       <div class="auth-brand-icon">
         <svg width="34" height="34" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -2353,7 +2359,7 @@
         </svg>
       </div>
       <h2 style="margin:0;letter-spacing:0.06em;">TORNEI</h2>
-      <p class="text-secondary" style="font-size:0.84rem;">Accedi al tuo account per creare TEAM e sincronizzare tornei e statistiche live.</p>
+      <p id="authSubtitle" class="text-secondary" style="font-size:0.84rem;">Accedi al tuo account per creare TEAM e sincronizzare tornei e statistiche live.</p>
     </div>
 
     <div class="sub-choice mb-3">
@@ -2365,28 +2371,33 @@
 
     <form id="authForm" onsubmit="app.submitAuthForm(event)">
       <div id="authNameWrap" class="hidden">
-        <label class="section-label" for="authDisplayName"><span>Nickname</span></label>
-        <input type="text" id="authDisplayName" placeholder="Es. Marco, Giulia, D'Angelo..." maxlength="32" autocomplete="nickname">
+        <label class="section-label" for="authDisplayName"><span id="lblAuthNickname">Nickname</span></label>
+        <input type="text" id="authDisplayName" placeholder="Es. Marco, Giulia, Alex..." maxlength="32" autocomplete="nickname">
       </div>
-      <label class="section-label" for="authEmail"><span>Email</span></label>
+      <label class="section-label" for="authEmail"><span id="lblAuthEmail">Email</span></label>
       <input type="email" id="authEmail" placeholder="tu@esempio.it" required autocomplete="email">
-      <label class="section-label" for="authPassword"><span>Password</span></label>
-      <input type="password" id="authPassword" placeholder="Minimo 6 caratteri" minlength="6" required autocomplete="current-password">
+      <label class="section-label" for="authPassword"><span id="lblAuthPassword">Password</span></label>
+      <input type="password" id="authPassword" placeholder="Minimo 8 caratteri" minlength="8" required autocomplete="current-password">
       <label id="authConsentWrap" class="legal-check-row hidden">
         <input type="checkbox" id="authConsentCheck">
-        <span>Confermo di avere almeno <strong>14 anni</strong> (o il consenso genitoriale) e accetto la <button type="button" class="legal-link-btn" onclick="app.openLegalModal('privacy')">Privacy Policy</button> e i <button type="button" class="legal-link-btn" onclick="app.openLegalModal('terms')">Termini di Servizio</button>.</span>
+        <span id="authConsentText">Confermo di avere almeno <strong>14 anni</strong> (o il consenso genitoriale), accetto i <button type="button" class="legal-link-btn" onclick="app.openLegalModal('terms')">Termini di Servizio</button> e dichiaro di aver letto l'<button type="button" class="legal-link-btn" onclick="app.openLegalModal('privacy')">Informativa Privacy</button>.</span>
       </label>
       <button type="submit" id="authSubmitBtn">Accedi</button>
     </form>
 
-    <div class="flex justify-between items-center mt-4" style="font-size:0.78rem;">
-      <button type="button" class="btn-ghost btn-small" style="padding:5px 10px;font-size:0.76rem;" onclick="app.handleForgotPassword()">Password dimenticata?</button>
+    <div class="mt-3">
+      <button type="button" id="btnGuestContinue" class="btn-secondary btn-small w-full" style="min-height:40px;" onclick="app.continueAsGuest()">Continua senza account (Solo Locale)</button>
+      <p id="authGuestHint" class="text-secondary text-center" style="font-size:0.72rem;margin-top:6px;">Potrai usare tutti gli sport offline e accedere quando vorrai creare un TEAM.</p>
+    </div>
+
+    <div class="flex justify-between items-center mt-3" style="font-size:0.78rem;">
+      <button type="button" id="btnAuthForgot" class="btn-ghost btn-small" style="padding:5px 10px;font-size:0.76rem;" onclick="app.handleForgotPassword()">Password dimenticata?</button>
       <button type="button" class="btn-ghost btn-small hidden" id="btnResendConfirm" style="padding:5px 10px;font-size:0.76rem;" onclick="app.handleResendConfirmation()">Rinvia email</button>
     </div>
     <div class="text-center mt-3" style="font-size:0.72rem;color:var(--text-muted);">
-      <button type="button" class="legal-link-btn" style="color:var(--text-secondary);" onclick="app.openLegalModal('privacy')">Privacy Policy</button>
+      <button type="button" id="authLegalPrivacyBtn" class="legal-link-btn" style="color:var(--text-secondary);" onclick="app.openLegalModal('privacy')">Privacy Policy</button>
       &nbsp;&middot;&nbsp;
-      <button type="button" class="legal-link-btn" style="color:var(--text-secondary);" onclick="app.openLegalModal('terms')">Termini di Servizio</button>
+      <button type="button" id="authLegalTermsBtn" class="legal-link-btn" style="color:var(--text-secondary);" onclick="app.openLegalModal('terms')">Termini di Servizio</button>
     </div>
   </div>
 </div>
@@ -2396,56 +2407,70 @@
   <div class="bottom-sheet">
     <div class="sheet-handle"></div>
     <div class="flex justify-between items-center mb-3">
-      <h3 style="margin:0;">Strumenti &amp; Aspetto</h3>
-      <button class="btn-small btn-secondary" onclick="app.closeToolsSheet()">Chiudi</button>
+      <h3 id="toolsSheetTitle" style="margin:0;">Strumenti &amp; Aspetto</h3>
+      <button class="btn-small btn-secondary" id="toolsCloseBtn" onclick="app.closeToolsSheet()">Chiudi</button>
     </div>
 
-    <div class="section-label"><span>Tema Display</span></div>
+    <div class="section-label"><span id="lblToolsTheme">Tema Display</span></div>
     <div class="sub-choice mb-3">
-      <div class="sub-pill" id="themeOpt-dark" onclick="app.setTheme('dark')" role="button" tabindex="0"><span data-emoji="moon" data-size="0.95rem"></span> Scuro</div>
-      <div class="sub-pill" id="themeOpt-light" onclick="app.setTheme('light')" role="button" tabindex="0"><span data-emoji="sun" data-size="0.95rem"></span> Chiaro</div>
-      <div class="sub-pill" id="themeOpt-sole" onclick="app.setTheme('sole')" role="button" tabindex="0"><span data-emoji="contrast" data-size="0.95rem"></span> Sole</div>
+      <div class="sub-pill" id="themeOpt-dark" onclick="app.setTheme('dark')" role="button" tabindex="0"><span data-emoji="moon" data-size="0.95rem"></span> <span id="themeOptDarkLbl">Scuro</span></div>
+      <div class="sub-pill" id="themeOpt-light" onclick="app.setTheme('light')" role="button" tabindex="0"><span data-emoji="sun" data-size="0.95rem"></span> <span id="themeOptLightLbl">Chiaro</span></div>
+      <div class="sub-pill" id="themeOpt-sole" onclick="app.setTheme('sole')" role="button" tabindex="0"><span data-emoji="contrast" data-size="0.95rem"></span> <span id="themeOptSoleLbl">Sole</span></div>
     </div>
 
-    <div class="section-label"><span>Bordo Campo</span></div>
+    <div class="section-label"><span id="lblToolsLang">Lingua / Language</span></div>
+    <div class="sub-choice mb-3">
+      <div class="sub-pill selected" id="langOpt-it" onclick="app.setLanguage('it')" role="button" tabindex="0">Italiano</div>
+      <div class="sub-pill" id="langOpt-en" onclick="app.setLanguage('en')" role="button" tabindex="0">English</div>
+    </div>
+
+    <div class="section-label"><span id="lblToolsCourtside">Bordo Campo</span></div>
     <button class="sheet-item" onclick="app.toggleWakeLock()" id="btnWake" aria-pressed="false">
-      <span class="sheet-item-left"><span data-emoji="bulb" data-size="1.1rem"></span> Schermo Sempre Acceso</span>
+      <span class="sheet-item-left"><span data-emoji="bulb" data-size="1.1rem"></span> <span id="lblToolsWake">Schermo Sempre Acceso</span></span>
       <span class="sheet-pill-state" id="wakeStatePill">OFF</span>
     </button>
     <button class="sheet-item" onclick="app.toggleVoice()" id="btnVoice" aria-pressed="false">
-      <span class="sheet-item-left"><span data-emoji="voice" data-size="1.1rem"></span> Annuncio Vocale Punteggio</span>
+      <span class="sheet-item-left"><span data-emoji="voice" data-size="1.1rem"></span> <span id="lblToolsVoice">Annuncio Vocale Punteggio</span></span>
       <span class="sheet-pill-state" id="voiceStatePill">OFF</span>
     </button>
 
-    <div class="section-label mt-4"><span>Account &amp; Backup</span></div>
+    <div class="section-label mt-4"><span id="lblToolsAccount">Account &amp; Backup</span></div>
+    <button class="sheet-item hidden" onclick="app.closeToolsSheet();app.openAuthFromGuest();" id="btnGuestLoginSheet">
+      <span class="sheet-item-left"><span data-emoji="players" data-size="1.1rem"></span> <span id="lblToolsGuestLogin">Accedi o Crea Account Cloud</span></span>
+      <span class="text-secondary" style="font-size:0.8rem;">&rsaquo;</span>
+    </button>
     <button class="sheet-item" onclick="app.closeToolsSheet();app.openEditProfileModal();" id="btnProfileSheet">
-      <span class="sheet-item-left"><span data-emoji="players" data-size="1.1rem"></span> Profilo Personale &amp; Foto</span>
+      <span class="sheet-item-left"><span data-emoji="players" data-size="1.1rem"></span> <span id="lblToolsProfile">Profilo Personale &amp; Foto</span></span>
+      <span class="text-secondary" style="font-size:0.8rem;">&rsaquo;</span>
+    </button>
+    <button class="sheet-item" onclick="app.closeToolsSheet();app.openBlockedUsersModal();" id="btnBlockedUsersSheet">
+      <span class="sheet-item-left"><span data-emoji="shield" data-size="1.1rem"></span> <span id="lblToolsBlocked">Utenti Bloccati</span></span>
       <span class="text-secondary" style="font-size:0.8rem;">&rsaquo;</span>
     </button>
     <button class="sheet-item" onclick="app.closeToolsSheet();app.exportData();" id="btnExport">
-      <span class="sheet-item-left"><span data-emoji="export" data-size="1.1rem"></span> Esporta JSON o Codice Rapido</span>
+      <span class="sheet-item-left"><span data-emoji="export" data-size="1.1rem"></span> <span id="lblToolsExport">Esporta JSON o Codice Rapido</span></span>
       <span class="text-secondary" style="font-size:0.8rem;">&rsaquo;</span>
     </button>
     <button class="sheet-item" onclick="app.closeToolsSheet();app.openImportDialog();" id="btnImport">
-      <span class="sheet-item-left"><span data-emoji="import" data-size="1.1rem"></span> Importa Backup / Unisci Storico</span>
+      <span class="sheet-item-left"><span data-emoji="import" data-size="1.1rem"></span> <span id="lblToolsImport">Importa Backup / Unisci Storico</span></span>
       <span class="text-secondary" style="font-size:0.8rem;">&rsaquo;</span>
     </button>
     <button class="sheet-item" style="border-color:rgba(255,69,58,0.35);color:var(--danger-color);" onclick="app.closeToolsSheet();app.resetData();" id="btnReset">
-      <span class="sheet-item-left"><span data-emoji="reset" data-size="1.1rem"></span> Termina / Archivia Torneo</span>
+      <span class="sheet-item-left"><span data-emoji="reset" data-size="1.1rem"></span> <span id="lblToolsReset">Termina / Archivia Torneo</span></span>
       <span style="font-size:0.8rem;">&rsaquo;</span>
     </button>
 
-    <div class="section-label mt-4"><span>Legale &amp; Privacy</span></div>
+    <div class="section-label mt-4"><span id="lblToolsLegal">Legale &amp; Privacy</span></div>
     <button class="sheet-item" onclick="app.closeToolsSheet();app.openLegalModal('privacy');" id="btnPrivacySheet">
-      <span class="sheet-item-left"><span data-emoji="shield" data-size="1.1rem"></span> Informativa Privacy (GDPR)</span>
+      <span class="sheet-item-left"><span data-emoji="shield" data-size="1.1rem"></span> <span id="lblToolsPrivacy">Informativa Privacy (GDPR)</span></span>
       <span class="text-secondary" style="font-size:0.8rem;">&rsaquo;</span>
     </button>
     <button class="sheet-item" onclick="app.closeToolsSheet();app.openLegalModal('terms');" id="btnTermsSheet">
-      <span class="sheet-item-left"><span data-emoji="doc" data-size="1.1rem"></span> Termini di Servizio &amp; EULA</span>
+      <span class="sheet-item-left"><span data-emoji="doc" data-size="1.1rem"></span> <span id="lblToolsTerms">Termini di Servizio &amp; EULA</span></span>
       <span class="text-secondary" style="font-size:0.8rem;">&rsaquo;</span>
     </button>
     <button class="sheet-item" style="border-color:rgba(255,69,58,0.35);color:var(--danger-color);" onclick="app.closeToolsSheet();app.openDeleteAccountModal();" id="btnDeleteAccountSheet">
-      <span class="sheet-item-left"><span data-emoji="delete" data-size="1.1rem"></span> Elimina Account Definitivamente</span>
+      <span class="sheet-item-left"><span data-emoji="delete" data-size="1.1rem"></span> <span id="lblToolsDeleteAcc">Elimina Account Definitivamente</span></span>
       <span style="font-size:0.8rem;">&rsaquo;</span>
     </button>
   </div>
@@ -2469,6 +2494,7 @@
 <!-- TOASTS -->
 <div id="toastContainer" aria-live="polite"></div>
 
+<script src="js/i18n.js"></script>
 <script src="js/sports-catalog.js"></script>
 <script src="vendor/supabase.js"></script>
 <script src="js/supabase-config.js"></script>
@@ -2610,6 +2636,26 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
+function T(key, vars) {
+  if (typeof window !== 'undefined' && window.TorneiI18n && window.TorneiI18n.t) {
+    return window.TorneiI18n.t(key, vars);
+  }
+  return key;
+}
+
+function getAppLang() {
+  return (typeof window !== 'undefined' && window.TorneiI18n && window.TorneiI18n.getLang)
+    ? window.TorneiI18n.getLang()
+    : 'it';
+}
+
+var ALLOWED_AVATAR_PREFIX = 'https://bnbyqyaiggqivyugfqpr.supabase.co/storage/v1/object/public/avatars/';
+
+function isSafeAvatarUrl(url) {
+  if (typeof url !== 'string' || !url) return false;
+  return url.indexOf(ALLOWED_AVATAR_PREFIX) === 0;
+}
+
 function getPlayerAvatarHtml(name, sizeClass, explicitUrl) {
   var raw = String(name || '?').trim();
   var clean = raw.replace(/[^a-zA-Z0-9\u00C0-\u017F\s]/g, '');
@@ -2626,6 +2672,7 @@ function getPlayerAvatarHtml(name, sizeClass, explicitUrl) {
     var map = app.cloud.getMemberAvatarMap();
     photoUrl = map[raw.toLowerCase()] || null;
   }
+  if (!isSafeAvatarUrl(photoUrl)) photoUrl = null;
   var inner = photoUrl
     ? '<img class="avatar-img" src="' + escapeHtml(photoUrl) + '" alt="" onerror="this.remove()">'
     : escapeHtml(initials);
@@ -2750,6 +2797,9 @@ class App {
     this.cloud = (typeof CloudSync === 'function') ? new CloudSync(this) : null;
 
     hydrateStaticEmojis();
+    if (typeof window !== 'undefined' && window.TorneiI18n && window.TorneiI18n.applyDom) {
+      window.TorneiI18n.applyDom();
+    }
     this.applyTheme();
     this.applyHeaderToggles();
     this._bindGlobalEvents();
@@ -2820,10 +2870,33 @@ class App {
     }
   }
 
-  // ===== THEME, TOOLS SHEET, TOASTS, VOICE, WAKE LOCK, CONFETTI =====
+  // ===== THEME, LANGUAGE, TOOLS SHEET, TOASTS, VOICE, WAKE LOCK, CONFETTI =====
+  setLanguage(lang) {
+    if (typeof window !== 'undefined' && window.TorneiI18n && window.TorneiI18n.setLang) {
+      window.TorneiI18n.setLang(lang);
+    }
+    this.applyTheme();
+    this.switchAuthMode(this.authMode);
+    this.updateSyncBadge();
+    this.render();
+    this.showToast(T('lang_switched'), 'info');
+  }
+
   openToolsSheet() {
     var s = document.getElementById('toolsSheetOverlay');
     if (s) s.classList.remove('hidden');
+    var authed = !!(this.cloud && this.cloud.isAuthenticated());
+    var profBtn = document.getElementById('btnProfileSheet');
+    var blkBtn = document.getElementById('btnBlockedUsersSheet');
+    var delBtn = document.getElementById('btnDeleteAccountSheet');
+    var loginBtn = document.getElementById('btnGuestLoginSheet');
+    if (profBtn) profBtn.classList.toggle('hidden', !authed);
+    if (blkBtn) blkBtn.classList.toggle('hidden', !authed);
+    if (delBtn) delBtn.classList.toggle('hidden', !authed);
+    if (loginBtn) loginBtn.classList.toggle('hidden', authed);
+    if (typeof window !== 'undefined' && window.TorneiI18n && window.TorneiI18n.applyDom) {
+      window.TorneiI18n.applyDom();
+    }
     this.applyTheme();
     this.applyHeaderToggles();
   }
@@ -2874,11 +2947,11 @@ class App {
     NativeBridge.syncStatusBar(this.theme);
 
     var iconMap = { dark: 'moon', light: 'sun', sole: 'contrast' };
-    var labelMap = { dark: 'Scuro', light: 'Chiaro', sole: 'Sole' };
+    var labelMap = { dark: T('theme_dark'), light: T('theme_light'), sole: T('theme_sole') };
     var iconSlot = document.getElementById('themeIconSlot');
     var labelEl = document.getElementById('themeLabel');
     if (iconSlot) iconSlot.innerHTML = E(iconMap[this.theme] || 'moon', '0.95rem');
-    if (labelEl) labelEl.textContent = labelMap[this.theme] || 'Scuro';
+    if (labelEl) labelEl.textContent = labelMap[this.theme] || T('theme_dark');
 
     var btn = document.getElementById('btnContrast');
     if (btn) btn.setAttribute('aria-pressed', this.highContrast ? 'true' : 'false');
@@ -2943,18 +3016,42 @@ class App {
     this.updateSyncBadge();
   }
 
-  // ===== ACCOUNT AUTH & MULTI-TEAM UI CONTROLLERS =====
+  // ===== ACCOUNT AUTH, GUEST MODE & MULTI-TEAM UI CONTROLLERS =====
   onAuthChanged(isAuthed) {
+    var isGuest = !isAuthed && !!(this.cloud && this.cloud.isGuestMode && this.cloud.isGuestMode());
     var authOv = document.getElementById('authOverlay');
-    if (authOv) authOv.classList.toggle('hidden', !!isAuthed);
+    if (authOv) authOv.classList.toggle('hidden', !!(isAuthed || isGuest));
     if (!isAuthed) {
       this.closeToolsSheet();
       this.closeWorkspaceSheet();
       this.closeModalForm();
+      if (isGuest) {
+        this.updateSyncBadge();
+        this.render();
+      }
     } else {
       this.updateSyncBadge();
       this.render();
     }
+  }
+
+  continueAsGuest() {
+    if (this.cloud && typeof this.cloud.enableGuestMode === 'function') {
+      this.cloud.enableGuestMode();
+    } else {
+      var authOv = document.getElementById('authOverlay');
+      if (authOv) authOv.classList.add('hidden');
+    }
+    this.switchTab('setup');
+    this.showToast(T('local_guest_sub'), 'info');
+  }
+
+  openAuthFromGuest() {
+    if (this.cloud && typeof this.cloud.disableGuestMode === 'function') {
+      this.cloud.disableGuestMode();
+    }
+    var authOv = document.getElementById('authOverlay');
+    if (authOv) authOv.classList.remove('hidden');
   }
 
   switchAuthMode(mode) {
@@ -2974,7 +3071,7 @@ class App {
     if (ni) ni.required = isUp;
     if (cw) cw.classList.toggle('hidden', !isUp);
     if (cc) cc.required = isUp;
-    if (sb) sb.textContent = isUp ? 'Crea Account' : 'Accedi';
+    if (sb) sb.textContent = isUp ? T('auth_submit_signup') : T('auth_submit_login');
     if (nb) nb.classList.add('hidden');
   }
 
@@ -2989,7 +3086,11 @@ class App {
     var name = (document.getElementById('authDisplayName').value || '').trim();
     var consentChk = document.getElementById('authConsentCheck');
     if (this.authMode === 'signup' && consentChk && !consentChk.checked) {
-      this.showToast('Accetta Privacy Policy, Termini di Servizio e conferma l\'età minima (14+).', 'warn');
+      this.showToast(T('auth_consent_warn'), 'warn');
+      return;
+    }
+    if (this.authMode === 'signup' && pass.length < 8) {
+      this.showToast(T('auth_password_short'), 'warn');
       return;
     }
     var btn = document.getElementById('authSubmitBtn');
@@ -2997,7 +3098,7 @@ class App {
     var resendBtn = document.getElementById('btnResendConfirm');
     this._lastAuthEmail = email;
 
-    if (btn) { btn.disabled = true; btn.textContent = 'Attendere...'; }
+    if (btn) { btn.disabled = true; btn.textContent = T('auth_wait'); }
     if (nb) nb.classList.add('hidden');
 
     var self = this;
@@ -3008,114 +3109,177 @@ class App {
     req.then(function(data) {
       if (self.authMode === 'signup' && (!data || !data.session)) {
         if (nb) {
-          nb.innerHTML = '<strong>Account creato!</strong> Controlla la tua email (<strong>' + escapeHtml(email) + '</strong>) e clicca il link di conferma, poi torna qui ad accedere.';
+          nb.innerHTML = T('auth_created_check_email', { email: escapeHtml(email) });
           nb.classList.remove('hidden');
         }
         if (resendBtn) resendBtn.classList.remove('hidden');
         self.switchAuthMode('login');
         if (nb) nb.classList.remove('hidden');
-        self.showToast('Conferma la tua email per completare la registrazione.', 'success');
+        self.showToast(T('auth_confirm_toast'), 'success');
       } else {
-        self.showToast('Accesso effettuato!', 'success');
+        self.showToast(T('auth_logged_in'), 'success');
       }
     }).catch(function(err) {
-      var msg = (err && err.message) ? err.message : 'Errore di autenticazione.';
-      if (/Invalid login credentials/i.test(msg)) msg = 'Email o password non corretti.';
+      var msg = (err && err.message) ? err.message : T('auth_err_generic');
+      if (/Invalid login credentials/i.test(msg)) msg = T('auth_err_invalid');
       else if (/Email not confirmed/i.test(msg)) {
-        msg = 'Email non ancora confermata. Controlla la casella di posta (anche Spam).';
+        msg = T('auth_err_unconfirmed');
         if (resendBtn) resendBtn.classList.remove('hidden');
-      } else if (/already registered/i.test(msg)) msg = 'Questa email è già registrata. Prova ad accedere.';
+      } else if (/already registered/i.test(msg)) msg = T('auth_err_exists');
       if (nb) { nb.textContent = msg; nb.classList.remove('hidden'); }
       self.showToast(msg, 'error');
     }).finally(function() {
-      if (btn) { btn.disabled = false; btn.textContent = self.authMode === 'signup' ? 'Crea Account' : 'Accedi'; }
+      if (btn) { btn.disabled = false; btn.textContent = self.authMode === 'signup' ? T('auth_submit_signup') : T('auth_submit_login'); }
     });
   }
 
   handleResendConfirmation() {
     var email = (document.getElementById('authEmail') && document.getElementById('authEmail').value.trim()) || this._lastAuthEmail;
-    if (!email) { this.showToast('Inserisci prima la tua email.', 'warn'); return; }
+    if (!email) { this.showToast(T('auth_enter_email_first'), 'warn'); return; }
     var self = this;
     this.cloud.resendConfirmation(email).then(function() {
-      self.showToast('Email di conferma inviata di nuovo!', 'success');
+      self.showToast(T('auth_confirm_resent'), 'success');
     }).catch(function(err) {
-      self.showToast('Errore invio: ' + (err.message || ''), 'error');
+      self.showToast((err && err.message) || T('auth_err_generic'), 'error');
     });
   }
 
   handleForgotPassword() {
     var email = (document.getElementById('authEmail') && document.getElementById('authEmail').value.trim()) || '';
-    if (!email) { this.showToast('Inserisci prima la tua email nel campo sopra.', 'warn'); return; }
+    if (!email) { this.showToast(T('auth_enter_email_above'), 'warn'); return; }
     var self = this;
     this.cloud.resetPassword(email).then(function() {
-      self.showToast('Link di recupero password inviato a ' + email, 'success');
+      self.showToast(T('auth_reset_sent', { email: email }), 'success');
     }).catch(function(err) {
-      self.showToast('Errore recupero password: ' + (err.message || ''), 'error');
+      self.showToast((err && err.message) || T('auth_err_generic'), 'error');
+    });
+  }
+
+  openSetNewPasswordModal() {
+    this.openModalForm(
+      '<h3 class="mb-2">' + escapeHtml(T('auth_new_pw_title')) + '</h3>'
+      + '<p class="text-secondary mb-3" style="font-size:0.84rem;">' + escapeHtml(T('auth_new_pw_desc')) + '</p>'
+      + '<form onsubmit="app.submitNewPassword(event)">'
+      + '<label class="section-label" for="recoveryNewPass"><span>' + escapeHtml(T('auth_new_pw_label')) + '</span></label>'
+      + '<input type="password" id="recoveryNewPass" minlength="8" required autocomplete="new-password">'
+      + '<label class="section-label" for="recoveryConfirmPass"><span>' + escapeHtml(T('auth_new_pw_confirm')) + '</span></label>'
+      + '<input type="password" id="recoveryConfirmPass" minlength="8" required autocomplete="new-password">'
+      + '<div class="flex gap-2 mt-2">'
+      + '<button type="button" class="btn-secondary" style="flex:1" onclick="app.closeModalForm()">' + escapeHtml(T('cancel')) + '</button>'
+      + '<button type="submit" id="btnSaveNewPass" style="flex:1">' + escapeHtml(T('save')) + '</button>'
+      + '</div></form>'
+    );
+  }
+
+  submitNewPassword(e) {
+    e.preventDefault();
+    var p1 = (document.getElementById('recoveryNewPass') && document.getElementById('recoveryNewPass').value) || '';
+    var p2 = (document.getElementById('recoveryConfirmPass') && document.getElementById('recoveryConfirmPass').value) || '';
+    if (p1.length < 8) { this.showToast(T('auth_password_short'), 'warn'); return; }
+    if (p1 !== p2) { this.showToast(T('auth_new_pw_mismatch'), 'warn'); return; }
+    var btn = document.getElementById('btnSaveNewPass');
+    if (btn) { btn.disabled = true; btn.textContent = T('auth_wait'); }
+    var self = this;
+    this.cloud.updatePassword(p1).then(function() {
+      self.closeModalForm();
+      self.showToast(T('auth_new_pw_saved'), 'success');
+    }).catch(function(err) {
+      self.showToast((err && err.message) || T('auth_err_generic'), 'error');
+      if (btn) { btn.disabled = false; btn.textContent = T('save'); }
     });
   }
 
   handleSignOut() {
     if (!this.cloud) return;
     var self = this;
-    this.showDialog('Esci dall\'Account', 'Vuoi disconnetterti dal tuo account personale su questo dispositivo?', function() {
+    this.showDialog(T('auth_signout_title'), T('auth_signout_msg'), function() {
       self.cloud.signOut().then(function() {
-        self.showToast('Disconnesso', 'info');
+        self.showToast(T('auth_signed_out'), 'info');
       });
-    }, null, 'Esci', 'btn-danger');
+    }, null, T('auth_signout_btn'), 'btn-danger');
   }
 
-  // ===== STORE COMPLIANCE: LEGAL DOCS, ACCOUNT DELETION & UGC REPORTS =====
+  // ===== STORE COMPLIANCE: LEGAL DOCS, ACCOUNT DELETION, UGC REPORTS & BLOCKING =====
   openLegalModal(docType) {
     var isPrivacy = docType !== 'terms';
-    var title = isPrivacy ? 'Informativa Privacy (GDPR)' : 'Termini di Servizio & EULA';
+    var isEn = getAppLang() === 'en';
+    var title = isPrivacy ? T('tools_privacy') : T('tools_terms');
+    var webUrl = isPrivacy ? 'https://tornei-sm.vercel.app/privacy.html' : 'https://tornei-sm.vercel.app/terms.html';
     var body = isPrivacy
-      ? '<div class="legal-doc-body">'
-        + '<p><strong>Ultimo aggiornamento:</strong> Dicembre 2026</p>'
-        + '<h4>1. Dati raccolti e finalità</h4>'
-        + '<p>TORNEI raccoglie esclusivamente i dati necessari a creare il tuo account personale e sincronizzare i tuoi TEAM e tornei in tempo reale: indirizzo email, nickname scelto, eventuale immagine profilo/TEAM e dati sportivi (partite, classifiche, storico).</p>'
-        + '<h4>2. Base giuridica &amp; Sub-responsabili</h4>'
-        + '<p>Il trattamento avviene per l\'esecuzione del servizio richiesto (Art. 6.1.b GDPR). I dati sono archiviati su infrastruttura <strong>Supabase</strong> (regione <strong>UE Irlanda — eu-west-1</strong>) con crittografia TLS in transito. L\'app non utilizza tracciatori pubblicitari né vende dati a terzi.</p>'
-        + '<h4>3. Età minima (Art. 8 GDPR / D.Lgs 101/2018)</h4>'
-        + '<p>L\'utilizzo con account è riservato a utenti con almeno <strong>14 anni</strong> in Italia (o l\'età minima digitale del proprio Paese) oppure con il consenso di chi esercita la responsabilità genitoriale.</p>'
-        + '<h4>4. Diritti e Cancellazione Account</h4>'
-        + '<p>Puoi esportare i tuoi dati in JSON in qualsiasi momento oppure <strong>eliminare definitivamente il tuo account</strong> direttamente dall\'app (Strumenti &rarr; Elimina Account) o dalla pagina web dedicata. Hai inoltre diritto di reclamo al Garante per la Protezione dei Dati Personali.</p>'
-        + '<p class="mt-2"><a href="privacy.html" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700;">Apri versione completa web &rsaquo;</a></p>'
-        + '</div>'
-      : '<div class="legal-doc-body">'
-        + '<p><strong>Ultimo aggiornamento:</strong> Dicembre 2026</p>'
-        + '<h4>1. Utilizzo del servizio</h4>'
-        + '<p>TORNEI consente di organizzare tornei multi-sport e gestire gruppi (TEAM) sincronizzati tra i partecipanti. L\'uso è personale e ricreativo.</p>'
-        + '<h4>2. Contenuti degli utenti (UGC) — Tolleranza zero su abusi</h4>'
-        + '<p>È severamente vietato utilizzare nomi TEAM, descrizioni, nickname o immagini profilo/TEAM offensivi, diffamatori, violenti, discriminatori o che violino diritti di terzi.</p>'
-        + '<ul><li>Ogni utente può segnalare contenuti o TEAM inappropriati tramite il pulsante <strong>Segnala TEAM</strong>.</li>'
-        + '<li>È sempre possibile abbandonare immediatamente un TEAM tramite <strong>Esci dal TEAM</strong>.</li>'
-        + '<li>Le segnalazioni vengono verificate e i contenuti in violazione vengono rimossi entro 24 ore, con eventuale sospensione dell\'account responsabile.</li></ul>'
-        + '<h4>3. Account e Responsabilità</h4>'
-        + '<p>L\'utente è responsabile della riservatezza delle proprie credenziali. Il servizio è fornito "così com\'è" senza garanzie di disponibilità ininterrotta. Puoi cessare l\'uso ed eliminare il tuo account in ogni momento.</p>'
-        + '<p class="mt-2"><a href="terms.html" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700;">Apri versione completa web &rsaquo;</a></p>'
-        + '</div>';
+      ? (isEn
+        ? '<div class="legal-doc-body">'
+          + '<p><strong>Last updated:</strong> December 2026 &middot; <strong>Controller:</strong> Samuele Minardi (<a href="mailto:tornei.sm.privacy@gmail.com" style="color:var(--accent);">tornei.sm.privacy@gmail.com</a>)</p>'
+          + '<h4>1. Data Collected &amp; Mandatory vs Optional (Art. 13.2.e GDPR)</h4>'
+          + '<p>You can use local offline tournaments without an account. Creating a cloud account requires email, encrypted password, and nickname; profile/TEAM photos and descriptions are optional. No GPS, contacts, or advertising IDs (IDFA/GAID) are collected.</p>'
+          + '<h4>2. Infrastructure, EU Storage &amp; Transfers (Art. 13.1.f GDPR)</h4>'
+          + '<p>Data is stored in the EU (<strong>Supabase, Ireland eu-west-1</strong>) over TLS/HTTPS with Row-Level Security. Static hosting is provided by <strong>Vercel Inc.</strong> Any limited extra-EEA technical transfers rely on the EU-US Data Privacy Framework (DPF) and/or Standard Contractual Clauses (SCC). Other members of your TEAMs see your nickname, photo, and match stats.</p>'
+          + '<h4>3. Technical Local Storage (ePrivacy)</h4>'
+          + '<p>TORNEI uses strictly technical browser/device storage (<code>localStorage</code>, Service Worker cache, Capacitor Preferences) for authentication, theme, language, and offline play. No advertising or tracking cookies are used.</p>'
+          + '<h4>4. Minimum Age, Rights &amp; Instant Deletion</h4>'
+          + '<p>Account creation is restricted to users aged <strong>14+</strong> in Italy (13+ US/COPPA) or with parental consent. No automated profiling (Art. 22) takes place. You have rights of access, rectification, restriction (Art. 18), JSON export, objection, and instant deletion (Tools &rarr; Permanently Delete Account).</p>'
+          + '<p class="mt-2"><a href="' + webUrl + '" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700;">Open full web policy &rsaquo;</a></p>'
+          + '</div>'
+        : '<div class="legal-doc-body">'
+          + '<p><strong>Ultimo aggiornamento:</strong> Dicembre 2026 &middot; <strong>Titolare:</strong> Samuele Minardi (<a href="mailto:tornei.sm.privacy@gmail.com" style="color:var(--accent);">tornei.sm.privacy@gmail.com</a>)</p>'
+          + '<h4>1. Dati raccolti (obbligatori vs facoltativi — Art. 13.2.e GDPR)</h4>'
+          + '<p>Puoi usare i tornei locali anche senza account. Per l\'account cloud sono obbligatori email, password cifrata e nickname; foto avatar e descrizione TEAM sono facoltativi. Non raccogliamo GPS, rubrica né ID pubblicitari (IDFA/GAID).</p>'
+          + '<h4>2. Infrastruttura, Destinatari &amp; Trasferimenti Extra-SEE (Art. 13.1.e-f)</h4>'
+          + '<p>I dati risiedono nell\'UE (<strong>Supabase, Irlanda eu-west-1</strong>) con cifratura TLS e Row-Level Security; l\'hosting statico usa <strong>Vercel Inc.</strong> Eventuali trasferimenti tecnici extra-SEE avvengono con garanzie EU-US Data Privacy Framework (DPF) / SCC. I membri dei tuoi TEAM vedono nickname, avatar e statistiche.</p>'
+          + '<h4>3. Storage Tecnico Locale (ePrivacy)</h4>'
+          + '<p>Usiamo solo archiviazione tecnica locale (<code>localStorage</code>, Service Worker, preferenze dispositivo) per sessione, lingua, tema e modalità offline. Nessun cookie pubblicitario o di profilazione.</p>'
+          + '<h4>4. Età Minima (14+), Diritti &amp; Cancellazione</h4>'
+          + '<p>Account riservato a utenti con almeno <strong>14 anni</strong> in Italia (o consenso genitoriale). Nessuna profilazione automatizzata (Art. 22). Hai diritto di accesso, rettifica, limitazione (Art. 18), export JSON, opposizione, reclamo al Garante Privacy e cancellazione immediata dall\'app.</p>'
+          + '<p class="mt-2"><a href="' + webUrl + '" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700;">Apri versione completa web &rsaquo;</a></p>'
+          + '</div>')
+      : (isEn
+        ? '<div class="legal-doc-body">'
+          + '<p><strong>Last updated:</strong> December 2026 &middot; <strong>Developer:</strong> Samuele Minardi (<a href="mailto:tornei.sm.privacy@gmail.com" style="color:var(--accent);">tornei.sm.privacy@gmail.com</a>)</p>'
+          + '<h4>1. Service Scope</h4>'
+          + '<p>TORNEI is a free recreational multi-sport tournament and TEAM synchronization app. Sport names are descriptive and unaffiliated with official federations.</p>'
+          + '<h4>2. User-Generated Content (UGC) — Zero Tolerance</h4>'
+          + '<p>Offensive, hateful, harassing, violent, infringing, or illegal TEAM names, nicknames, descriptions, or avatars are strictly prohibited.</p>'
+          + '<ul><li>Automated filtering blocks abusive text in nicknames and TEAMs.</li>'
+          + '<li>You can <strong>Report</strong> any TEAM, user, or invite; we review and remove violating content within 24 hours.</li>'
+          + '<li>You can <strong>Block</strong> any abusive user to hide their content and invites immediately, and <strong>Leave TEAM</strong> at any time.</li></ul>'
+          + '<h4>3. Open Source Licenses</h4>'
+          + '<p>Includes MIT-licensed components: <code>@supabase/supabase-js</code> and <code>@capacitor/*</code>.</p>'
+          + '<p class="mt-2"><a href="' + webUrl + '" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700;">Open full web terms &rsaquo;</a></p>'
+          + '</div>'
+        : '<div class="legal-doc-body">'
+          + '<p><strong>Ultimo aggiornamento:</strong> Dicembre 2026 &middot; <strong>Sviluppatore:</strong> Samuele Minardi (<a href="mailto:tornei.sm.privacy@gmail.com" style="color:var(--accent);">tornei.sm.privacy@gmail.com</a>)</p>'
+          + '<h4>1. Utilizzo del servizio</h4>'
+          + '<p>TORNEI consente di organizzare tornei multi-sport e gestire TEAM sincronizzati a scopo personale e ricreativo.</p>'
+          + '<h4>2. Contenuti degli utenti (UGC) — Tolleranza zero su abusi</h4>'
+          + '<p>È severamente vietato pubblicare nomi TEAM, descrizioni, nickname o avatar offensivi, diffamatori, violenti, discriminatori o che violino diritti di terzi.</p>'
+          + '<ul><li>Filtri automatici bloccano termini offensivi su nickname e TEAM.</li>'
+          + '<li>Puoi <strong>Segnalare</strong> TEAM, utenti o inviti (verifica e rimozione entro 24 ore).</li>'
+          + '<li>Puoi <strong>Bloccare</strong> qualsiasi utente per nasconderne subito contenuti e inviti, e uscire da un TEAM in ogni momento.</li></ul>'
+          + '<h4>3. Licenze Open Source</h4>'
+          + '<p>Include librerie con licenza MIT: <code>@supabase/supabase-js</code> e <code>@capacitor/*</code>.</p>'
+          + '<p class="mt-2"><a href="' + webUrl + '" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700;">Apri versione completa web &rsaquo;</a></p>'
+          + '</div>');
     this.openModalForm(
       '<div class="flex justify-between items-center mb-3">'
-      + '<h3 style="margin:0;">' + title + '</h3>'
-      + '<button type="button" class="btn-small btn-secondary" onclick="app.closeModalForm()">Chiudi</button>'
+      + '<h3 style="margin:0;">' + escapeHtml(title) + '</h3>'
+      + '<button type="button" class="btn-small btn-secondary" onclick="app.closeModalForm()">' + escapeHtml(T('close')) + '</button>'
       + '</div>' + body
     );
   }
 
   openDeleteAccountModal() {
     if (!this.cloud || !this.cloud.isAuthenticated()) {
-      this.showToast('Devi prima accedere al tuo account.', 'warn');
+      this.showToast(T('auth_err_generic'), 'warn');
       return;
     }
     this.openModalForm(
-      '<h3 class="mb-2" style="color:var(--danger-color);">Elimina Account Definitivamente</h3>'
-      + '<p class="text-secondary mb-3" style="font-size:0.84rem;">Questa operazione è <strong>irreversibile</strong>: verranno eliminati il tuo account, profilo, avatar, spazio personale e gli eventuali TEAM di cui sei l\'unico membro.</p>'
+      '<h3 class="mb-2" style="color:var(--danger-color);">' + escapeHtml(T('delete_acc_title')) + '</h3>'
+      + '<p class="text-secondary mb-3" style="font-size:0.84rem;">' + T('delete_acc_desc') + '</p>'
       + '<form onsubmit="app.submitDeleteAccount(event)">'
-      + '<label class="section-label" for="deleteAccountConfirmInput"><span>Scrivi ELIMINA per confermare</span></label>'
-      + '<input type="text" id="deleteAccountConfirmInput" placeholder="ELIMINA" autocomplete="off" required style="text-transform:uppercase;letter-spacing:0.08em;font-weight:800;">'
+      + '<label class="section-label" for="deleteAccountConfirmInput"><span>' + escapeHtml(T('delete_acc_prompt')) + '</span></label>'
+      + '<input type="text" id="deleteAccountConfirmInput" placeholder="' + escapeHtml(T('delete_acc_keyword')) + '" autocomplete="off" required style="text-transform:uppercase;letter-spacing:0.08em;font-weight:800;">'
       + '<div class="flex gap-2 mt-2">'
-      + '<button type="button" class="btn-secondary" style="flex:1" onclick="app.closeModalForm()">Annulla</button>'
-      + '<button type="submit" id="btnConfirmDeleteAccount" class="btn-danger" style="flex:1">Elimina Definitivamente</button>'
+      + '<button type="button" class="btn-secondary" style="flex:1" onclick="app.closeModalForm()">' + escapeHtml(T('cancel')) + '</button>'
+      + '<button type="submit" id="btnConfirmDeleteAccount" class="btn-danger" style="flex:1">' + escapeHtml(T('delete_acc_btn')) + '</button>'
       + '</div></form>'
     );
   }
@@ -3124,65 +3288,120 @@ class App {
     e.preventDefault();
     var inp = document.getElementById('deleteAccountConfirmInput');
     var val = inp ? inp.value.trim().toUpperCase() : '';
-    if (val !== 'ELIMINA') {
-      this.showToast('Digita esattamente ELIMINA per procedere.', 'warn');
+    if (val !== 'ELIMINA' && val !== 'DELETE') {
+      this.showToast(T('delete_acc_warn'), 'warn');
       return;
     }
     var btn = document.getElementById('btnConfirmDeleteAccount');
-    if (btn) { btn.disabled = true; btn.textContent = 'Eliminazione...'; }
+    if (btn) { btn.disabled = true; btn.textContent = T('delete_acc_working'); }
     var self = this;
     this.cloud.deleteAccount().then(function() {
       self.closeModalForm();
       self.state = self.defaultState();
-      self.showToast('Account e dati personali eliminati definitivamente.', 'info');
+      self.showToast(T('delete_acc_done'), 'info');
     }).catch(function(err) {
-      self.showToast('Errore eliminazione account: ' + (err && err.message ? err.message : ''), 'error');
-      if (btn) { btn.disabled = false; btn.textContent = 'Elimina Definitivamente'; }
+      self.showToast((err && err.message) || T('auth_err_generic'), 'error');
+      if (btn) { btn.disabled = false; btn.textContent = T('delete_acc_btn'); }
     });
   }
 
-  openReportTeamModal(teamId, teamName) {
+  openReportTeamModal(teamId, teamName, reportedUserId) {
     if (!this.cloud || !this.cloud.isAuthenticated()) return;
     this.openModalForm(
-      '<h3 class="mb-2">Segnala Contenuto / TEAM</h3>'
-      + '<p class="text-secondary mb-3" style="font-size:0.82rem;">Stai segnalando <strong>' + escapeHtml(teamName || 'questo TEAM') + '</strong>. Le segnalazioni vengono esaminate entro 24 ore.</p>'
-      + '<form onsubmit="app.submitContentReport(event, \'' + escapeHtml(teamId || '') + '\', \'' + escapeHtml(teamName || '') + '\')">'
-      + '<label class="section-label" for="reportReasonSelect"><span>Motivo *</span></label>'
+      '<h3 class="mb-2">' + escapeHtml(T('report_title')) + '</h3>'
+      + '<p class="text-secondary mb-3" style="font-size:0.82rem;">' + T('report_desc', { target: escapeHtml(teamName || 'TEAM') }) + '</p>'
+      + '<form data-team-id="' + escapeHtml(teamId || '') + '" data-team-name="' + escapeHtml(teamName || '') + '" data-user-id="' + escapeHtml(reportedUserId || '') + '" onsubmit="app.submitContentReport(event, this.dataset.teamId, this.dataset.teamName, this.dataset.userId)">'
+      + '<label class="section-label" for="reportReasonSelect"><span>' + escapeHtml(T('report_reason')) + '</span></label>'
       + '<select id="reportReasonSelect" required>'
-      + '<option value="offensive_name">Nome o descrizione offensiva</option>'
-      + '<option value="inappropriate_avatar">Immagine profilo / avatar inappropriato</option>'
-      + '<option value="harassment">Molestie o comportamento abusivo</option>'
-      + '<option value="spam">Spam o contenuto non pertinente</option>'
-      + '<option value="other">Altro motivo</option>'
+      + '<option value="offensive_name">' + escapeHtml(T('report_r_name')) + '</option>'
+      + '<option value="inappropriate_avatar">' + escapeHtml(T('report_r_avatar')) + '</option>'
+      + '<option value="harassment">' + escapeHtml(T('report_r_harassment')) + '</option>'
+      + '<option value="spam">' + escapeHtml(T('report_r_spam')) + '</option>'
+      + '<option value="other">' + escapeHtml(T('report_r_other')) + '</option>'
       + '</select>'
-      + '<label class="section-label" for="reportDetailsInput"><span>Dettagli (opzionale)</span></label>'
-      + '<input type="text" id="reportDetailsInput" placeholder="Descrivi brevemente il problema..." maxlength="500">'
+      + '<label class="section-label" for="reportDetailsInput"><span>' + escapeHtml(T('report_details')) + '</span></label>'
+      + '<input type="text" id="reportDetailsInput" placeholder="' + escapeHtml(T('report_details_ph')) + '" maxlength="500">'
       + '<div class="flex gap-2 mt-2">'
-      + '<button type="button" class="btn-secondary" style="flex:1" onclick="app.closeModalForm()">Annulla</button>'
-      + '<button type="submit" id="btnSubmitReport" class="btn-danger" style="flex:1">Invia Segnalazione</button>'
+      + '<button type="button" class="btn-secondary" style="flex:1" onclick="app.closeModalForm()">' + escapeHtml(T('cancel')) + '</button>'
+      + '<button type="submit" id="btnSubmitReport" class="btn-danger" style="flex:1">' + escapeHtml(T('report_submit')) + '</button>'
       + '</div></form>'
     );
   }
 
-  submitContentReport(e, teamId, teamName) {
+  submitContentReport(e, teamId, teamName, reportedUserId) {
     e.preventDefault();
     var reason = (document.getElementById('reportReasonSelect') && document.getElementById('reportReasonSelect').value) || 'other';
     var details = (document.getElementById('reportDetailsInput') && document.getElementById('reportDetailsInput').value.trim()) || '';
     var btn = document.getElementById('btnSubmitReport');
-    if (btn) { btn.disabled = true; btn.textContent = 'Invio...'; }
+    if (btn) { btn.disabled = true; btn.textContent = T('report_sending'); }
     var self = this;
-    this.cloud.reportContent(teamId || null, teamName || '', reason, details).then(function() {
+    this.cloud.reportContent(teamId || null, teamName || '', reason, details, reportedUserId || null).then(function() {
       self.closeModalForm();
-      self.showToast('Segnalazione inviata. Grazie per il contributo!', 'success');
+      self.showToast(T('report_sent'), 'success');
     }).catch(function(err) {
-      self.showToast('Errore invio segnalazione: ' + (err && err.message ? err.message : ''), 'error');
-      if (btn) { btn.disabled = false; btn.textContent = 'Invia Segnalazione'; }
+      self.showToast((err && err.message) || T('auth_err_generic'), 'error');
+      if (btn) { btn.disabled = false; btn.textContent = T('report_submit'); }
     });
+  }
+
+  handleBlockUser(userId, displayName) {
+    if (!this.cloud || !this.cloud.isAuthenticated() || !userId) return;
+    var self = this;
+    var safeName = displayName || T('team_role_member');
+    this.showDialog(
+      T('team_block_confirm_title'),
+      T('team_block_confirm_msg', { name: safeName }),
+      function() {
+        self.cloud.blockUser(userId, 'Blocked by user').then(function() {
+          self.showToast(T('team_blocked_toast', { name: safeName }), 'info');
+        }).catch(function(err) {
+          self.showToast((err && err.message) || T('auth_err_generic'), 'error');
+        });
+      },
+      null,
+      T('team_block_btn'),
+      'btn-danger'
+    );
+  }
+
+  handleUnblockUser(userId) {
+    if (!this.cloud || !this.cloud.isAuthenticated() || !userId) return;
+    var self = this;
+    this.cloud.unblockUser(userId).then(function() {
+      self.showToast(T('team_unblocked_toast'), 'success');
+      var ov = document.getElementById('modalFormOverlay');
+      if (ov && !ov.classList.contains('hidden')) self.openBlockedUsersModal();
+    }).catch(function(err) {
+      self.showToast((err && err.message) || T('auth_err_generic'), 'error');
+    });
+  }
+
+  openBlockedUsersModal() {
+    if (!this.cloud || !this.cloud.isAuthenticated()) return;
+    var list = this.cloud.blockedUsers || [];
+    var rowsHtml = list.length === 0
+      ? '<p class="text-secondary text-center" style="font-size:0.84rem;padding:12px 0;">' + escapeHtml(T('team_blocked_none')) + '</p>'
+      : list.map(function(b) {
+          var shortId = String(b.blocked_id || '').slice(0, 8);
+          return '<div class="member-row">'
+            + '<div style="font-size:0.84rem;font-weight:700;">' + escapeHtml(T('team_blocked_user_label')) + ' <span class="text-secondary" style="font-weight:500;">#' + escapeHtml(shortId) + '</span></div>'
+            + '<button type="button" class="btn-small btn-secondary" style="min-height:28px;padding:3px 10px;font-size:0.74rem;" data-uid="' + escapeHtml(b.blocked_id) + '" onclick="app.handleUnblockUser(this.dataset.uid)">' + escapeHtml(T('team_unblock_btn')) + '</button>'
+            + '</div>';
+        }).join('');
+    this.openModalForm(
+      '<div class="flex justify-between items-center mb-2">'
+      + '<h3 style="margin:0;">' + escapeHtml(T('team_blocked_title')) + '</h3>'
+      + '<button type="button" class="btn-small btn-secondary" onclick="app.closeModalForm()">' + escapeHtml(T('close')) + '</button>'
+      + '</div>'
+      + '<p class="text-secondary mb-3" style="font-size:0.8rem;">' + escapeHtml(T('team_blocked_desc')) + '</p>'
+      + rowsHtml
+    );
   }
 
   updateSyncBadge() {
     if (!this.cloud) return;
-    var team = this.cloud.getActiveTeam();
+    var authed = this.cloud.isAuthenticated();
+    var team = authed ? this.cloud.getActiveTeam() : null;
     var wsAv = document.getElementById('wsAvatarSlot');
     var wsName = document.getElementById('wsNameLabel');
     var dot = document.getElementById('syncDot');
@@ -3194,20 +3413,20 @@ class App {
         wsAv.innerHTML = getPlayerAvatarHtml(team.name, 'avatar-xs', team.avatar_url);
         wsName.textContent = team.name;
       } else {
-        var pn = (this.cloud.profile && this.cloud.profile.display_name) || 'Personale';
+        var pn = (this.cloud.profile && this.cloud.profile.display_name) || T('personal_space');
         wsAv.innerHTML = getPlayerAvatarHtml(pn, 'avatar-xs', this.cloud.profile && this.cloud.profile.avatar_url);
-        wsName.textContent = 'Personale';
+        wsName.textContent = T('personal_space');
       }
     }
     if (dot) {
-      dot.className = 'sync-dot ' + (this.cloud.realtimeStatus || 'offline');
+      dot.className = 'sync-dot ' + (authed ? (this.cloud.realtimeStatus || 'offline') : 'offline');
     }
     if (syncLbl) {
-      var stMap = { live: 'Sync Live', syncing: 'Salvataggio...', connecting: 'Connessione...', offline: 'Cache Offline' };
-      syncLbl.textContent = stMap[this.cloud.realtimeStatus] || 'Sync Live';
+      var stMap = { live: T('sync_live'), syncing: T('sync_saving'), connecting: T('sync_connecting'), offline: T('sync_offline') };
+      syncLbl.textContent = authed ? (stMap[this.cloud.realtimeStatus] || T('sync_live')) : T('sync_local');
     }
     if (badge) {
-      var cnt = (this.cloud.pendingInvites || []).length;
+      var cnt = authed ? (this.cloud.pendingInvites || []).length : 0;
       badge.textContent = String(cnt);
       badge.classList.toggle('hidden', cnt === 0);
     }
@@ -3219,24 +3438,25 @@ class App {
     if (!list) return;
     var activeId = this.cloud.activeWorkspace || 'personal';
     var teams = this.cloud.teams || [];
+    var isEn = getAppLang() === 'en';
     var html = teams.map(function(t) {
       var isAct = activeId === t.id;
       return '<div class="team-list-item ' + (isAct ? 'active' : '') + '" onclick="app.selectWorkspaceUi(\'' + t.id + '\')">'
         + '<div class="flex items-center gap-2" style="min-width:0;flex:1;">'
         + getPlayerAvatarHtml(t.name, '', t.avatar_url)
         + '<div style="min-width:0;"><div style="font-weight:800;font-size:0.92rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escapeHtml(t.name) + '</div>'
-        + '<div class="text-secondary" style="font-size:0.74rem;">' + (t.members ? t.members.length : 1) + ' membri' + (t.liveActive ? ' · <strong class="text-primary">LIVE</strong>' : '') + '</div></div></div>'
-        + (isAct ? '<span class="badge">Attivo</span>' : '<span class="text-secondary" style="font-size:0.78rem;">Apri &rsaquo;</span>')
+        + '<div class="text-secondary" style="font-size:0.74rem;">' + escapeHtml(T('ws_members_count', { n: t.members ? t.members.length : 1 })) + (t.liveActive ? ' · <strong class="text-primary">LIVE</strong>' : '') + '</div></div></div>'
+        + (isAct ? '<span class="badge">' + (isEn ? 'Active' : 'Attivo') + '</span>' : '<span class="text-secondary" style="font-size:0.78rem;">' + escapeHtml(T('open')) + ' &rsaquo;</span>')
         + '</div>';
     }).join('');
 
-    var pName = (this.cloud.profile && this.cloud.profile.display_name) || 'Personale';
+    var pName = (this.cloud.profile && this.cloud.profile.display_name) || T('personal_space');
     html += '<div class="team-list-item ' + (activeId === 'personal' ? 'active' : '') + '" onclick="app.selectWorkspaceUi(\'personal\')">'
       + '<div class="flex items-center gap-2" style="min-width:0;flex:1;">'
       + getPlayerAvatarHtml(pName, '', this.cloud.profile && this.cloud.profile.avatar_url)
-      + '<div style="min-width:0;"><div style="font-weight:800;font-size:0.92rem;">Spazio Personale</div>'
-      + '<div class="text-secondary" style="font-size:0.74rem;">Privato · sincronizzato sui tuoi dispositivi</div></div></div>'
-      + (activeId === 'personal' ? '<span class="badge">Attivo</span>' : '<span class="text-secondary" style="font-size:0.78rem;">Apri &rsaquo;</span>')
+      + '<div style="min-width:0;"><div style="font-weight:800;font-size:0.92rem;">' + escapeHtml(T('personal_space_full')) + '</div>'
+      + '<div class="text-secondary" style="font-size:0.74rem;">' + escapeHtml(T('personal_space_sub')) + '</div></div></div>'
+      + (activeId === 'personal' ? '<span class="badge">' + (isEn ? 'Active' : 'Attivo') + '</span>' : '<span class="text-secondary" style="font-size:0.78rem;">' + escapeHtml(T('open')) + ' &rsaquo;</span>')
       + '</div>';
 
     list.innerHTML = html;
@@ -3271,26 +3491,31 @@ class App {
   }
 
   buildSportSelectOptions(selectedId) {
-    var html = '<option value=""' + (!selectedId ? ' selected' : '') + '>Multi-Sport (nessun default)</option>';
+    var isEn = getAppLang() === 'en';
+    var ts = (typeof window !== 'undefined' && window.TorneiSports) || null;
+    var html = '<option value=""' + (!selectedId ? ' selected' : '') + '>' + (isEn ? 'Multi-Sport (no default)' : 'Multi-Sport (nessun default)') + '</option>';
     var cats = (typeof window !== 'undefined' && window.SPORTS_CATEGORIES) || [];
     var catalog = (typeof window !== 'undefined' && window.SPORTS_CATALOG) || Object.values(SPORT_META);
     var catGroups = cats.filter(function(c) { return c.id !== 'all' && c.id !== 'recent'; });
     if (catGroups.length === 0) {
       catalog.forEach(function(s) {
-        html += '<option value="' + escapeHtml(s.id) + '"' + (selectedId === s.id ? ' selected' : '') + '>' + escapeHtml(s.label) + '</option>';
+        var lbl = (ts && ts.getDisplayName) ? ts.getDisplayName(s.id) : s.label;
+        html += '<option value="' + escapeHtml(s.id) + '"' + (selectedId === s.id ? ' selected' : '') + '>' + escapeHtml(lbl) + '</option>';
       });
       return html;
     }
     catGroups.forEach(function(cat) {
       var items = catalog.filter(function(s) { return s.category === cat.id; });
       if (!items.length) return;
-      html += '<optgroup label="' + escapeHtml(cat.label) + '">';
+      var catLbl = (ts && ts.getCategoryLabel) ? ts.getCategoryLabel(cat) : cat.label;
+      html += '<optgroup label="' + escapeHtml(catLbl) + '">';
       items.forEach(function(s) {
-        html += '<option value="' + escapeHtml(s.id) + '"' + (selectedId === s.id ? ' selected' : '') + '>' + escapeHtml(s.label) + '</option>';
+        var lbl = (ts && ts.getDisplayName) ? ts.getDisplayName(s.id) : s.label;
+        html += '<option value="' + escapeHtml(s.id) + '"' + (selectedId === s.id ? ' selected' : '') + '>' + escapeHtml(lbl) + '</option>';
       });
       html += '</optgroup>';
     });
-    html += '<option value="custom"' + (selectedId === 'custom' ? ' selected' : '') + '>Sport Personalizzato</option>';
+    html += '<option value="custom"' + (selectedId === 'custom' ? ' selected' : '') + '>' + (isEn ? 'Custom Sport' : 'Sport Personalizzato') + '</option>';
     return html;
   }
 
@@ -3459,7 +3684,8 @@ class App {
     this.cloud.inviteUserToTeam(teamId, ident).then(function(res) {
       if (res && res.ok) {
         if (inp) inp.value = '';
-        self.showToast('Invito inviato a ' + res.display_name + '!', 'success');
+        var toastMsg = res.message || ('Invito inviato a ' + (res.display_name || ident) + '!');
+        self.showToast(toastMsg, 'success');
       } else {
         self.showToast((res && res.error) || 'Utente non trovato.', 'warn');
       }
@@ -3596,7 +3822,7 @@ class App {
     try {
       window.speechSynthesis.cancel();
       var u = new SpeechSynthesisUtterance(text);
-      u.lang = 'it-IT';
+      u.lang = getAppLang() === 'en' ? 'en-US' : 'it-IT';
       u.rate = 1.05;
       window.speechSynthesis.speak(u);
     } catch(e) {}
@@ -3606,8 +3832,9 @@ class App {
     this.voiceEnabled = !this.voiceEnabled;
     this._safeSetItem(VOICE_KEY, this.voiceEnabled ? '1' : '0');
     this.applyHeaderToggles();
-    this.showToast(this.voiceEnabled ? 'Annuncio vocale attivato' : 'Annuncio vocale disattivato', 'info');
-    if (this.voiceEnabled) this.speak('Annuncio vocale attivo');
+    var isEn = getAppLang() === 'en';
+    this.showToast(this.voiceEnabled ? (isEn ? 'Voice callouts enabled' : 'Annuncio vocale attivato') : (isEn ? 'Voice callouts disabled' : 'Annuncio vocale disattivato'), 'info');
+    if (this.voiceEnabled) this.speak(isEn ? 'Voice callouts active' : 'Annuncio vocale attivo');
     if (this.fullscreenMatchId != null) this.renderFullscreen();
   }
 
@@ -5753,39 +5980,58 @@ class App {
   renderTeam() {
     var cont = document.getElementById('teamContainer');
     if (!cont) return;
+    var titleEl = document.getElementById('teamViewTitle');
     if (!this.cloud || !this.cloud.isAuthenticated()) {
-      cont.innerHTML = '<div class="card text-center"><p class="text-secondary">Accedi al tuo account personale per creare e gestire i tuoi TEAM.</p></div>';
+      if (titleEl) titleEl.textContent = T('team_my_teams');
+      cont.innerHTML = '<div class="card text-center">'
+        + '<h3 class="mb-2">' + escapeHtml(T('team_guest_title')) + '</h3>'
+        + '<p class="text-secondary mb-3" style="font-size:0.86rem;">' + escapeHtml(T('team_guest_desc')) + '</p>'
+        + '<button type="button" onclick="app.openAuthFromGuest()">' + escapeHtml(T('team_guest_cta')) + '</button>'
+        + '<div class="text-center mt-3" style="font-size:0.74rem;color:var(--text-muted);">'
+        + '<button type="button" class="legal-link-btn" style="color:var(--text-secondary);" onclick="app.openLegalModal(\'privacy\')">' + escapeHtml(T('privacy_short')) + '</button>'
+        + ' &middot; '
+        + '<button type="button" class="legal-link-btn" style="color:var(--text-secondary);" onclick="app.openLegalModal(\'terms\')">' + escapeHtml(T('terms_short')) + '</button>'
+        + '</div></div>';
       return;
     }
 
+    var self = this;
     var prof = this.cloud.profile || { display_name: 'Giocatore', avatar_url: null };
     var email = this.cloud.user ? this.cloud.user.email : '';
     var uid = this.cloud.user ? this.cloud.user.id : '';
     var teams = this.cloud.teams || [];
-    var invites = this.cloud.pendingInvites || [];
+    var invites = (this.cloud.pendingInvites || []).filter(function(inv) {
+      return !inv.inviter_id || !self.cloud.isUserBlocked(inv.inviter_id);
+    });
     var activeTeam = this.cloud.getActiveTeam();
     var activeWs = this.cloud.activeWorkspace || 'personal';
     var legacyCnt = this.cloud.getLegacyLocalHistoryCount();
-    var titleEl = document.getElementById('teamViewTitle');
     if (titleEl) {
-      titleEl.textContent = activeTeam ? activeTeam.name : 'I Tuoi TEAM';
+      titleEl.textContent = activeTeam ? activeTeam.name : T('team_my_teams');
     }
     var html = '';
 
     // Pending Invites Inbox (always surfaced when present)
     var invitesHtml = '';
     if (invites.length > 0) {
-      invitesHtml += '<div class="card mb-3"><div class="section-label"><span>Inviti Ricevuti</span><span class="badge">' + invites.length + '</span></div>';
+      invitesHtml += '<div class="card mb-3"><div class="section-label"><span>' + escapeHtml(T('team_pending_invites')) + '</span><span class="badge">' + invites.length + '</span></div>';
       invitesHtml += invites.map(function(inv) {
         return '<div class="invite-card">'
           + '<div class="flex items-center gap-2 mb-2">'
           + getPlayerAvatarHtml(inv.team_name, '', inv.team_avatar)
           + '<div style="min-width:0;flex:1;"><div style="font-weight:900;font-size:0.94rem;">' + escapeHtml(inv.team_name) + '</div>'
-          + '<div class="text-secondary" style="font-size:0.76rem;">Invitato da <strong>' + escapeHtml(inv.inviter_name) + '</strong></div></div></div>'
+          + '<div class="text-secondary" style="font-size:0.76rem;">' + T('team_invited_by', { name: '<strong>' + escapeHtml(inv.inviter_name) + '</strong>' }) + '</div></div></div>'
           + '<div class="flex gap-2">'
-          + '<button class="btn-small btn-success" style="flex:1;" onclick="app.handleRespondInvite(\'' + inv.id + '\', true)">Accetta</button>'
-          + '<button class="btn-small btn-secondary" style="flex:1;" onclick="app.handleRespondInvite(\'' + inv.id + '\', false)">Rifiuta</button>'
-          + '</div></div>';
+          + '<button class="btn-small btn-success" style="flex:1;" onclick="app.handleRespondInvite(\'' + inv.id + '\', true)">' + escapeHtml(T('accept')) + '</button>'
+          + '<button class="btn-small btn-secondary" style="flex:1;" onclick="app.handleRespondInvite(\'' + inv.id + '\', false)">' + escapeHtml(T('decline')) + '</button>'
+          + '</div>'
+          + (inv.inviter_id
+              ? '<div class="flex justify-end gap-2 mt-2">'
+                + '<button type="button" class="btn-ghost btn-small" style="min-height:24px;padding:2px 8px;font-size:0.68rem;" data-team-id="' + escapeHtml(inv.team_id || '') + '" data-name="' + escapeHtml(inv.inviter_name) + '" data-uid="' + escapeHtml(inv.inviter_id) + '" onclick="app.openReportTeamModal(this.dataset.teamId, this.dataset.name, this.dataset.uid)">' + escapeHtml(T('team_report_user_btn')) + '</button>'
+                + '<button type="button" class="btn-ghost btn-small" style="min-height:24px;padding:2px 8px;font-size:0.68rem;color:var(--danger-color);" data-name="' + escapeHtml(inv.inviter_name) + '" data-uid="' + escapeHtml(inv.inviter_id) + '" onclick="app.handleBlockUser(this.dataset.uid, this.dataset.name)">' + escapeHtml(T('team_block_btn')) + '</button>'
+                + '</div>'
+              : '')
+          + '</div>';
       }).join('');
       invitesHtml += '</div>';
     }
@@ -5801,54 +6047,63 @@ class App {
         + '<div style="min-width:0;"><h3 style="margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escapeHtml(activeTeam.name) + '</h3>'
         + (activeTeam.description ? '<p class="text-secondary" style="font-size:0.78rem;margin-top:2px;">' + escapeHtml(activeTeam.description) + '</p>' : '')
         + '</div></div>'
-        + (isAdmin ? '<button class="btn-small btn-secondary" onclick="app.openEditTeamModal(\'' + activeTeam.id + '\')">Modifica</button>' : '')
+        + (isAdmin ? '<button class="btn-small btn-secondary" onclick="app.openEditTeamModal(\'' + activeTeam.id + '\')">' + escapeHtml(T('edit')) + '</button>' : '')
         + '</div>';
 
       // Invite Code Box
-      html += '<div class="section-label"><span>Codice Invito TEAM</span>'
-        + (isAdmin ? '<button type="button" class="btn-ghost btn-small" style="min-height:24px;padding:2px 8px;font-size:0.7rem;" onclick="app.handleRegenerateCode(\'' + activeTeam.id + '\')">Rigenera</button>' : '')
+      html += '<div class="section-label"><span>' + escapeHtml(T('team_invite_code')) + '</span>'
+        + (isAdmin ? '<button type="button" class="btn-ghost btn-small" style="min-height:24px;padding:2px 8px;font-size:0.7rem;" onclick="app.handleRegenerateCode(\'' + activeTeam.id + '\')">' + escapeHtml(T('team_regenerate')) + '</button>' : '')
         + '</div>'
         + '<div class="invite-code-box">'
         + '<span class="invite-code-text">' + escapeHtml(activeTeam.invite_code) + '</span>'
         + '<div class="flex gap-2">'
-        + '<button class="btn-small btn-secondary" style="min-height:32px;padding:4px 10px;" onclick="app.copyInviteCode(\'' + escapeHtml(activeTeam.invite_code) + '\')">Copia</button>'
-        + '<button class="btn-small" style="min-height:32px;padding:4px 10px;" data-team="' + escapeHtml(activeTeam.name) + '" data-code="' + escapeHtml(activeTeam.invite_code) + '" onclick="app.shareInviteCode(this.dataset.team, this.dataset.code)">' + E('share', '0.88rem') + ' Invia</button>'
+        + '<button class="btn-small btn-secondary" style="min-height:32px;padding:4px 10px;" data-code="' + escapeHtml(activeTeam.invite_code) + '" onclick="app.copyInviteCode(this.dataset.code)">' + escapeHtml(T('copy')) + '</button>'
+        + '<button class="btn-small" style="min-height:32px;padding:4px 10px;" data-team="' + escapeHtml(activeTeam.name) + '" data-code="' + escapeHtml(activeTeam.invite_code) + '" onclick="app.shareInviteCode(this.dataset.team, this.dataset.code)">' + E('share', '0.88rem') + ' ' + escapeHtml(T('send')) + '</button>'
         + '</div></div>';
 
       // Direct Invite by Nickname / Email
-      html += '<div class="section-label mt-4"><span>Invita per Nickname o Email</span></div>'
+      html += '<div class="section-label mt-4"><span>' + escapeHtml(T('team_invite_direct')) + '</span></div>'
         + '<form onsubmit="app.handleInviteMember(event, \'' + activeTeam.id + '\')" class="add-player-form">'
-        + '<input type="text" id="inviteIdentifierInput" placeholder="Nickname o email amico..." maxlength="80" required>'
-        + '<button type="submit">Invita</button>'
+        + '<input type="text" id="inviteIdentifierInput" placeholder="' + escapeHtml(T('team_invite_ph')) + '" maxlength="80" required>'
+        + '<button type="submit">' + escapeHtml(T('team_invite_btn')) + '</button>'
         + '</form>';
 
-      // Member Roster
+      // Member Roster (with UGC Block / Report actions for Apple 1.2 & Play UGC)
       var members = activeTeam.members || [];
-      html += '<div class="section-label mt-4"><span>Partecipanti del TEAM</span><span class="tabular">' + members.length + '</span></div>';
+      html += '<div class="section-label mt-4"><span>' + escapeHtml(T('team_members_label')) + '</span><span class="tabular">' + members.length + '</span></div>';
       html += members.map(function(m) {
         var isMe = m.user_id === uid;
-        var adminBtns = '';
-        if (isAdmin && !isMe) {
-          adminBtns = '<div class="flex gap-2">'
-            + '<button class="btn-small btn-secondary" style="min-height:28px;padding:3px 8px;font-size:0.7rem;" onclick="app.handleToggleAdmin(\'' + activeTeam.id + '\', \'' + m.user_id + '\', ' + (m.role !== 'admin') + ')">' + (m.role === 'admin' ? 'Rimuovi Admin' : 'Fai Admin') + '</button>'
-            + '<button class="btn-small btn-danger-soft" style="min-height:28px;padding:3px 8px;font-size:0.7rem;" data-name="' + escapeHtml(m.display_name) + '" onclick="app.handleRemoveMember(\'' + activeTeam.id + '\', \'' + m.user_id + '\', this.dataset.name)">&times;</button>'
+        var isBlocked = !isMe && self.cloud.isUserBlocked(m.user_id);
+        var shownName = isBlocked ? T('team_blocked_user_label') : m.display_name;
+        var shownAv = isBlocked ? null : m.avatar_url;
+        var rightBtns = '';
+        if (isBlocked) {
+          rightBtns = '<button type="button" class="btn-small btn-secondary" style="min-height:28px;padding:3px 8px;font-size:0.7rem;" data-uid="' + escapeHtml(m.user_id) + '" onclick="app.handleUnblockUser(this.dataset.uid)">' + escapeHtml(T('team_unblock_btn')) + '</button>';
+        } else if (!isMe) {
+          rightBtns = '<div class="flex gap-2" style="flex-wrap:wrap;justify-content:flex-end;">';
+          if (isAdmin) {
+            rightBtns += '<button class="btn-small btn-secondary" style="min-height:28px;padding:3px 8px;font-size:0.7rem;" onclick="app.handleToggleAdmin(\'' + activeTeam.id + '\', \'' + m.user_id + '\', ' + (m.role !== 'admin') + ')">' + escapeHtml(m.role === 'admin' ? T('team_remove_admin') : T('team_make_admin')) + '</button>'
+              + '<button class="btn-small btn-danger-soft" style="min-height:28px;padding:3px 8px;font-size:0.7rem;" data-name="' + escapeHtml(m.display_name) + '" onclick="app.handleRemoveMember(\'' + activeTeam.id + '\', \'' + m.user_id + '\', this.dataset.name)">&times;</button>';
+          }
+          rightBtns += '<button type="button" class="btn-ghost btn-small" style="min-height:26px;padding:2px 7px;font-size:0.68rem;" data-team-id="' + escapeHtml(activeTeam.id) + '" data-name="' + escapeHtml(m.display_name) + '" data-uid="' + escapeHtml(m.user_id) + '" onclick="app.openReportTeamModal(this.dataset.teamId, this.dataset.name, this.dataset.uid)" title="' + escapeHtml(T('team_report_user_btn')) + '">' + E('flag', '0.78rem') + '</button>'
+            + '<button type="button" class="btn-ghost btn-small" style="min-height:26px;padding:2px 7px;font-size:0.68rem;color:var(--danger-color);" data-name="' + escapeHtml(m.display_name) + '" data-uid="' + escapeHtml(m.user_id) + '" onclick="app.handleBlockUser(this.dataset.uid, this.dataset.name)">' + escapeHtml(T('team_block_btn')) + '</button>'
             + '</div>';
         }
         return '<div class="member-row">'
           + '<div class="flex items-center gap-2" style="min-width:0;flex:1;">'
-          + getPlayerAvatarHtml(m.display_name, 'avatar-sm', m.avatar_url)
-          + '<div style="min-width:0;"><div style="font-weight:800;font-size:0.88rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escapeHtml(m.display_name) + (isMe ? ' (Tu)' : '') + '</div>'
-          + '<div class="text-secondary" style="font-size:0.7rem;font-weight:700;">' + (m.role === 'admin' ? 'Admin' : 'Membro') + '</div></div>'
-          + '</div>' + adminBtns + '</div>';
+          + getPlayerAvatarHtml(shownName, 'avatar-sm', shownAv)
+          + '<div style="min-width:0;"><div style="font-weight:800;font-size:0.88rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escapeHtml(shownName) + (isMe ? ' ' + escapeHtml(T('team_you')) : '') + '</div>'
+          + '<div class="text-secondary" style="font-size:0.7rem;font-weight:700;">' + escapeHtml(m.role === 'admin' ? T('team_role_admin') : T('team_role_member')) + '</div></div>'
+          + '</div>' + rightBtns + '</div>';
       }).join('');
 
       // Leave / Delete Team Actions
       html += '<div class="flex gap-2 mt-4" style="flex-wrap:wrap;">'
-        + '<button class="btn-small btn-secondary" style="flex:1;" data-name="' + escapeHtml(activeTeam.name) + '" onclick="app.handleLeaveTeam(\'' + activeTeam.id + '\', this.dataset.name)">Esci dal TEAM</button>'
-        + (isAdmin ? '<button class="btn-small btn-danger-soft" style="flex:1;" data-name="' + escapeHtml(activeTeam.name) + '" onclick="app.handleDeleteTeam(\'' + activeTeam.id + '\', this.dataset.name)">Elimina TEAM</button>' : '')
+        + '<button class="btn-small btn-secondary" style="flex:1;" data-name="' + escapeHtml(activeTeam.name) + '" onclick="app.handleLeaveTeam(\'' + activeTeam.id + '\', this.dataset.name)">' + escapeHtml(T('team_leave')) + '</button>'
+        + (isAdmin ? '<button class="btn-small btn-danger-soft" style="flex:1;" data-name="' + escapeHtml(activeTeam.name) + '" onclick="app.handleDeleteTeam(\'' + activeTeam.id + '\', this.dataset.name)">' + escapeHtml(T('team_delete')) + '</button>' : '')
         + '</div>'
         + '<div class="text-center" style="margin-top:20px;">'
-        + '<button type="button" class="btn-ghost btn-small" style="font-size:0.74rem;padding:4px 10px;min-height:28px;" data-team-id="' + activeTeam.id + '" data-team-name="' + escapeHtml(activeTeam.name) + '" onclick="app.openReportTeamModal(this.dataset.teamId, this.dataset.teamName)">' + E('flag', '0.82rem') + ' Segnala TEAM o contenuto offensivo</button>'
+        + '<button type="button" class="btn-ghost btn-small" style="font-size:0.74rem;padding:4px 10px;min-height:28px;" data-team-id="' + activeTeam.id + '" data-team-name="' + escapeHtml(activeTeam.name) + '" onclick="app.openReportTeamModal(this.dataset.teamId, this.dataset.teamName)">' + E('flag', '0.82rem') + ' ' + escapeHtml(T('team_report_btn')) + '</button>'
         + '</div></div>';
 
       cont.innerHTML = html;
@@ -5862,21 +6117,21 @@ class App {
       + '<div class="profile-meta-text"><div class="profile-name">' + escapeHtml(prof.display_name) + '</div>'
       + '<div class="profile-email">' + escapeHtml(email) + '</div></div></div>'
       + '<div class="flex gap-2" style="flex-shrink:0;">'
-      + '<button class="btn-small btn-secondary" onclick="app.openEditProfileModal()">Modifica</button>'
-      + '<button class="btn-small btn-danger-soft" onclick="app.handleSignOut()">Esci</button>'
+      + '<button class="btn-small btn-secondary" onclick="app.openEditProfileModal()">' + escapeHtml(T('edit')) + '</button>'
+      + '<button class="btn-small btn-danger-soft" onclick="app.handleSignOut()">' + escapeHtml(T('auth_signout_btn')) + '</button>'
       + '</div></div></div>';
 
     html += invitesHtml;
 
     html += '<div class="card mb-3">'
-      + '<div class="section-label"><span>I Tuoi TEAM</span><span class="tabular">' + teams.length + ' TEAM</span></div>'
+      + '<div class="section-label"><span>' + escapeHtml(T('team_my_teams')) + '</span><span class="tabular">' + teams.length + ' TEAM</span></div>'
       + '<div class="flex gap-2 mb-3">'
-      + '<button class="btn-small" style="flex:1;" onclick="app.openCreateTeamModal()">+ Crea TEAM</button>'
-      + '<button class="btn-small btn-secondary" style="flex:1;" onclick="app.openJoinCodeModal()">Entra con Codice</button>'
+      + '<button class="btn-small" style="flex:1;" onclick="app.openCreateTeamModal()">' + escapeHtml(T('ws_create_team')) + '</button>'
+      + '<button class="btn-small btn-secondary" style="flex:1;" onclick="app.openJoinCodeModal()">' + escapeHtml(T('ws_join_code')) + '</button>'
       + '</div>';
 
     if (teams.length === 0) {
-      html += '<p class="text-secondary text-center" style="font-size:0.84rem;padding:12px 4px;">Non fai ancora parte di nessun TEAM. Creane uno o entra con un codice invito.</p>';
+      html += '<p class="text-secondary text-center" style="font-size:0.84rem;padding:12px 4px;">' + escapeHtml(T('team_none_yet')) + '</p>';
     } else {
       teams.forEach(function(t) {
         var isAct = activeWs === t.id;
@@ -5884,9 +6139,9 @@ class App {
           + '<div class="flex items-center gap-2" style="min-width:0;flex:1;">'
           + getPlayerAvatarHtml(t.name, '', t.avatar_url)
           + '<div style="min-width:0;"><div style="font-weight:900;font-size:0.94rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escapeHtml(t.name) + '</div>'
-          + '<div class="text-secondary" style="font-size:0.74rem;">' + (t.members ? t.members.length : 1) + ' membri · ' + (t.role === 'admin' ? 'Admin' : 'Membro')
+          + '<div class="text-secondary" style="font-size:0.74rem;">' + escapeHtml(T('ws_members_count', { n: t.members ? t.members.length : 1 })) + ' · ' + escapeHtml(t.role === 'admin' ? T('team_role_admin') : T('team_role_member'))
           + (t.liveActive ? ' · <strong class="text-primary">LIVE</strong>' : '') + '</div></div></div>'
-          + '<span class="badge badge-soft">Apri &rsaquo;</span>'
+          + '<span class="badge badge-soft">' + escapeHtml(T('open')) + ' &rsaquo;</span>'
           + '</div>';
       });
     }
@@ -5896,20 +6151,26 @@ class App {
     if (legacyCnt > 0) {
       html += '<div class="card card-tight mb-3" style="border-color:var(--accent-border);">'
         + '<div class="flex justify-between items-center gap-2" style="flex-wrap:wrap;">'
-        + '<div style="font-size:0.82rem;"><strong>' + legacyCnt + ' tornei locali</strong> trovati su questo dispositivo</div>'
-        + '<button class="btn-small" onclick="app.handleImportLegacyLocal()">Importa qui</button>'
+        + '<div style="font-size:0.82rem;">' + T('team_local_found', { n: legacyCnt }) + '</div>'
+        + '<button class="btn-small" onclick="app.handleImportLegacyLocal()">' + escapeHtml(T('team_import_here')) + '</button>'
         + '</div></div>';
     }
 
     html += '<div class="text-center mt-2" style="font-size:0.74rem;color:var(--text-muted);">'
-      + '<button type="button" class="legal-link-btn" style="color:var(--text-secondary);" onclick="app.openLegalModal(\'privacy\')">Privacy</button>'
+      + '<button type="button" class="legal-link-btn" style="color:var(--text-secondary);" onclick="app.openLegalModal(\'privacy\')">' + escapeHtml(T('privacy_short')) + '</button>'
       + ' &middot; '
-      + '<button type="button" class="legal-link-btn" style="color:var(--text-secondary);" onclick="app.openLegalModal(\'terms\')">Termini</button>'
+      + '<button type="button" class="legal-link-btn" style="color:var(--text-secondary);" onclick="app.openLegalModal(\'terms\')">' + escapeHtml(T('terms_short')) + '</button>'
       + ' &middot; '
-      + '<button type="button" class="legal-link-btn" style="color:var(--danger-color);" onclick="app.openDeleteAccountModal()">Elimina Account</button>'
+      + '<button type="button" class="legal-link-btn" style="color:var(--danger-color);" onclick="app.openDeleteAccountModal()">' + escapeHtml(T('delete_acc_short')) + '</button>'
       + '</div>';
 
     cont.innerHTML = html;
+  }
+
+  selectCustomFromSearch(customName) {
+    this.selectSport('custom');
+    this.setCustomSportName(customName || '');
+    this.renderSetup();
   }
 
   renderSportCatalog() {
@@ -5924,27 +6185,27 @@ class App {
     var cat = this.sportCategory || 'all';
     var recents = this.getRecentSportsList();
     var categories = (typeof window !== 'undefined' && window.SPORTS_CATEGORIES) || [];
-    var searchFn = (typeof window !== 'undefined' && window.TorneiSports && window.TorneiSports.search)
-      ? window.TorneiSports.search
-      : function() { return Object.values(SPORT_META); };
+    var ts = (typeof window !== 'undefined' && window.TorneiSports) || null;
+    var searchFn = (ts && ts.search) ? ts.search : function() { return Object.values(SPORT_META); };
 
     if (chipsEl && categories.length > 0) {
       chipsEl.innerHTML = categories.map(function(c) {
         if (c.id === 'recent' && recents.length === 0) return '';
         var isAct = !q.trim() && cat === c.id;
-        return '<button type="button" class="sport-cat-chip ' + (isAct ? 'active' : '') + '" data-cat="' + c.id + '" onclick="app.setSportCategory(\'' + c.id + '\')" role="tab" aria-selected="' + (isAct ? 'true' : 'false') + '">' + escapeHtml(c.label) + '</button>';
+        var catLbl = (ts && ts.getCategoryLabel) ? ts.getCategoryLabel(c) : c.label;
+        return '<button type="button" class="sport-cat-chip ' + (isAct ? 'active' : '') + '" data-cat="' + c.id + '" onclick="app.setSportCategory(this.dataset.cat)" role="tab" aria-selected="' + (isAct ? 'true' : 'false') + '">' + escapeHtml(catLbl) + '</button>';
       }).join('');
     }
 
     var results = searchFn(q, cat, recents);
     if (countEl) {
-      countEl.textContent = results.length + (results.length === 1 ? ' sport' : ' sport');
+      countEl.textContent = results.length + (getAppLang() === 'en' ? (results.length === 1 ? ' sport' : ' sports') : ' sport');
     }
 
     if (results.length === 0) {
       gridEl.innerHTML = '<div class="card card-tight text-center" style="grid-column:1 / -1;margin-bottom:0;">'
-        + '<p class="text-secondary mb-2" style="font-size:0.84rem;">Nessuno sport trovato per "<strong>' + escapeHtml(q) + '</strong>".</p>'
-        + '<button type="button" class="btn-small" onclick="app.selectSport(\'custom\');app.setCustomSportName(\'' + escapeHtml(q).replace(/'/g, '&#39;') + '\');app.renderSetup();">+ Crea "' + escapeHtml(q.slice(0, 24)) + '" come Sport Personalizzato</button>'
+        + '<p class="text-secondary mb-2" style="font-size:0.84rem;">' + T('setup_no_sport_found', { q: escapeHtml(q) }) + '</p>'
+        + '<button type="button" class="btn-small" data-custom-name="' + escapeHtml(q) + '" onclick="app.selectCustomFromSearch(this.dataset.customName)">' + escapeHtml(T('setup_create_custom', { q: q.slice(0, 24) })) + '</button>'
         + '</div>';
       return;
     }
@@ -5953,10 +6214,12 @@ class App {
       var isSel = sport === s.id;
       var acc = self.theme === 'light' ? (s.lightAccent || s.accent) : s.accent;
       var rgb = self.theme === 'light' ? (s.lightAccentRgb || s.accentRgb || '90,128,0') : (s.accentRgb || '200,255,0');
+      var dispLbl = (ts && ts.getDisplayName) ? ts.getDisplayName(s.id) : s.label;
+      var dispSub = (ts && ts.getShortSub) ? ts.getShortSub(s) : (s.shortSub || '');
       return '<div class="sport-card ' + (isSel ? 'selected' : '') + '" id="card-' + s.id + '" style="--card-accent:' + acc + ';--card-accent-rgb:' + rgb + ';" onclick="app.selectSport(\'' + s.id + '\')" role="button" tabindex="0">'
         + '<div class="sport-icon-wrap">' + E(s.icon, '1.5rem') + '</div>'
-        + '<h3>' + escapeHtml(s.label) + '</h3>'
-        + '<p>' + escapeHtml(s.shortSub || '') + '</p>'
+        + '<h3>' + escapeHtml(dispLbl) + '</h3>'
+        + '<p>' + escapeHtml(dispSub) + '</p>'
         + '</div>';
     }).join('');
   }
@@ -6095,7 +6358,7 @@ class App {
 
     var statusBadge = document.getElementById('setupStatusBadge');
     if (statusBadge) {
-      statusBadge.textContent = active ? 'Torneo Attivo' : (sport ? this.getSportDisplayName(sport, cfg) : 'Configura');
+      statusBadge.textContent = active ? T('setup_in_progress') : (sport ? this.getSportDisplayName(sport, cfg) : T('setup_ready'));
     }
 
     var nameInput = document.getElementById('tournamentNameInput');
@@ -6115,7 +6378,7 @@ class App {
           + '<div class="sport-icon-wrap" style="width:42px;height:42px;border-radius:12px;background:var(--accent-soft);border:1px solid var(--accent-border);display:flex;align-items:center;justify-content:center;flex-shrink:0;">' + E(meta.icon, '1.45rem') + '</div>'
           + '<div style="min-width:0;"><div style="font-weight:900;font-size:0.98rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escapeHtml(disp) + '</div>'
           + '<div class="text-secondary" style="font-size:0.74rem;">' + escapeHtml(this.getSportConfigSummary(sport, cfg) || meta.shortSub || '') + '</div></div></div>'
-          + '<button type="button" class="btn-small btn-secondary" onclick="app.toggleSportPicker(true)">Cambia sport</button>';
+          + '<button type="button" class="btn-small btn-secondary" onclick="app.toggleSportPicker(true)">' + escapeHtml(T('setup_change_sport')) + '</button>';
         banner.classList.remove('hidden');
       } else {
         banner.classList.add('hidden');
@@ -6158,11 +6421,11 @@ class App {
     var pHint = document.getElementById('playerHint');
     var counter = document.getElementById('rosterCounter');
     if (counter) counter.textContent = this.state.players.length + ' / 8';
-    if (pInput) pInput.placeholder = mode === 'doubles' ? 'Nome coppia / squadra...' : 'Nome giocatore o squadra...';
+    if (pInput) pInput.placeholder = mode === 'doubles' ? T('setup_team_ph') : T('setup_player_ph');
     if (pHint) {
       pHint.textContent = mode === 'americano'
-        ? 'Aggiungi da 4 a 8 giocatori: i compagni ruotano a ogni turno!'
-        : (mode === 'doubles' ? 'Aggiungi da 3 a 8 coppie o squadre.' : 'Aggiungi da 3 a 8 giocatori o squadre.');
+        ? T('setup_add_hint_am')
+        : (mode === 'doubles' ? T('setup_add_hint_doubles') : T('setup_add_hint'));
     }
 
     if (sportReady || active) {
@@ -6260,14 +6523,14 @@ class App {
       var pl = document.getElementById('matchesProgressLabel');
       var pp = document.getElementById('matchesProgressPct');
       var pf = document.getElementById('matchesProgressFill');
-      if (pl) pl.textContent = playedCnt + ' di ' + totalCnt + ' partite completate';
+      if (pl) pl.textContent = getAppLang() === 'en' ? (playedCnt + ' of ' + totalCnt + ' matches completed') : (playedCnt + ' di ' + totalCnt + ' partite completate');
       if (pp) pp.textContent = pct + '%';
       if (pf) pf.style.width = pct + '%';
     }
 
     var titleEl = document.getElementById('matchesTitle');
     if (titleEl) {
-      titleEl.innerHTML = (this.state.tournamentName ? escapeHtml(this.state.tournamentName) : 'Partite');
+      titleEl.innerHTML = (this.state.tournamentName ? escapeHtml(this.state.tournamentName) : escapeHtml(T('matches_title')));
     }
 
     var playable = this.state.matches.filter(function(m){ return m.player1 !== 'TBD' && m.player2 !== 'TBD'; });
@@ -6709,10 +6972,10 @@ class App {
     var titleEl = document.getElementById('standingsTitle');
 
     if (podiumEl) podiumEl.innerHTML = this._renderPodiumHtml();
-    if (titleEl) titleEl.textContent = this.state.tournamentName ? ('Classifica · ' + this.state.tournamentName) : 'Classifica';
+    if (titleEl) titleEl.textContent = this.state.tournamentName ? (T('standings_title') + ' · ' + this.state.tournamentName) : T('standings_title');
 
     if (!this.state.isTournamentActive) {
-      container.innerHTML = '<div class="card text-center"><p class="text-secondary">Nessun torneo in corso.</p></div>';
+      container.innerHTML = '<div class="card text-center"><p class="text-secondary">' + (getAppLang() === 'en' ? 'No active tournament.' : 'Nessun torneo in corso.') + '</p></div>';
       if (legend) legend.innerHTML = '';
       return;
     }
@@ -6777,11 +7040,12 @@ class App {
       this.chartSport = 'all';
     }
     var self = this;
-    var html = '<button class="filter-pill ' + (this.chartSport === 'all' ? 'active' : '') + '" id="fpAll" onclick="app.setChartSport(\'all\')">Tutti</button>';
+    var html = '<button class="filter-pill ' + (this.chartSport === 'all' ? 'active' : '') + '" id="fpAll" onclick="app.setChartSport(\'all\')">' + escapeHtml(T('history_all')) + '</button>';
     sports.forEach(function(sp) {
       var meta = getSportMetaSafe(sp);
-      html += '<button class="filter-pill ' + (self.chartSport === sp ? 'active' : '') + '" onclick="app.setChartSport(\'' + escapeHtml(sp) + '\')">'
-        + E(meta.icon, '0.92rem') + ' ' + escapeHtml(meta.label) + '</button>';
+      var dispLbl = self.getSportDisplayName(sp);
+      html += '<button class="filter-pill ' + (self.chartSport === sp ? 'active' : '') + '" data-sport="' + escapeHtml(sp) + '" onclick="app.setChartSport(this.dataset.sport)">'
+        + E(meta.icon, '0.92rem') + ' ' + escapeHtml(dispLbl) + '</button>';
     });
     box.innerHTML = html;
   }

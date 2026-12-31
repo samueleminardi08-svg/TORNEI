@@ -1,4 +1,4 @@
-package com.tornei.multisport;
+package it.samueleminardi.tornei;
 
 import com.getcapacitor.BridgeActivity;
 

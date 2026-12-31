@@ -1,10 +1,10 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace "com.tornei.multisport"
+    namespace "it.samueleminardi.tornei"
     compileSdk rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.tornei.multisport"
+        applicationId "it.samueleminardi.tornei"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

@@ -5,13 +5,30 @@
 // =============================================================================
 (function(global) {
   var ACTIVE_WS_KEY = 'tornei_active_workspace';
+  var CACHE_PREFIX = 'tornei_ws_';
+  var GUEST_MODE_KEY = 'tornei_guest_mode';
+  var LEGAL_VERSION = '2026-12-v2';
   var LEGACY_KEY = 'minitennis_data';
+  var AUTH_REDIRECT_URL = 'https://tornei-sm.vercel.app/';
 
   function safeGet(k) {
     try { return localStorage.getItem(k); } catch(e) { return null; }
   }
   function safeSet(k, v) {
     try { localStorage.setItem(k, v); } catch(e) {}
+  }
+  function safeRemove(k) {
+    try { localStorage.removeItem(k); } catch(e) {}
+  }
+  function checkCleanText(str) {
+    if (global.TorneiI18n && typeof global.TorneiI18n.containsObjectionableText === 'function') {
+      return !global.TorneiI18n.containsObjectionableText(str);
+    }
+    return true;
+  }
+  function tMsg(key, fallback) {
+    if (global.TorneiI18n && typeof global.TorneiI18n.t === 'function') return global.TorneiI18n.t(key);
+    return fallback;
   }
 
   function CloudSync(app) {
@@ -22,9 +39,12 @@
     this.session = null;
     this.user = null;
     this.profile = null;
+    this.guestMode = safeGet(GUEST_MODE_KEY) === '1';
 
     this.teams = [];           // [{ id, name, description, avatar_url, default_sport, invite_code, role, members: [...], liveActive, liveSport, liveName }]
-    this.pendingInvites = [];  // [{ id, team_id, team_name, team_avatar, inviter_name, created_at }]
+    this.pendingInvites = [];  // [{ id, team_id, team_name, team_avatar, inviter_id, inviter_name, created_at }]
+    this.blockedUserIds = [];  // [uuid, ...]
+    this.blockedUsers = [];    // [{ blocked_id, reason, created_at, display_name }]
     this.activeWorkspace = safeGet(ACTIVE_WS_KEY) || 'personal'; // 'personal' or team UUID
     this.liveVersion = 1;
     this.realtimeStatus = 'offline'; // 'offline' | 'connecting' | 'live' | 'syncing'
@@ -45,6 +65,29 @@
     return !!(this.session && this.user);
   };
 
+  CloudSync.prototype.isGuestMode = function() {
+    return !this.isAuthenticated() && !!this.guestMode;
+  };
+
+  CloudSync.prototype.enableGuestMode = function() {
+    this.guestMode = true;
+    safeSet(GUEST_MODE_KEY, '1');
+    this.activeWorkspace = 'personal';
+    this._setRealtimeStatus('offline');
+    if (this.app && typeof this.app.onAuthChanged === 'function') {
+      this.app.onAuthChanged(false);
+    }
+  };
+
+  CloudSync.prototype.disableGuestMode = function() {
+    this.guestMode = false;
+    safeRemove(GUEST_MODE_KEY);
+  };
+
+  CloudSync.prototype.isUserBlocked = function(userId) {
+    return !!(userId && this.blockedUserIds.indexOf(userId) !== -1);
+  };
+
   CloudSync.prototype.getActiveTeam = function() {
     if (!this.activeWorkspace || this.activeWorkspace === 'personal') return null;
     var id = this.activeWorkspace;
@@ -53,9 +96,11 @@
 
   CloudSync.prototype.getMemberAvatarMap = function() {
     var map = {};
+    var self = this;
     var team = this.getActiveTeam();
     if (team && Array.isArray(team.members)) {
       team.members.forEach(function(m) {
+        if (m.user_id && self.isUserBlocked(m.user_id)) return;
         if (m.display_name && m.avatar_url) {
           map[m.display_name.toLowerCase()] = m.avatar_url;
         }
@@ -70,7 +115,7 @@
   CloudSync.prototype.getCacheKey = function(wsId) {
     var id = wsId || this.activeWorkspace || 'personal';
     var uid = this.user ? this.user.id : 'anon';
-    return 'tornei_ws_' + uid + '_' + id;
+    return CACHE_PREFIX + uid + '_' + id;
   };
 
   CloudSync.prototype.init = function() {
@@ -99,14 +144,24 @@
         self.sb.realtime.setAuth(self.session.access_token);
       }
 
+      if (event === 'PASSWORD_RECOVERY' && self.user) {
+        self.disableGuestMode();
+        if (self.app && typeof self.app.openSetNewPasswordModal === 'function') {
+          self.app.openSetNewPasswordModal();
+        }
+      }
+
       if (event === 'SIGNED_OUT' || !self.user) {
         self._teardownChannels();
         self.profile = null;
         self.teams = [];
         self.pendingInvites = [];
+        self.blockedUserIds = [];
+        self.blockedUsers = [];
         self._setRealtimeStatus('offline');
         self.app.onAuthChanged(false);
       } else if (nextUid && (nextUid !== prevUid || !self._initialized)) {
+        self.disableGuestMode();
         self._initialized = true;
         self._bootstrapSignedInUser();
       }
@@ -120,6 +175,7 @@
         self.sb.realtime.setAuth(self.session.access_token);
       }
       if (self.user) {
+        self.disableGuestMode();
         self._initialized = true;
         return self._bootstrapSignedInUser();
       } else {
@@ -134,6 +190,7 @@
   CloudSync.prototype._bootstrapSignedInUser = function() {
     var self = this;
     return this.loadProfile()
+      .then(function() { return self.loadBlockedUsers(); })
       .then(function() { return self.loadTeamsAndInvites(); })
       .then(function() {
         // Restore last workspace or auto-select first team if user has one
@@ -171,12 +228,21 @@
   CloudSync.prototype.signUp = function(displayName, email, password) {
     if (!this.sb) return Promise.reject(new Error('Supabase non disponibile'));
     var cleanName = String(displayName || '').trim();
+    var cleanPass = String(password || '');
     if (cleanName.length < 2) return Promise.reject(new Error('Inserisci un nickname di almeno 2 caratteri.'));
+    if (!checkCleanText(cleanName)) return Promise.reject(new Error(tMsg('profanity_blocked', 'Testo non consentito dalle linee guida della community.')));
+    if (cleanPass.length < 8) return Promise.reject(new Error(tMsg('auth_password_short', 'La password deve avere almeno 8 caratteri.')));
     return this.sb.auth.signUp({
       email: String(email || '').trim(),
-      password: String(password || ''),
+      password: cleanPass,
       options: {
-        data: { display_name: cleanName }
+        emailRedirectTo: AUTH_REDIRECT_URL,
+        data: {
+          display_name: cleanName,
+          legal_version: LEGAL_VERSION,
+          legal_accepted_at: new Date().toISOString(),
+          age_14_confirmed: true
+        }
       }
     }).then(function(res) {
       if (res.error) throw res.error;
@@ -188,7 +254,8 @@
     if (!this.sb) return Promise.reject(new Error('Supabase non disponibile'));
     return this.sb.auth.resend({
       type: 'signup',
-      email: String(email || '').trim()
+      email: String(email || '').trim(),
+      options: { emailRedirectTo: AUTH_REDIRECT_URL }
     }).then(function(res) {
       if (res.error) throw res.error;
       return res.data;
@@ -197,7 +264,19 @@
 
   CloudSync.prototype.resetPassword = function(email) {
     if (!this.sb) return Promise.reject(new Error('Supabase non disponibile'));
-    return this.sb.auth.resetPasswordForEmail(String(email || '').trim()).then(function(res) {
+    return this.sb.auth.resetPasswordForEmail(String(email || '').trim(), {
+      redirectTo: AUTH_REDIRECT_URL
+    }).then(function(res) {
+      if (res.error) throw res.error;
+      return res.data;
+    });
+  };
+
+  CloudSync.prototype.updatePassword = function(newPassword) {
+    if (!this.sb || !this.user) return Promise.reject(new Error('Non autenticato'));
+    var cleanPass = String(newPassword || '');
+    if (cleanPass.length < 8) return Promise.reject(new Error(tMsg('auth_password_short', 'La password deve avere almeno 8 caratteri.')));
+    return this.sb.auth.updateUser({ password: cleanPass }).then(function(res) {
       if (res.error) throw res.error;
       return res.data;
     });
@@ -207,6 +286,7 @@
     var self = this;
     this.flushSync(true);
     this._teardownChannels();
+    this.disableGuestMode();
     if (!this.sb) return Promise.resolve();
     return this.sb.auth.signOut().then(function() {
       self.session = null;
@@ -214,6 +294,8 @@
       self.profile = null;
       self.teams = [];
       self.pendingInvites = [];
+      self.blockedUserIds = [];
+      self.blockedUsers = [];
       self._initialized = false;
       self.app.onAuthChanged(false);
     });
@@ -252,6 +334,7 @@
     if (!this.sb || !this.user) return Promise.reject(new Error('Non autenticato'));
     var cleanName = String(displayName || '').trim().slice(0, 32);
     if (cleanName.length < 1) return Promise.reject(new Error('Inserisci un nickname valido.'));
+    if (!checkCleanText(cleanName)) return Promise.reject(new Error(tMsg('profanity_blocked', 'Testo non consentito dalle linee guida della community.')));
 
     var uploadPromise = avatarFile
       ? this.cloud.uploadCompressedAvatar('users/' + this.user.id, avatarFile)
@@ -298,17 +381,20 @@
       var memRows = (results[0] && results[0].data) ? results[0].data : [];
       var invRows = (results[1] && results[1].data) ? results[1].data : [];
 
-      self.pendingInvites = invRows.map(function(r) {
-        return {
-          id: r.id,
-          team_id: r.team_id,
-          team_name: r.teams ? r.teams.name : 'TEAM',
-          team_avatar: r.teams ? r.teams.avatar_url : null,
-          team_sport: r.teams ? r.teams.default_sport : null,
-          inviter_name: r.inviter ? r.inviter.display_name : 'Un amico',
-          created_at: r.created_at
-        };
-      });
+      self.pendingInvites = invRows
+        .filter(function(r) { return !r.invited_by || !self.isUserBlocked(r.invited_by); })
+        .map(function(r) {
+          return {
+            id: r.id,
+            team_id: r.team_id,
+            team_name: r.teams ? r.teams.name : 'TEAM',
+            team_avatar: r.teams ? r.teams.avatar_url : null,
+            team_sport: r.teams ? r.teams.default_sport : null,
+            inviter_id: r.invited_by || null,
+            inviter_name: r.inviter ? r.inviter.display_name : 'Un amico',
+            created_at: r.created_at
+          };
+        });
 
       var teamIds = memRows.map(function(m) { return m.team_id; });
       if (teamIds.length === 0) {
@@ -366,9 +452,14 @@
   CloudSync.prototype.createTeam = function(name, description, defaultSport, avatarFile) {
     var self = this;
     if (!this.sb) return Promise.reject(new Error('Supabase non disponibile'));
+    var cleanName = String(name || '').trim();
+    var cleanDesc = String(description || '').trim();
+    if (!checkCleanText(cleanName) || !checkCleanText(cleanDesc)) {
+      return Promise.reject(new Error(tMsg('profanity_blocked', 'Testo non consentito dalle linee guida della community.')));
+    }
     return this.sb.rpc('create_team', {
-      p_name: String(name || '').trim(),
-      p_description: String(description || '').trim(),
+      p_name: cleanName,
+      p_description: cleanDesc,
       p_default_sport: defaultSport || null
     }).then(function(res) {
       if (res.error) throw res.error;
@@ -390,7 +481,11 @@
     var self = this;
     if (!this.sb) return Promise.reject(new Error('Supabase non disponibile'));
     var cleanName = String(name || '').trim();
+    var cleanDesc = String(description || '').trim();
     if (cleanName.length < 2) return Promise.reject(new Error('Il nome TEAM deve avere almeno 2 caratteri.'));
+    if (!checkCleanText(cleanName) || !checkCleanText(cleanDesc)) {
+      return Promise.reject(new Error(tMsg('profanity_blocked', 'Testo non consentito dalle linee guida della community.')));
+    }
     var uploadPromise = avatarFile
       ? this.cloud.uploadCompressedAvatar('teams/' + teamId, avatarFile)
       : Promise.resolve(null);
@@ -962,8 +1057,80 @@
       });
   };
 
-  // ===== STORE COMPLIANCE: UGC REPORT & SELF-SERVICE ACCOUNT DELETION =====
-  CloudSync.prototype.reportContent = function(teamId, targetName, reason, details) {
+  // ===== STORE COMPLIANCE: UGC BLOCKING, REPORTING & SELF-SERVICE ACCOUNT DELETION =====
+  CloudSync.prototype.loadBlockedUsers = function() {
+    var self = this;
+    if (!this.sb || !this.user) {
+      this.blockedUserIds = [];
+      this.blockedUsers = [];
+      return Promise.resolve([]);
+    }
+    return this.sb
+      .from('user_blocks')
+      .select('blocked_id, reason, created_at')
+      .eq('blocker_id', this.user.id)
+      .order('created_at', { ascending: false })
+      .then(function(res) {
+        var rows = (res && Array.isArray(res.data)) ? res.data : [];
+        self.blockedUsers = rows;
+        self.blockedUserIds = rows.map(function(r) { return r.blocked_id; });
+        return rows;
+      })
+      .catch(function() {
+        self.blockedUsers = [];
+        self.blockedUserIds = [];
+        return [];
+      });
+  };
+
+  CloudSync.prototype.blockUser = function(blockedUserId, reason) {
+    var self = this;
+    if (!this.sb || !this.user) return Promise.reject(new Error('Non autenticato'));
+    if (!blockedUserId || blockedUserId === this.user.id) {
+      return Promise.reject(new Error('Utente non valido.'));
+    }
+    return this.sb
+      .from('user_blocks')
+      .upsert({
+        blocker_id: this.user.id,
+        blocked_id: blockedUserId,
+        reason: String(reason || '').slice(0, 160)
+      }, { onConflict: 'blocker_id,blocked_id' })
+      .then(function(res) {
+        if (res && res.error) throw res.error;
+        if (self.blockedUserIds.indexOf(blockedUserId) === -1) {
+          self.blockedUserIds.push(blockedUserId);
+        }
+        return self.loadBlockedUsers().then(function() {
+          return self.loadTeamsAndInvites();
+        }).then(function() {
+          self.app.render();
+          return { ok: true };
+        });
+      });
+  };
+
+  CloudSync.prototype.unblockUser = function(blockedUserId) {
+    var self = this;
+    if (!this.sb || !this.user) return Promise.reject(new Error('Non autenticato'));
+    return this.sb
+      .from('user_blocks')
+      .delete()
+      .eq('blocker_id', this.user.id)
+      .eq('blocked_id', blockedUserId)
+      .then(function(res) {
+        if (res && res.error) throw res.error;
+        self.blockedUserIds = self.blockedUserIds.filter(function(id) { return id !== blockedUserId; });
+        return self.loadBlockedUsers().then(function() {
+          return self.loadTeamsAndInvites();
+        }).then(function() {
+          self.app.render();
+          return { ok: true };
+        });
+      });
+  };
+
+  CloudSync.prototype.reportContent = function(teamId, targetName, reason, details, reportedUserId) {
     if (!this.sb || !this.user) return Promise.reject(new Error('Non autenticato'));
     var validReasons = ['offensive_name', 'inappropriate_avatar', 'harassment', 'spam', 'other'];
     var cleanReason = validReasons.indexOf(reason) !== -1 ? reason : 'other';
@@ -972,6 +1139,7 @@
       .insert({
         reporter_id: this.user.id,
         team_id: teamId || null,
+        reported_user_id: reportedUserId || null,
         target_name: String(targetName || '').slice(0, 80),
         reason: cleanReason,
         details: String(details || '').slice(0, 500)
@@ -987,30 +1155,52 @@
     if (!this.sb || !this.user) return Promise.reject(new Error('Non autenticato'));
     var uid = this.user.id;
 
-    // 1. Best-effort removal of user's avatar files from Storage before deleting auth record
-    var removeAvatars = (this.sb.storage && this.sb.storage.from)
-      ? this.sb.storage.from('avatars').list('users/' + uid).then(function(res) {
-          var files = (res && Array.isArray(res.data)) ? res.data : [];
-          if (!files.length) return;
-          var paths = files.map(function(f) { return 'users/' + uid + '/' + f.name; });
-          return self.sb.storage.from('avatars').remove(paths);
-        }).catch(function() {})
-      : Promise.resolve();
+    // 1. Best-effort removal of user avatar AND solo TEAM avatars from Storage before deleting DB records
+    var removeFolder = function(folderPath) {
+      if (!self.sb.storage || !self.sb.storage.from) return Promise.resolve();
+      return self.sb.storage.from('avatars').list(folderPath).then(function(res) {
+        var files = (res && Array.isArray(res.data)) ? res.data : [];
+        if (!files.length) return;
+        var paths = files.map(function(f) { return folderPath + '/' + f.name; });
+        return self.sb.storage.from('avatars').remove(paths);
+      }).catch(function() {});
+    };
+
+    var soloTeamsReq = (this.sb.rpc)
+      ? this.sb.rpc('get_my_solo_team_ids').then(function(r) {
+          return (r && Array.isArray(r.data)) ? r.data : [];
+        }).catch(function() { return []; })
+      : Promise.resolve([]);
+
+    var removeAvatars = soloTeamsReq.then(function(soloTeamIds) {
+      var tasks = [removeFolder('users/' + uid)];
+      soloTeamIds.forEach(function(tid) {
+        tasks.push(removeFolder('teams/' + tid));
+      });
+      return Promise.all(tasks);
+    });
 
     // 2. Permanently erase user & owned personal/solo data via SECURITY DEFINER RPC
     return removeAvatars.then(function() {
       return self.sb.rpc('delete_my_account');
     }).then(function(res) {
       if (res && res.error) throw res.error;
-      // 3. Clear local state, realtime channels, and revoke local session
+      // 3. Clear local state, realtime channels, timers, and all auth/workspace localStorage keys
       if (typeof self._teardownChannels === 'function') self._teardownChannels();
-      if (self.syncTimer) { clearTimeout(self.syncTimer); self.syncTimer = null; }
+      if (self._saveTimer) { clearTimeout(self._saveTimer); self._saveTimer = null; }
       try {
         if (typeof localStorage !== 'undefined') {
           var toRemove = [];
           for (var i = 0; i < localStorage.length; i++) {
             var k = localStorage.key(i);
-            if (k && (k.indexOf(CACHE_PREFIX) === 0 || k === ACTIVE_WS_KEY || k === 'tornei_supabase_auth')) {
+            if (k && (
+              k.indexOf(CACHE_PREFIX) === 0
+              || k === ACTIVE_WS_KEY
+              || k === GUEST_MODE_KEY
+              || k === LEGACY_KEY
+              || k === 'tornei_supabase_auth'
+              || k === 'tornei_recent_sports'
+            )) {
               toRemove.push(k);
             }
           }
@@ -1020,8 +1210,11 @@
       self.session = null;
       self.user = null;
       self.profile = null;
+      self.guestMode = false;
       self.teams = [];
       self.pendingInvites = [];
+      self.blockedUserIds = [];
+      self.blockedUsers = [];
       self.activeWorkspace = 'personal';
       self.pendingSync = false;
       self._initialized = false;

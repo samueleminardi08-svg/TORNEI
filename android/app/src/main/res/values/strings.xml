@@ -2,6 +2,6 @@
 <resources>
     <string name="app_name">TORNEI</string>
     <string name="title_activity_main">TORNEI</string>
-    <string name="package_name">com.tornei.multisport</string>
-    <string name="custom_url_scheme">com.tornei.multisport</string>
+    <string name="package_name">it.samueleminardi.tornei</string>
+    <string name="custom_url_scheme">it.samueleminardi.tornei</string>
 </resources>

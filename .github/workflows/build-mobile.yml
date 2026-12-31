@@ -2,8 +2,10 @@ name: Build Mobile (Android APK & iOS Archive)
 
 on:
   workflow_dispatch:
-  push:
-    branches: [ main ]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   android-apk:
@@ -52,6 +54,10 @@ jobs:
         run: |
           npm ci || npm install
           npm run cap:sync
+
+      - name: Install CocoaPods
+        working-directory: ios/App
+        run: pod install
 
       - name: Build iOS for Simulator (verify native compilation)
         working-directory: ios/App

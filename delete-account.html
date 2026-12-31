@@ -3,45 +3,96 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Eliminazione Account — TORNEI</title>
+  <title>Delete Account / Eliminazione Account — TORNEI</title>
   <style>
     :root { --bg:#090B0F; --card:#141923; --text:#F8FAFC; --muted:#94A3B8; --accent:#C8FF00; --danger:#FF453A; --border:rgba(255,255,255,0.1); }
     * { box-sizing:border-box; }
     body { margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.65; padding:24px 16px 60px; }
-    main { max-width:720px; margin:0 auto; background:var(--card); border:1px solid var(--border); border-radius:20px; padding:28px 24px; }
+    main { max-width:740px; margin:0 auto; background:var(--card); border:1px solid var(--border); border-radius:20px; padding:28px 24px; }
     h1 { margin-top:0; font-size:1.65rem; }
     h2 { font-size:1.1rem; margin:22px 0 8px; color:var(--accent); }
     p, li { color:#CBD5E1; font-size:0.95rem; }
     ol, ul { padding-left:20px; }
     a { color:var(--accent); }
     .btn { display:inline-block; margin-top:10px; padding:12px 18px; border-radius:12px; background:var(--danger); color:#FFFFFF; font-weight:800; text-decoration:none; }
-    .nav { margin-bottom:20px; font-size:0.88rem; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:20px; font-size:0.88rem; }
+    .lang-switch { display:inline-flex; gap:6px; }
+    .lang-btn { background:rgba(255,255,255,0.06); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:5px 12px; font-weight:700; cursor:pointer; }
+    .lang-btn.active { background:var(--accent); color:#090B0F; border-color:var(--accent); }
+    .hidden { display:none; }
   </style>
 </head>
 <body>
   <main>
-    <div class="nav"><a href="./">&larr; Apri l'app TORNEI</a> &middot; <a href="privacy.html">Privacy Policy</a> &middot; <a href="terms.html">Termini di Servizio</a></div>
-    <h1>Eliminazione Account e Dati Personali</h1>
-    <p>Questa pagina spiega come eliminare definitivamente il tuo account <strong>TORNEI</strong> e tutti i dati personali associati, in conformità al GDPR e alle policy di Google Play Store e Apple App Store.</p>
+    <div class="topbar">
+      <div><a href="./">&larr; TORNEI</a> &middot; <a href="privacy.html">Privacy Policy</a> &middot; <a href="terms.html">Terms / Termini</a></div>
+      <div class="lang-switch">
+        <button type="button" class="lang-btn active" id="btnIt" onclick="setDocLang('it')">Italiano</button>
+        <button type="button" class="lang-btn" id="btnEn" onclick="setDocLang('en')">English</button>
+      </div>
+    </div>
 
-    <h2>Opzione 1 — Eliminazione immediata dall'app (Consigliata)</h2>
-    <ol>
-      <li>Apri l'app <strong>TORNEI</strong> (<a href="./">versione web</a> o app mobile) ed effettua l'accesso al tuo account.</li>
-      <li>Tocca l'icona <strong>Strumenti</strong> in alto a destra (oppure vai nella scheda <strong>Team</strong> in Spazio Personale).</li>
-      <li>Seleziona <strong>Elimina Account Definitivamente</strong>.</li>
-      <li>Digita <code>ELIMINA</code> e conferma: l'eliminazione avviene immediatamente.</li>
-    </ol>
-    <a class="btn" href="./">Apri TORNEI per eliminare l'account</a>
+    <div id="docIt">
+      <h1>Eliminazione Account e Dati Personali</h1>
+      <p>Questa pagina spiega come eliminare definitivamente il tuo account <strong>TORNEI</strong> (sviluppatore: <strong>Samuele Minardi</strong>) e tutti i dati personali associati, in conformità al GDPR, Google Play Store e Apple App Store.</p>
 
-    <h2>Opzione 2 — Richiesta via Email (se non riesci ad accedere)</h2>
-    <p>Se non riesci più ad accedere all'app, invia una richiesta dall'indirizzo email registrato a: <strong><a href="mailto:tornei.sm.privacy@gmail.com">tornei.sm.privacy@gmail.com</a></strong> con oggetto <em>"Richiesta Eliminazione Account TORNEI"</em>. Elaboreremo la cancellazione entro massimo 7 giorni lavorativi.</p>
+      <h2>Opzione 1 — Eliminazione immediata dall'app (Consigliata)</h2>
+      <ol>
+        <li>Apri l'app <strong>TORNEI</strong> (<a href="./">versione web</a> o app Android/iOS) ed effettua l'accesso al tuo account.</li>
+        <li>Tocca l'icona <strong>Strumenti</strong> in alto a destra (oppure vai nella scheda <strong>Team</strong> in Spazio Personale).</li>
+        <li>Seleziona <strong>Elimina Account Definitivamente</strong>.</li>
+        <li>Digita <code>ELIMINA</code> e conferma: l'eliminazione avviene immediatamente.</li>
+      </ol>
+      <a class="btn" href="./">Apri TORNEI per eliminare l'account</a>
 
-    <h2>Quali dati vengono eliminati</h2>
-    <ul>
-      <li><strong>Eliminati immediatamente e definitivamente:</strong> credenziali di accesso (email e record autenticazione), profilo personale (nickname), foto profilo caricata su Storage, spazio personale (tornei e storico privato), inviti pendenti e TEAM di cui eri l'unico membro.</li>
-      <li><strong>TEAM condivisi con altri partecipanti:</strong> la tua partecipazione viene rimossa (e se eri l'unico admin, il ruolo viene trasferito al membro più anziano così il gruppo non perde i propri tornei storici condivisi).</li>
-      <li><strong>Conservazione residua:</strong> nessun dato personale viene trattenuto dopo la cancellazione, salvo la naturale rotazione tecnica dei backup infrastrutturali (massimo 30 giorni).</li>
-    </ul>
+      <h2>Opzione 2 — Richiesta via Email (se non riesci ad accedere)</h2>
+      <p>Se non riesci più ad accedere all'app, invia una richiesta dall'indirizzo email registrato a: <strong><a href="mailto:tornei.sm.privacy@gmail.com">tornei.sm.privacy@gmail.com</a></strong> con oggetto <em>"Richiesta Eliminazione Account TORNEI"</em>. Elaboreremo la cancellazione entro massimo 7 giorni lavorativi.</p>
+
+      <h2>Quali dati vengono eliminati</h2>
+      <ul>
+        <li><strong>Eliminati immediatamente e definitivamente:</strong> credenziali di accesso (email e record autenticazione), profilo personale (nickname e log consensi), foto profilo su Storage, spazio personale (tornei e storico privato), elenco utenti bloccati, inviti pendenti, TEAM di cui eri l'unico membro e relativi avatar su Storage, oltre a tutta la cache e sessione locale sul dispositivo.</li>
+        <li><strong>TEAM condivisi con altri partecipanti:</strong> la tua partecipazione viene rimossa (se eri l'unico admin, il ruolo viene trasferito al membro più anziano così il gruppo non perde i propri tornei storici condivisi).</li>
+        <li><strong>Conservazione residua:</strong> nessun dato personale viene trattenuto nei database attivi; i backup infrastrutturali di sicurezza ruotano automaticamente entro massimo 30 giorni.</li>
+      </ul>
+    </div>
+
+    <div id="docEn" class="hidden">
+      <h1>Account &amp; Personal Data Deletion</h1>
+      <p>This page explains how to permanently delete your <strong>TORNEI</strong> account (developer: <strong>Samuele Minardi</strong>) and associated personal data, in compliance with GDPR, Google Play Store, and Apple App Store policies.</p>
+
+      <h2>Option 1 — Instant In-App Deletion (Recommended)</h2>
+      <ol>
+        <li>Open <strong>TORNEI</strong> (<a href="./">web app</a> or Android/iOS app) and sign in to your account.</li>
+        <li>Tap the <strong>Tools</strong> icon in the top-right bar (or go to the <strong>Team</strong> tab in Personal Space).</li>
+        <li>Select <strong>Permanently Delete Account</strong>.</li>
+        <li>Type <code>DELETE</code> and confirm: deletion executes immediately.</li>
+      </ol>
+      <a class="btn" href="./">Open TORNEI to delete account</a>
+
+      <h2>Option 2 — Email Request (if you cannot sign in)</h2>
+      <p>If you lost access to your account, email <strong><a href="mailto:tornei.sm.privacy@gmail.com">tornei.sm.privacy@gmail.com</a></strong> from your registered email address with the subject <em>"TORNEI Account Deletion Request"</em>. We will complete deletion within 7 business days.</p>
+
+      <h2>What Data Is Deleted</h2>
+      <ul>
+        <li><strong>Deleted immediately and permanently:</strong> authentication credentials (email &amp; auth user), personal profile (nickname &amp; consent timestamps), uploaded profile avatar on Storage, personal workspace (tournaments &amp; private history), blocked-users list, pending invites, any solo TEAMs where you were the only member (including their uploaded TEAM avatars), and all local session/cache storage on your device.</li>
+        <li><strong>Shared multi-member TEAMs:</strong> your membership is removed (if you were the sole admin, admin role transfers to the oldest remaining member so the group keeps its shared match history).</li>
+        <li><strong>Residual retention:</strong> no personal data is kept in active databases; encrypted infrastructure backups automatically overwrite within 30 days.</li>
+      </ul>
+    </div>
   </main>
+  <script>
+    function setDocLang(l) {
+      var isEn = l === 'en';
+      document.documentElement.lang = isEn ? 'en' : 'it';
+      document.getElementById('docIt').classList.toggle('hidden', isEn);
+      document.getElementById('docEn').classList.toggle('hidden', !isEn);
+      document.getElementById('btnIt').classList.toggle('active', !isEn);
+      document.getElementById('btnEn').classList.toggle('active', isEn);
+    }
+    try {
+      var saved = localStorage.getItem('tornei_lang');
+      if (saved === 'en' || (!saved && /^en\b/i.test(navigator.language || ''))) setDocLang('en');
+    } catch(e) {}
+  </script>
 </body>
 </html>

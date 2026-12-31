@@ -3,7 +3,12 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>en</string>
+	<string>it</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>it</string>
+		<string>en</string>
+	</array>
 	<key>CFBundleDisplayName</key>
         <string>TORNEI</string>
 	<key>CFBundleExecutable</key>
@@ -43,6 +48,12 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>NSCameraUsageDescription</key>
+	<string>TORNEI uses the camera only if you choose to take a profile or TEAM avatar photo. / TORNEI usa la fotocamera solo se scegli di scattare una foto profilo o per il tuo TEAM.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>TORNEI accesses your photo library only when you pick a profile or TEAM avatar image. / TORNEI accede alle foto solo quando selezioni un'immagine per profilo o TEAM.</string>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
 </dict>

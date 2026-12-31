@@ -1,5 +1,5 @@
 {
-  "appId": "com.tornei.multisport",
+  "appId": "it.samueleminardi.tornei",
   "appName": "TORNEI",
   "webDir": "dist",
   "bundledWebRuntime": false,

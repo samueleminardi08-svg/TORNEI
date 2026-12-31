@@ -1,0 +1,634 @@
+/* =============================================================================
+ * TORNEI Multi-Sport — Complete IT / EN Internationalization (i18n) & Safety
+ * Supports dynamic runtime switching in Settings + automatic locale detection
+ * ============================================================================= */
+(function(global) {
+  'use strict';
+
+  var LANG_KEY = 'tornei_lang';
+
+  function safeGet(k) {
+    try { return typeof localStorage !== 'undefined' ? localStorage.getItem(k) : null; } catch (e) { return null; }
+  }
+  function safeSet(k, v) {
+    try { if (typeof localStorage !== 'undefined') localStorage.setItem(k, v); } catch (e) {}
+  }
+
+  function detectInitialLang() {
+    var saved = safeGet(LANG_KEY);
+    if (saved === 'it' || saved === 'en') return saved;
+    if (typeof navigator !== 'undefined' && navigator.language) {
+      if (/^en\b/i.test(navigator.language)) return 'en';
+    }
+    return 'it';
+  }
+
+  var currentLang = detectInitialLang();
+
+  var DICT = {
+    it: {
+      app_doc_title: 'TORNEI — Multi-Sport Arena',
+      sw_new_version: 'Nuova versione disponibile!',
+      sw_update: 'Aggiorna',
+      pwa_install_prompt: 'Installa TORNEI sulla Home',
+      pwa_install: 'Installa',
+      close: 'Chiudi',
+      cancel: 'Annulla',
+      confirm: 'Conferma',
+      save: 'Salva',
+      edit: 'Modifica',
+      delete: 'Elimina',
+      open: 'Apri',
+      copy: 'Copia',
+      send: 'Invia',
+      accept: 'Accetta',
+      decline: 'Rifiuta',
+      back: 'Indietro',
+      personal_space: 'Personale',
+      personal_space_full: 'Spazio Personale',
+      personal_space_sub: 'Solo su questo account (privato)',
+      local_guest_space: 'Solo Locale',
+      local_guest_sub: 'Modalità ospite sul dispositivo (senza account)',
+      sync_live: 'Sync Live',
+      sync_saving: 'Salvataggio...',
+      sync_connecting: 'Connessione...',
+      sync_offline: 'Cache Offline',
+      sync_local: 'Solo Locale',
+
+      theme_dark: 'Scuro',
+      theme_light: 'Chiaro',
+      theme_sole: 'Sole',
+      theme_title: 'Tema Display',
+      lang_title: 'Lingua / Language',
+      lang_it: 'Italiano',
+      lang_en: 'English',
+
+      nav_team: 'Team',
+      nav_setup: 'Setup',
+      nav_matches: 'Partite',
+      nav_standings: 'Classifica',
+      nav_history: 'Storico',
+
+      // Tools sheet
+      tools_title: 'Strumenti & Aspetto',
+      tools_courtside: 'Bordo Campo',
+      tools_wake: 'Schermo Sempre Acceso',
+      tools_voice: 'Annuncio Vocale Punteggio',
+      tools_account_backup: 'Account & Backup',
+      tools_profile: 'Profilo Personale & Foto',
+      tools_blocked_users: 'Utenti Bloccati',
+      tools_export: 'Esporta JSON o Codice Rapido',
+      tools_import: 'Importa Backup / Unisci Storico',
+      tools_reset_tour: 'Termina / Archivia Torneo',
+      tools_legal_privacy: 'Legale & Privacy',
+      tools_privacy: 'Informativa Privacy (GDPR)',
+      tools_terms: 'Termini di Servizio & EULA',
+      tools_delete_account: 'Elimina Account Definitivamente',
+      tools_login_account: 'Accedi o Crea Account Cloud',
+
+      // Workspace sheet
+      ws_switch_title: 'Cambia TEAM',
+      ws_create_team: '+ Crea TEAM',
+      ws_join_code: 'Entra con Codice',
+      ws_members_count: '{n} membri',
+
+      // Auth Gate
+      auth_subtitle: 'Accedi al tuo account per creare TEAM e sincronizzare tornei e statistiche live.',
+      auth_tab_login: 'Accedi',
+      auth_tab_signup: 'Registrati',
+      auth_nickname: 'Nickname',
+      auth_nickname_ph: 'Es. Marco, Giulia, Alex...',
+      auth_email: 'Email',
+      auth_email_ph: 'tu@esempio.it',
+      auth_password: 'Password',
+      auth_password_ph: 'Minimo 8 caratteri',
+      auth_submit_login: 'Accedi',
+      auth_submit_signup: 'Crea Account',
+      auth_wait: 'Attendere...',
+      auth_forgot: 'Password dimenticata?',
+      auth_resend: 'Rinvia email',
+      auth_guest_btn: 'Continua senza account (Solo Locale)',
+      auth_guest_hint: 'Potrai usare tutti gli sport offline e accedere quando vorrai creare un TEAM.',
+      auth_consent_html: 'Confermo di avere almeno <strong>14 anni</strong> (o il consenso genitoriale), accetto i <button type="button" class="legal-link-btn" onclick="app.openLegalModal(\'terms\')">Termini di Servizio</button> e dichiaro di aver letto l\'<button type="button" class="legal-link-btn" onclick="app.openLegalModal(\'privacy\')">Informativa Privacy</button>.',
+      auth_consent_warn: 'Conferma età minima (14+), accetta i Termini di Servizio e prendi visione della Privacy Policy.',
+      auth_password_short: 'La password deve avere almeno 8 caratteri.',
+      auth_created_check_email: '<strong>Account creato!</strong> Controlla la tua email (<strong>{email}</strong>) e clicca il link di conferma, poi torna qui ad accedere.',
+      auth_confirm_toast: 'Conferma la tua email per completare la registrazione.',
+      auth_logged_in: 'Accesso effettuato!',
+      auth_err_invalid: 'Email o password non corretti.',
+      auth_err_unconfirmed: 'Email non ancora confermata. Controlla la casella di posta (anche Spam).',
+      auth_err_exists: 'Questa email è già registrata. Prova ad accedere.',
+      auth_err_generic: 'Errore di autenticazione.',
+      auth_enter_email_first: 'Inserisci prima la tua email.',
+      auth_enter_email_above: 'Inserisci prima la tua email nel campo sopra.',
+      auth_confirm_resent: 'Email di conferma inviata di nuovo!',
+      auth_reset_sent: 'Link di recupero password inviato a {email}',
+      auth_signout_title: 'Esci dall\'Account',
+      auth_signout_msg: 'Vuoi disconnetterti dal tuo account personale su questo dispositivo?',
+      auth_signout_btn: 'Esci',
+      auth_signed_out: 'Disconnesso',
+      auth_new_pw_title: 'Imposta Nuova Password',
+      auth_new_pw_desc: 'Inserisci la tua nuova password (minimo 8 caratteri) per completare il recupero.',
+      auth_new_pw_label: 'Nuova Password',
+      auth_new_pw_confirm: 'Conferma Password',
+      auth_new_pw_mismatch: 'Le due password non coincidono.',
+      auth_new_pw_saved: 'Password aggiornata con successo!',
+
+      // Team View
+      team_my_teams: 'I Tuoi TEAM',
+      team_guest_title: 'Modalità Solo Locale',
+      team_guest_desc: 'Stai usando TORNEI senza account sul tuo dispositivo. Accedi o registrati per creare TEAM personalizzati, invitare amici e sincronizzare classifiche e statistiche in tempo reale.',
+      team_guest_cta: 'Accedi o Crea Account',
+      team_pending_invites: 'Inviti Ricevuti',
+      team_invited_by: 'Invitato da {name}',
+      team_invite_code: 'Codice Invito TEAM',
+      team_regenerate: 'Rigenera',
+      team_invite_direct: 'Invita per Nickname o Email',
+      team_invite_ph: 'Nickname o email amico...',
+      team_invite_btn: 'Invita',
+      team_members_label: 'Partecipanti del TEAM',
+      team_role_admin: 'Admin',
+      team_role_member: 'Membro',
+      team_you: '(Tu)',
+      team_make_admin: 'Fai Admin',
+      team_remove_admin: 'Rimuovi Admin',
+      team_leave: 'Esci dal TEAM',
+      team_delete: 'Elimina TEAM',
+      team_report_btn: 'Segnala TEAM o contenuto offensivo',
+      team_none_yet: 'Non fai ancora parte di nessun TEAM. Creane uno o entra con un codice invito.',
+      team_local_found: '<strong>{n} tornei locali</strong> trovati su questo dispositivo',
+      team_import_here: 'Importa qui',
+      team_blocked_user_label: 'Utente bloccato',
+      team_block_btn: 'Blocca',
+      team_report_user_btn: 'Segnala',
+      team_unblock_btn: 'Sblocca',
+      team_blocked_none: 'Non hai bloccato nessun utente.',
+      team_blocked_title: 'Utenti Bloccati',
+      team_blocked_desc: 'I nickname, gli avatar e gli inviti degli utenti bloccati vengono nascosti immediatamente.',
+      team_block_confirm_title: 'Blocca Utente',
+      team_block_confirm_msg: 'Vuoi bloccare {name}? Il suo nickname, la foto profilo e i suoi futuri inviti verranno nascosti immediatamente dal tuo account.',
+      team_blocked_toast: '{name} bloccato. I suoi contenuti sono stati nascosti.',
+      team_unblocked_toast: 'Utente sbloccato.',
+
+      // Report & Delete Account
+      report_title: 'Segnala Contenuto / Utente',
+      report_desc: 'Stai segnalando <strong>{target}</strong>. Esaminiamo tutte le segnalazioni entro 24 ore.',
+      report_reason: 'Motivo *',
+      report_r_name: 'Nome o descrizione offensiva',
+      report_r_avatar: 'Immagine profilo / avatar inappropriato',
+      report_r_harassment: 'Molestie o comportamento abusivo',
+      report_r_spam: 'Spam o contenuto non pertinente',
+      report_r_other: 'Altro motivo',
+      report_details: 'Dettagli (opzionale)',
+      report_details_ph: 'Descrivi brevemente il problema...',
+      report_submit: 'Invia Segnalazione',
+      report_sending: 'Invio...',
+      report_sent: 'Segnalazione inviata. Grazie per il contributo!',
+      delete_acc_title: 'Elimina Account Definitivamente',
+      delete_acc_desc: 'Questa operazione è <strong>irreversibile</strong>: verranno eliminati il tuo account, profilo, avatar (inclusi gli avatar dei TEAM di cui sei l\'unico membro) e lo spazio personale.',
+      delete_acc_prompt: 'Scrivi ELIMINA per confermare',
+      delete_acc_keyword: 'ELIMINA',
+      delete_acc_btn: 'Elimina Definitivamente',
+      delete_acc_working: 'Eliminazione...',
+      delete_acc_done: 'Account e dati personali eliminati definitivamente.',
+      delete_acc_warn: 'Digita esattamente ELIMINA per procedere.',
+      profanity_blocked: 'Testo non consentito dalle linee guida della community.',
+
+      // Setup View
+      setup_title: 'Nuovo Torneo',
+      setup_ready: 'Pronto',
+      setup_in_progress: 'In Corso',
+      setup_tour_name: 'Nome Torneo',
+      setup_optional: 'Opzionale',
+      setup_tour_name_ph: 'Es. Coppa Ferragosto, Sfida Circolo...',
+      setup_step1: '1. Scegli lo Sport',
+      setup_search_ph: 'Cerca sport (Padel, Calcetto, Carte...)',
+      setup_no_sport_found: 'Nessuno sport trovato per "<strong>{q}</strong>".',
+      setup_create_custom: '+ Crea "{q}" come Sport Personalizzato',
+      setup_change_sport: 'Cambia sport',
+      setup_step2: '2. Modalità & Struttura',
+      setup_mode_singles: 'Singolo 1v1',
+      setup_mode_doubles: 'Coppie 2v2',
+      setup_mode_americano: 'Americano',
+      setup_fmt_rr: 'Girone',
+      setup_fmt_ko: 'Tabellone KO',
+      setup_fmt_gp: 'Girone + Playoff',
+      setup_step3: '3. Partecipanti',
+      setup_add_hint: 'Aggiungi da 3 a 8 giocatori.',
+      setup_add_hint_doubles: 'Aggiungi da 3 a 8 coppie o squadre.',
+      setup_add_hint_am: 'Aggiungi da 4 a 8 giocatori (rotazione 2v2 automatica).',
+      setup_player_ph: 'Nome giocatore...',
+      setup_team_ph: 'Nome coppia / squadra...',
+      setup_add_btn: 'Aggiungi',
+      setup_double_round: 'Andata e Ritorno',
+      setup_double_round_sub: 'Raddoppia il calendario con sfide incrociate',
+      setup_generate_btn: 'Genera Calendario',
+
+      // Matches, Standings, History
+      matches_title: 'Partite',
+      matches_view_single: 'Partita',
+      matches_view_list: 'Calendario',
+      matches_progress: 'Progresso torneo',
+      standings_title: 'Classifica',
+      standings_share_text: 'Condividi Testo',
+      standings_share_card: 'Card PNG',
+      history_title: 'Storico & Stats',
+      history_filter_sport: 'Filtra per Sport',
+      history_all: 'Tutti',
+      history_archive_label: 'Archivio Tornei',
+      history_tap_details: 'Tocca per dettagli',
+      history_memory_title: 'Gestione Memoria',
+      history_memory_desc: 'Elimina l\'intero archivio dei tornei e azzera le statistiche locali.',
+      history_memory_btn: 'Azzera Memoria',
+      privacy_short: 'Privacy',
+      terms_short: 'Termini',
+      delete_acc_short: 'Elimina Account',
+      lang_switched: 'Lingua impostata su Italiano'
+    },
+    en: {
+      app_doc_title: 'TORNEI — Multi-Sport Arena',
+      sw_new_version: 'New version available!',
+      sw_update: 'Update',
+      pwa_install_prompt: 'Install TORNEI on Home Screen',
+      pwa_install: 'Install',
+      close: 'Close',
+      cancel: 'Cancel',
+      confirm: 'Confirm',
+      save: 'Save',
+      edit: 'Edit',
+      delete: 'Delete',
+      open: 'Open',
+      copy: 'Copy',
+      send: 'Share',
+      accept: 'Accept',
+      decline: 'Decline',
+      back: 'Back',
+      personal_space: 'Personal',
+      personal_space_full: 'Personal Space',
+      personal_space_sub: 'Private to your account only',
+      local_guest_space: 'Local Only',
+      local_guest_sub: 'Guest mode on this device (no account)',
+      sync_live: 'Live Sync',
+      sync_saving: 'Saving...',
+      sync_connecting: 'Connecting...',
+      sync_offline: 'Offline Cache',
+      sync_local: 'Local Only',
+
+      theme_dark: 'Dark',
+      theme_light: 'Light',
+      theme_sole: 'Sun',
+      theme_title: 'Display Theme',
+      lang_title: 'Language / Lingua',
+      lang_it: 'Italiano',
+      lang_en: 'English',
+
+      nav_team: 'Team',
+      nav_setup: 'Setup',
+      nav_matches: 'Matches',
+      nav_standings: 'Standings',
+      nav_history: 'History',
+
+      // Tools sheet
+      tools_title: 'Tools & Settings',
+      tools_courtside: 'Courtside',
+      tools_wake: 'Keep Screen Awake',
+      tools_voice: 'Voice Score Callouts',
+      tools_account_backup: 'Account & Backup',
+      tools_profile: 'Personal Profile & Photo',
+      tools_blocked_users: 'Blocked Users',
+      tools_export: 'Export JSON or Quick Code',
+      tools_import: 'Import Backup / Merge History',
+      tools_reset_tour: 'End / Archive Tournament',
+      tools_legal_privacy: 'Legal & Privacy',
+      tools_privacy: 'Privacy Policy (GDPR)',
+      tools_terms: 'Terms of Service & EULA',
+      tools_delete_account: 'Permanently Delete Account',
+      tools_login_account: 'Sign In or Create Cloud Account',
+
+      // Workspace sheet
+      ws_switch_title: 'Switch TEAM',
+      ws_create_team: '+ Create TEAM',
+      ws_join_code: 'Join with Code',
+      ws_members_count: '{n} members',
+
+      // Auth Gate
+      auth_subtitle: 'Sign in to create TEAMs and sync tournaments, standings, and stats live.',
+      auth_tab_login: 'Sign In',
+      auth_tab_signup: 'Sign Up',
+      auth_nickname: 'Nickname',
+      auth_nickname_ph: 'e.g. Alex, Sam, Taylor...',
+      auth_email: 'Email',
+      auth_email_ph: 'you@example.com',
+      auth_password: 'Password',
+      auth_password_ph: 'At least 8 characters',
+      auth_submit_login: 'Sign In',
+      auth_submit_signup: 'Create Account',
+      auth_wait: 'Please wait...',
+      auth_forgot: 'Forgot password?',
+      auth_resend: 'Resend email',
+      auth_guest_btn: 'Continue without account (Local Only)',
+      auth_guest_hint: 'Use all sports offline right away, and sign in anytime to sync TEAMs.',
+      auth_consent_html: 'I confirm I am at least <strong>14 years old</strong> (or have parental consent), accept the <button type="button" class="legal-link-btn" onclick="app.openLegalModal(\'terms\')">Terms of Service</button> and have read the <button type="button" class="legal-link-btn" onclick="app.openLegalModal(\'privacy\')">Privacy Policy</button>.',
+      auth_consent_warn: 'Please confirm minimum age (14+), accept the Terms of Service and acknowledge the Privacy Policy.',
+      auth_password_short: 'Password must be at least 8 characters long.',
+      auth_created_check_email: '<strong>Account created!</strong> Check your email (<strong>{email}</strong>) and tap the confirmation link, then return here to sign in.',
+      auth_confirm_toast: 'Confirm your email to finish signing up.',
+      auth_logged_in: 'Signed in!',
+      auth_err_invalid: 'Incorrect email or password.',
+      auth_err_unconfirmed: 'Email not confirmed yet. Check your inbox (and Spam).',
+      auth_err_exists: 'This email is already registered. Try signing in.',
+      auth_err_generic: 'Authentication error.',
+      auth_enter_email_first: 'Enter your email first.',
+      auth_enter_email_above: 'Enter your email in the field above first.',
+      auth_confirm_resent: 'Confirmation email sent again!',
+      auth_reset_sent: 'Password reset link sent to {email}',
+      auth_signout_title: 'Sign Out',
+      auth_signout_msg: 'Sign out of your personal account on this device?',
+      auth_signout_btn: 'Sign Out',
+      auth_signed_out: 'Signed out',
+      auth_new_pw_title: 'Set New Password',
+      auth_new_pw_desc: 'Enter your new password (at least 8 characters) to complete password recovery.',
+      auth_new_pw_label: 'New Password',
+      auth_new_pw_confirm: 'Confirm Password',
+      auth_new_pw_mismatch: 'Passwords do not match.',
+      auth_new_pw_saved: 'Password updated successfully!',
+
+      // Team View
+      team_my_teams: 'Your TEAMs',
+      team_guest_title: 'Local-Only Guest Mode',
+      team_guest_desc: 'You are using TORNEI offline without an account. Sign in or sign up to create custom TEAMs, invite friends, and sync live tournaments across devices.',
+      team_guest_cta: 'Sign In or Create Account',
+      team_pending_invites: 'Pending Invites',
+      team_invited_by: 'Invited by {name}',
+      team_invite_code: 'TEAM Invite Code',
+      team_regenerate: 'Regenerate',
+      team_invite_direct: 'Invite by Nickname or Email',
+      team_invite_ph: 'Friend nickname or email...',
+      team_invite_btn: 'Invite',
+      team_members_label: 'TEAM Members',
+      team_role_admin: 'Admin',
+      team_role_member: 'Member',
+      team_you: '(You)',
+      team_make_admin: 'Make Admin',
+      team_remove_admin: 'Remove Admin',
+      team_leave: 'Leave TEAM',
+      team_delete: 'Delete TEAM',
+      team_report_btn: 'Report TEAM or offensive content',
+      team_none_yet: 'You are not in any TEAM yet. Create one or join with an invite code.',
+      team_local_found: '<strong>{n} local tournaments</strong> found on this device',
+      team_import_here: 'Import here',
+      team_blocked_user_label: 'Blocked user',
+      team_block_btn: 'Block',
+      team_report_user_btn: 'Report',
+      team_unblock_btn: 'Unblock',
+      team_blocked_none: 'You have not blocked any users.',
+      team_blocked_title: 'Blocked Users',
+      team_blocked_desc: 'Nicknames, profile photos, and invites from blocked users are immediately hidden from your view.',
+      team_block_confirm_title: 'Block User',
+      team_block_confirm_msg: 'Block {name}? Their nickname, avatar photo, and future invites will be hidden immediately.',
+      team_blocked_toast: '{name} blocked. Their content is now hidden.',
+      team_unblocked_toast: 'User unblocked.',
+
+      // Report & Delete Account
+      report_title: 'Report Content / User',
+      report_desc: 'You are reporting <strong>{target}</strong>. We review all reports within 24 hours.',
+      report_reason: 'Reason *',
+      report_r_name: 'Offensive name or description',
+      report_r_avatar: 'Inappropriate profile / TEAM image',
+      report_r_harassment: 'Harassment or abusive behavior',
+      report_r_spam: 'Spam or irrelevant content',
+      report_r_other: 'Other reason',
+      report_details: 'Details (optional)',
+      report_details_ph: 'Briefly describe the issue...',
+      report_submit: 'Submit Report',
+      report_sending: 'Sending...',
+      report_sent: 'Report submitted. Thank you for helping keep TORNEI safe!',
+      delete_acc_title: 'Permanently Delete Account',
+      delete_acc_desc: 'This action is <strong>irreversible</strong>: your account, profile, uploaded avatars (including solo TEAM avatars), and personal space will be permanently erased.',
+      delete_acc_prompt: 'Type DELETE (or ELIMINA) to confirm',
+      delete_acc_keyword: 'DELETE',
+      delete_acc_btn: 'Delete Permanently',
+      delete_acc_working: 'Deleting...',
+      delete_acc_done: 'Account and personal data permanently deleted.',
+      delete_acc_warn: 'Type DELETE (or ELIMINA) to confirm.',
+      profanity_blocked: 'This text violates our community guidelines.',
+
+      // Setup View
+      setup_title: 'New Tournament',
+      setup_ready: 'Ready',
+      setup_in_progress: 'In Progress',
+      setup_tour_name: 'Tournament Name',
+      setup_optional: 'Optional',
+      setup_tour_name_ph: 'e.g. Summer Cup, Friday Night...',
+      setup_step1: '1. Choose Sport',
+      setup_search_ph: 'Search sport (Padel, Soccer, Cards...)',
+      setup_no_sport_found: 'No sport found for "<strong>{q}</strong>".',
+      setup_create_custom: '+ Create "{q}" as Custom Sport',
+      setup_change_sport: 'Change sport',
+      setup_step2: '2. Mode & Format',
+      setup_mode_singles: 'Singles 1v1',
+      setup_mode_doubles: 'Doubles 2v2',
+      setup_mode_americano: 'Americano',
+      setup_fmt_rr: 'Round Robin',
+      setup_fmt_ko: 'Knockout',
+      setup_fmt_gp: 'Group + Playoff',
+      setup_step3: '3. Participants',
+      setup_add_hint: 'Add 3 to 8 players.',
+      setup_add_hint_doubles: 'Add 3 to 8 pairs or teams.',
+      setup_add_hint_am: 'Add 4 to 8 players (automatic 2v2 rotation).',
+      setup_player_ph: 'Player name...',
+      setup_team_ph: 'Pair / team name...',
+      setup_add_btn: 'Add',
+      setup_double_round: 'Home & Away',
+      setup_double_round_sub: 'Double the schedule with return matches',
+      setup_generate_btn: 'Generate Schedule',
+
+      // Matches, Standings, History
+      matches_title: 'Matches',
+      matches_view_single: 'Match',
+      matches_view_list: 'Schedule',
+      matches_progress: 'Tournament progress',
+      standings_title: 'Standings',
+      standings_share_text: 'Share Text',
+      standings_share_card: 'PNG Card',
+      history_title: 'History & Stats',
+      history_filter_sport: 'Filter by Sport',
+      history_all: 'All',
+      history_archive_label: 'Tournament Archive',
+      history_tap_details: 'Tap for details',
+      history_memory_title: 'Storage Management',
+      history_memory_desc: 'Clear the local tournament archive and reset local statistics.',
+      history_memory_btn: 'Clear Storage',
+      privacy_short: 'Privacy',
+      terms_short: 'Terms',
+      delete_acc_short: 'Delete Account',
+      lang_switched: 'Language set to English'
+    }
+  };
+
+  var PROFANITY_RE = /\b(porcodio|dioporco|diocane|madonnaputtana|porcamadonna|vaffanculo|testadicazzo|figliodiputtana|frocio|negro|nigger|faggot|cunt|kike|chink|spic|retard|nazi|hitler|kill\s+yourself|kys|child\s*porn|pedofil\w*|stupro|rape)\b/i;
+
+  function containsObjectionableText(str) {
+    return PROFANITY_RE.test(String(str || ''));
+  }
+
+  function t(key, vars) {
+    var table = DICT[currentLang] || DICT.it;
+    var val = (key in table) ? table[key] : ((key in DICT.it) ? DICT.it[key] : key);
+    if (vars && typeof val === 'string') {
+      Object.keys(vars).forEach(function(k) {
+        val = val.split('{' + k + '}').join(String(vars[k] == null ? '' : vars[k]));
+      });
+    }
+    return val;
+  }
+
+  function getLang() {
+    return currentLang;
+  }
+
+  function setLang(lang) {
+    currentLang = (lang === 'en') ? 'en' : 'it';
+    safeSet(LANG_KEY, currentLang);
+    applyDom();
+    return currentLang;
+  }
+
+  function setText(id, key, vars) {
+    if (typeof document === 'undefined') return;
+    var el = document.getElementById(id);
+    if (el) el.textContent = t(key, vars);
+  }
+
+  function setHtml(id, key, vars) {
+    if (typeof document === 'undefined') return;
+    var el = document.getElementById(id);
+    if (el) el.innerHTML = t(key, vars);
+  }
+
+  function setPlaceholder(id, key) {
+    if (typeof document === 'undefined') return;
+    var el = document.getElementById(id);
+    if (el) el.placeholder = t(key);
+  }
+
+  function applyDom() {
+    if (typeof document === 'undefined') return;
+    try {
+      if (document.documentElement) document.documentElement.lang = currentLang;
+      document.title = t('app_doc_title');
+    } catch (e) {}
+
+    // Banners
+    setText('swBannerText', 'sw_new_version');
+    setText('swBannerBtn', 'sw_update');
+    setText('pwaBannerText', 'pwa_install_prompt');
+    setText('pwaBannerInstallBtn', 'pwa_install');
+    setText('pwaBannerCloseBtn', 'close');
+
+    // Bottom Navigation
+    setText('navLblTeam', 'nav_team');
+    setText('navLblSetup', 'nav_setup');
+    setText('navLblMatches', 'nav_matches');
+    setText('navLblStandings', 'nav_standings');
+    setText('navLblHistory', 'nav_history');
+
+    // Setup static texts
+    setText('setupPageTitle', 'setup_title');
+    setText('lblTourName', 'setup_tour_name');
+    setText('lblTourOptional', 'setup_optional');
+    setPlaceholder('tournamentNameInput', 'setup_tour_name_ph');
+    setText('lblStep1Sport', 'setup_step1');
+    setPlaceholder('sportSearchInput', 'setup_search_ph');
+    setText('lblStep2Mode', 'setup_step2');
+    setText('pill-mode-singles', 'setup_mode_singles');
+    setText('pill-mode-doubles', 'setup_mode_doubles');
+    setText('pill-mode-americano', 'setup_mode_americano');
+    setText('pill-fmt-round_robin', 'setup_fmt_rr');
+    setText('pill-fmt-knockout', 'setup_fmt_ko');
+    setText('pill-fmt-group_playoff', 'setup_fmt_gp');
+    setText('lblStep3Players', 'setup_step3');
+    setText('btnAddPlayer', 'setup_add_btn');
+    setText('lblDoubleRound', 'setup_double_round');
+    setText('lblDoubleRoundSub', 'setup_double_round_sub');
+    setText('btnGenerate', 'setup_generate_btn');
+
+    // Matches, Standings, History static texts
+    setText('btnViewSingle', 'matches_view_single');
+    setText('btnViewList', 'matches_view_list');
+    setText('matchesProgressLabel', 'matches_progress');
+    setText('btnShareLbl', 'standings_share_text');
+    setText('btnShareCardLbl', 'standings_share_card');
+    setText('historyPageTitle', 'history_title');
+    setText('lblFilterSport', 'history_filter_sport');
+    setText('lblArchiveTitle', 'history_archive_label');
+    setText('lblArchiveHint', 'history_tap_details');
+    setText('lblMemoryTitle', 'history_memory_title');
+    setText('lblMemoryDesc', 'history_memory_desc');
+    setText('btnClearMemoryLbl', 'history_memory_btn');
+
+    // Workspace sheet
+    setText('wsSheetTitle', 'ws_switch_title');
+    setText('wsSheetCloseBtn', 'close');
+    setText('wsSheetCreateBtn', 'ws_create_team');
+    setText('wsSheetJoinBtn', 'ws_join_code');
+
+    // Auth Gate
+    setText('authSubtitle', 'auth_subtitle');
+    setText('authTabLogin', 'auth_tab_login');
+    setText('authTabSignup', 'auth_tab_signup');
+    setText('lblAuthNickname', 'auth_nickname');
+    setPlaceholder('authDisplayName', 'auth_nickname_ph');
+    setText('lblAuthEmail', 'auth_email');
+    setPlaceholder('authEmail', 'auth_email_ph');
+    setText('lblAuthPassword', 'auth_password');
+    setPlaceholder('authPassword', 'auth_password_ph');
+    setHtml('authConsentText', 'auth_consent_html');
+    setText('btnAuthForgot', 'auth_forgot');
+    setText('btnResendConfirm', 'auth_resend');
+    setText('btnGuestContinue', 'auth_guest_btn');
+    setText('authGuestHint', 'auth_guest_hint');
+    setText('authLegalPrivacyBtn', 'tools_privacy');
+    setText('authLegalTermsBtn', 'tools_terms');
+
+    // Tools Sheet
+    setText('toolsSheetTitle', 'tools_title');
+    setText('toolsCloseBtn', 'close');
+    setText('lblToolsTheme', 'theme_title');
+    setText('lblToolsLang', 'lang_title');
+    setText('themeOptDarkLbl', 'theme_dark');
+    setText('themeOptLightLbl', 'theme_light');
+    setText('themeOptSoleLbl', 'theme_sole');
+    setText('lblToolsCourtside', 'tools_courtside');
+    setText('lblToolsWake', 'tools_wake');
+    setText('lblToolsVoice', 'tools_voice');
+    setText('lblToolsAccount', 'tools_account_backup');
+    setText('lblToolsProfile', 'tools_profile');
+    setText('lblToolsBlocked', 'tools_blocked_users');
+    setText('lblToolsExport', 'tools_export');
+    setText('lblToolsImport', 'tools_import');
+    setText('lblToolsReset', 'tools_reset_tour');
+    setText('lblToolsLegal', 'tools_legal_privacy');
+    setText('lblToolsPrivacy', 'tools_privacy');
+    setText('lblToolsTerms', 'tools_terms');
+    setText('lblToolsDeleteAcc', 'tools_delete_account');
+    setText('lblToolsGuestLogin', 'tools_login_account');
+
+    // Highlight active language pills
+    ['it', 'en'].forEach(function(l) {
+      var pill = document.getElementById('langOpt-' + l);
+      if (pill) pill.classList.toggle('selected', currentLang === l);
+      var authPill = document.getElementById('authLang-' + l);
+      if (authPill) authPill.classList.toggle('selected', currentLang === l);
+    });
+  }
+
+  global.TorneiI18n = {
+    getLang: getLang,
+    setLang: setLang,
+    t: t,
+    applyDom: applyDom,
+    containsObjectionableText: containsObjectionableText,
+    DICT: DICT
+  };
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -1,7 +1,7 @@
 {
   "name": "TORNEI — Multi-Sport",
   "short_name": "TORNEI",
-  "description": "Gestione tornei offline di Mini Tennis, Ping Pong e Beach Tennis (Singolo, Doppio, Americano, Tabelloni).",
+  "description": "Gestione tornei multi-sport (36+ sport, locale e TEAM live) — Multi-sport tournament & TEAM sync app.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#090B0F",

@@ -3,57 +3,154 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Informativa Privacy — TORNEI</title>
+  <title>Privacy Policy — TORNEI</title>
   <style>
     :root { --bg:#090B0F; --card:#141923; --text:#F8FAFC; --muted:#94A3B8; --accent:#C8FF00; --border:rgba(255,255,255,0.1); }
     * { box-sizing:border-box; }
     body { margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.65; padding:24px 16px 60px; }
-    main { max-width:760px; margin:0 auto; background:var(--card); border:1px solid var(--border); border-radius:20px; padding:28px 24px; }
+    main { max-width:780px; margin:0 auto; background:var(--card); border:1px solid var(--border); border-radius:20px; padding:28px 24px; }
     h1 { margin-top:0; font-size:1.7rem; letter-spacing:-0.02em; }
     h2 { font-size:1.12rem; margin:24px 0 8px; color:var(--accent); }
     p, li { color:#CBD5E1; font-size:0.95rem; }
     ul { padding-left:20px; }
     a { color:var(--accent); }
-    .nav { margin-bottom:20px; font-size:0.88rem; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:20px; font-size:0.88rem; }
+    .lang-switch { display:inline-flex; gap:6px; }
+    .lang-btn { background:rgba(255,255,255,0.06); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:5px 12px; font-weight:700; cursor:pointer; }
+    .lang-btn.active { background:var(--accent); color:#090B0F; border-color:var(--accent); }
+    .hidden { display:none; }
   </style>
 </head>
 <body>
   <main>
-    <div class="nav"><a href="./">&larr; Torna all'app TORNEI</a> &middot; <a href="terms.html">Termini di Servizio</a> &middot; <a href="delete-account.html">Elimina Account</a></div>
-    <h1>Informativa sulla Privacy (GDPR)</h1>
-    <p><strong>Ultimo aggiornamento:</strong> Dicembre 2026</p>
+    <div class="topbar">
+      <div><a href="./">&larr; TORNEI</a> &middot; <a href="terms.html">Terms / Termini</a> &middot; <a href="delete-account.html">Delete Account / Elimina</a></div>
+      <div class="lang-switch">
+        <button type="button" class="lang-btn active" id="btnIt" onclick="setDocLang('it')">Italiano</button>
+        <button type="button" class="lang-btn" id="btnEn" onclick="setDocLang('en')">English</button>
+      </div>
+    </div>
 
-    <h2>1. Titolare del Trattamento</h2>
-    <p>Il Titolare del trattamento dei dati personali raccolti tramite l'applicazione <strong>TORNEI</strong> è:<br>
-    <strong>Samuele Minardi</strong><br>
-    Email di contatto privacy: <strong><a href="mailto:tornei.sm.privacy@gmail.com">tornei.sm.privacy@gmail.com</a></strong></p>
+    <div id="docIt">
+      <h1>Informativa sulla Privacy (GDPR)</h1>
+      <p><strong>Ultimo aggiornamento:</strong> Dicembre 2026 &middot; <strong>Versione:</strong> 2026-12-v2</p>
 
-    <h2>2. Categorie di Dati Raccolti</h2>
-    <ul>
-      <li><strong>Dati di account:</strong> indirizzo email, password (cifrata tramite Supabase Auth, mai salvata in chiaro), identificativo univoco utente (UUID).</li>
-      <li><strong>Profilo e TEAM:</strong> nickname scelto dall'utente, eventuale immagine profilo o immagine TEAM caricata volontariamente, appartenenza ai TEAM e inviti.</li>
-      <li><strong>Dati sportivi:</strong> nomi dei tornei, partecipanti inseriti nei tabelloni, punteggi, classifiche, statistiche ELO e storico partite.</li>
-      <li><strong>Segnalazioni UGC:</strong> eventuali segnalazioni inviate volontariamente per moderare contenuti inappropriati.</li>
-    </ul>
-    <p>TORNEI <strong>non</strong> raccoglie dati di geolocalizzazione GPS, rubrica telefonica, dati sanitari, dati bancari né identificatori pubblicitari (IDFA / GAID) per profilazione o pubblicità.</p>
+      <h2>1. Titolare del Trattamento (Art. 13.1.a GDPR)</h2>
+      <p>Il Titolare del trattamento dei dati personali raccolti tramite l'applicazione <strong>TORNEI</strong> (web, Android e iOS) è:<br>
+      <strong>Samuele Minardi</strong><br>
+      Email di contatto privacy e supporto: <strong><a href="mailto:tornei.sm.privacy@gmail.com">tornei.sm.privacy@gmail.com</a></strong></p>
 
-    <h2>3. Finalità e Base Giuridica</h2>
-    <p>I dati sono trattati esclusivamente per fornire le funzionalità richieste dall'utente (creazione account, gestione TEAM, sincronizzazione live dei tornei tra i partecipanti, prevenzione abusi e sicurezza del servizio), ai sensi dell'<strong>Art. 6, par. 1, lett. b)</strong> (esecuzione del contratto) e <strong>lett. f)</strong> (legittimo interesse alla sicurezza) del Regolamento UE 2016/679 (GDPR).</p>
+      <h2>2. Categorie di Dati Raccolti e Natura del Conferimento (Art. 13.2.e)</h2>
+      <p>Puoi utilizzare TORNEI in <strong>modalità Solo Locale (ospite)</strong> sul tuo dispositivo senza creare un account e senza trasmettere dati personali ai nostri server.</p>
+      <ul>
+        <li><strong>Dati obbligatori per l'account cloud:</strong> indirizzo email, password (cifrata tramite Supabase Auth, mai salvata in chiaro), identificativo univoco utente (UUID) e nickname scelto. Il mancato conferimento impedisce la creazione dell'account e l'uso dei TEAM cloud.</li>
+        <li><strong>Dati facoltativi:</strong> immagine profilo o immagine TEAM caricata volontariamente, descrizione del TEAM.</li>
+        <li><strong>Dati sportivi e di gruppo:</strong> nomi dei tornei, partecipanti inseriti nei tabelloni, punteggi, classifiche, statistiche ELO e storico partite. Chi inserisce nomi di altri giocatori in un TEAM condiviso si impegna a farlo in modo lecito e rispettoso dei partecipanti.</li>
+        <li><strong>Sicurezza e moderazione UGC:</strong> eventuali segnalazioni inviate (<code>content_reports</code>), elenco utenti bloccati (<code>user_blocks</code>) e data/versione di accettazione dei Termini e dell'età minima (Art. 7.1 GDPR).</li>
+      </ul>
+      <p>TORNEI <strong>non</strong> raccoglie geolocalizzazione GPS, rubrica contatti, microfono, dati sanitari, dati bancari né identificatori pubblicitari (IDFA / GAID) e non effettua tracciamento pubblicitario.</p>
 
-    <h2>4. Infrastruttura, Sub-responsabili e Conservazione</h2>
-    <ul>
-      <li><strong>Supabase Inc.</strong> (autenticazione, database PostgreSQL, Realtime, Storage avatar): progetto ospitato nell'Unione Europea (regione <strong>eu-west-1, Irlanda</strong>), con trasmissione cifrata TLS/HTTPS e isolamento tramite Row-Level Security (RLS).</li>
-      <li><strong>Vercel Inc.</strong> (hosting file statici web/PWA).</li>
-    </ul>
-    <p>I dati sono conservati finché l'account rimane attivo. Alla cancellazione dell'account, i dati personali associati sono eliminati definitivamente dai database attivi (salvo eventuali backup di sicurezza ciclici con sovrascrittura automatica).</p>
+      <h2>3. Finalità, Base Giuridica e Assenza di Profilazione (Artt. 6 e 22 GDPR)</h2>
+      <ul>
+        <li><strong>Erogazione del servizio (Art. 6, par. 1, lett. b):</strong> creazione account, gestione TEAM, inviti e sincronizzazione in tempo reale dei tornei.</li>
+        <li><strong>Sicurezza e moderazione abusi (Art. 6, par. 1, lett. f — legittimo interesse):</strong> prevenzione abusi, gestione segnalazioni UGC, blocco utenti e protezione infrastrutturale.</li>
+      </ul>
+      <p>Non viene effettuato alcun processo decisionale automatizzato né profilazione ai sensi dell'<strong>Art. 22 GDPR</strong> (il punteggio ELO è una formula matematica puramente ricreativa basata sui risultati sportivi).</p>
 
-    <h2>5. Età Minima (Art. 8 GDPR &amp; D.Lgs. 101/2018)</h2>
-    <p>Il servizio non è rivolto a minori di 13 anni. In Italia la registrazione autonoma è consentita a partire dai <strong>14 anni</strong> (o età minima digitale prevista nel proprio Paese UE), oppure con il consenso esplicito di chi esercita la responsabilità genitoriale.</p>
+      <h2>4. Destinatari, Infrastruttura UE e Trasferimenti Extra-SEE (Art. 13.1.e-f)</h2>
+      <ul>
+        <li><strong>Altri membri dei tuoi TEAM:</strong> visualizzano il tuo nickname, l'eventuale foto profilo caricata e i risultati/classifiche dei tornei condivisi (salvo blocco utente). Il tuo indirizzo email non è mai esposto pubblicamente agli altri utenti.</li>
+        <li><strong>Supabase Inc.</strong> (autenticazione, PostgreSQL, Realtime, Storage avatar, invio email transazionali): database e storage sono ospitati nell'Unione Europea (regione <strong>eu-west-1, Irlanda</strong>), con trasmissione cifrata TLS/HTTPS e isolamento Row-Level Security (RLS).</li>
+        <li><strong>Vercel Inc.</strong> (hosting file statici web/PWA).</li>
+      </ul>
+      <p>Poiché Supabase Inc. e Vercel Inc. hanno sede legale negli Stati Uniti, eventuali trasferimenti tecnici limitati al di fuori dello Spazio Economico Europeo (SEE) avvengono sulla base dell'<strong>EU-US Data Privacy Framework (DPF)</strong> e/o delle <strong>Clausole Contrattuali Tipo (SCC)</strong> approvate dalla Commissione Europea, regolati da Data Processing Agreement (Art. 28 GDPR).</p>
 
-    <h2>6. Diritti dell'Interessato e Cancellazione Account</h2>
-    <p>Ai sensi degli artt. 15–22 del GDPR hai diritto di accedere ai tuoi dati, rettificarli, esportarli in formato portabile JSON (funzione integrata nell'app), opporti al trattamento o richiederne la cancellazione definitiva.</p>
-    <p>Puoi eliminare immediatamente e in autonomia il tuo account direttamente dentro l'app (<em>Strumenti &rarr; Elimina Account Definitivamente</em>) oppure seguendo le istruzioni nella pagina dedicata: <a href="delete-account.html">Eliminazione Account TORNEI</a>.</p>
-    <p>Hai inoltre diritto di proporre reclamo al <strong>Garante per la Protezione dei Dati Personali</strong> (<a href="https://www.garanteprivacy.it" target="_blank" rel="noopener">www.garanteprivacy.it</a>).</p>
+      <h2>5. Archiviazione Tecnica Locale (Direttiva ePrivacy / Art. 122 Codice Privacy)</h2>
+      <p>TORNEI utilizza esclusivamente archiviazione tecnica locale sul dispositivo (<code>localStorage</code>, Service Worker Cache, Capacitor Preferences) per mantenere attiva la sessione, salvare lingua, tema grafico e garantire il funzionamento offline. <strong>Non vengono utilizzati cookie di profilazione, analytics o pubblicitari di terze parti.</strong></p>
+
+      <h2>6. Periodo di Conservazione (Art. 13.2.a)</h2>
+      <ul>
+        <li><strong>Account, profilo, avatar e spazio personale:</strong> conservati finché l'account resta attivo e cancellati immediatamente alla richiesta di eliminazione (inclusi gli avatar dei TEAM di cui l'utente è l'unico membro).</li>
+        <li><strong>Storico condiviso di TEAM multi-membro:</strong> alla cancellazione dell'account, l'utente viene rimosso dal TEAM; eventuali nomi già registrati negli archivi storici condivisi delle partite rimangono visibili agli altri membri del TEAM per preservare l'integrità delle classifiche storiche.</li>
+        <li><strong>Segnalazioni UGC:</strong> conservate per il tempo necessario alla moderazione e alla tutela legale (massimo 12 mesi dalla risoluzione), e scollegate dall'account alla sua eliminazione.</li>
+        <li><strong>Backup tecnici infrastrutturali:</strong> sovrascritti automaticamente entro massimo 30 giorni.</li>
+      </ul>
+
+      <h2>7. Età Minima (Art. 8 GDPR &amp; D.Lgs. 101/2018 / COPPA)</h2>
+      <p>Il servizio con account non è rivolto a minori di 13 anni. In Italia la registrazione autonoma è consentita a partire dai <strong>14 anni</strong> (o età minima digitale del proprio Paese, 13 anni negli USA ai sensi COPPA), oppure con il consenso di chi esercita la responsabilità genitoriale.</p>
+
+      <h2>8. Diritti dell'Interessato e Cancellazione Account (Artt. 15–22 GDPR)</h2>
+      <p>Hai diritto di ottenere <strong>accesso</strong> (Art. 15), <strong>rettifica</strong> (Art. 16), <strong>cancellazione</strong> (Art. 17), <strong>limitazione del trattamento</strong> (Art. 18), <strong>portabilità</strong> in formato JSON direttamente dall'app (Art. 20) e di <strong>opporti</strong> al trattamento basato sul legittimo interesse (Art. 21), scrivendo a <a href="mailto:tornei.sm.privacy@gmail.com">tornei.sm.privacy@gmail.com</a>.</p>
+      <p>Puoi eliminare immediatamente e autonomamente il tuo account dall'app (<em>Strumenti &rarr; Elimina Account Definitivamente</em>) oppure seguendo le istruzioni su <a href="delete-account.html">Eliminazione Account TORNEI</a>.</p>
+      <p>Hai inoltre diritto di proporre reclamo al <strong>Garante per la Protezione dei Dati Personali</strong> (<a href="https://www.garanteprivacy.it" target="_blank" rel="noopener">www.garanteprivacy.it</a>) o all'autorità di controllo del tuo Paese UE.</p>
+    </div>
+
+    <div id="docEn" class="hidden">
+      <h1>Privacy Policy (GDPR &amp; US Compliance)</h1>
+      <p><strong>Last updated:</strong> December 2026 &middot; <strong>Version:</strong> 2026-12-v2</p>
+
+      <h2>1. Data Controller (Art. 13.1.a GDPR)</h2>
+      <p>The Data Controller responsible for personal data processed via the <strong>TORNEI</strong> app (Web, Android, and iOS) is:<br>
+      <strong>Samuele Minardi</strong><br>
+      Privacy &amp; Support Email: <strong><a href="mailto:tornei.sm.privacy@gmail.com">tornei.sm.privacy@gmail.com</a></strong></p>
+
+      <h2>2. Data Collected &amp; Mandatory vs Optional Provision (Art. 13.2.e)</h2>
+      <p>You may use TORNEI in <strong>Local-Only Guest Mode</strong> on your device without creating an account or transmitting personal data to our servers.</p>
+      <ul>
+        <li><strong>Mandatory for cloud account:</strong> email address, encrypted password (managed by Supabase Auth, never stored in plaintext), user UUID, and chosen nickname. Without these, cloud accounts and TEAM sync cannot be provided.</li>
+        <li><strong>Optional:</strong> voluntarily uploaded profile or TEAM avatar photo, TEAM description.</li>
+        <li><strong>Sports &amp; TEAM data:</strong> tournament titles, player names entered in brackets/schedules, scores, standings, ELO stats, and match history.</li>
+        <li><strong>Safety &amp; UGC moderation:</strong> user-submitted abuse reports (<code>content_reports</code>), personal blocked-users list (<code>user_blocks</code>), and timestamp/version of Terms &amp; minimum-age acceptance (Art. 7.1 GDPR).</li>
+      </ul>
+      <p>TORNEI does <strong>not</strong> collect GPS location, contacts, microphone recordings, health data, payment details, or advertising identifiers (IDFA / GAID), and performs no ad tracking.</p>
+
+      <h2>3. Purposes, Legal Basis &amp; No Automated Profiling (Arts. 6 &amp; 22 GDPR)</h2>
+      <ul>
+        <li><strong>Contract performance (Art. 6(1)(b)):</strong> account authentication, TEAM creation/invites, and real-time tournament synchronization.</li>
+        <li><strong>Legitimate interest (Art. 6(1)(f)):</strong> abuse prevention, UGC moderation, user blocking, and service security.</li>
+      </ul>
+      <p>No automated decision-making or profiling with legal or similarly significant effects (<strong>Art. 22 GDPR</strong>) takes place. ELO ratings are purely recreational sports calculations.</p>
+
+      <h2>4. Recipients, EU Hosting &amp; International Transfers (Art. 13.1.e-f)</h2>
+      <ul>
+        <li><strong>Members of your TEAMs:</strong> can see your nickname, uploaded avatar photo, and shared tournament standings (unless blocked). Your email is never publicly displayed to other users.</li>
+        <li><strong>Supabase Inc.</strong> (Auth, PostgreSQL, Realtime, Avatar Storage, transactional auth emails): project hosted in the European Union (<strong>eu-west-1, Ireland</strong>) with TLS encryption and Row-Level Security (RLS).</li>
+        <li><strong>Vercel Inc.</strong> (static web/PWA hosting).</li>
+      </ul>
+      <p>Because Supabase Inc. and Vercel Inc. are US-headquartered processors, any limited technical transfers outside the EEA rely on the <strong>EU-US Data Privacy Framework (DPF)</strong> and/or European Commission <strong>Standard Contractual Clauses (SCC)</strong> under Data Processing Agreements (Art. 28 GDPR).</p>
+
+      <h2>5. Strictly Technical Local Storage (ePrivacy)</h2>
+      <p>TORNEI uses strictly necessary local storage (<code>localStorage</code>, Service Worker cache, Capacitor Preferences) solely to preserve session login, language, display theme, and offline capability. <strong>No third-party advertising, analytics, or tracking cookies are used.</strong></p>
+
+      <h2>6. Retention Periods (Art. 13.2.a)</h2>
+      <ul>
+        <li><strong>Account, profile, uploaded avatars &amp; personal workspace:</strong> retained while your account is active and erased immediately upon account deletion (including solo TEAM avatars).</li>
+        <li><strong>Shared multi-member TEAM history:</strong> upon account deletion, your membership is removed; historical match names already archived inside a shared TEAM remain visible to teammates to preserve tournament integrity.</li>
+        <li><strong>UGC reports:</strong> retained only as needed for moderation and legal defense (up to 12 months after resolution).</li>
+        <li><strong>Infrastructure security backups:</strong> automatically rotated within 30 days.</li>
+      </ul>
+
+      <h2>7. Minimum Age (Art. 8 GDPR &amp; US COPPA)</h2>
+      <p>TORNEI accounts are not intended for children under 13 (US COPPA). In Italy, autonomous signup requires being at least <strong>14 years old</strong> (or the applicable EU digital age of consent) or having parental authorization.</p>
+
+      <h2>8. Your Privacy Rights &amp; Instant Account Deletion</h2>
+      <p>Under GDPR (Arts. 15–22) and applicable US state privacy laws, you have the right to <strong>access</strong>, <strong>rectify</strong>, <strong>erase</strong>, <strong>restrict processing (Art. 18)</strong>, <strong>export your data in JSON</strong>, and <strong>object</strong> to processing by contacting <a href="mailto:tornei.sm.privacy@gmail.com">tornei.sm.privacy@gmail.com</a>. We never sell or share your personal data for cross-context behavioral advertising.</p>
+      <p>You can delete your account immediately inside the app (<em>Tools &rarr; Permanently Delete Account</em>) or via <a href="delete-account.html">Account Deletion Instructions</a>. EU residents may also lodge a complaint with their supervisory authority (in Italy: <a href="https://www.garanteprivacy.it" target="_blank" rel="noopener">Garante Privacy</a>).</p>
+    </div>
   </main>
+  <script>
+    function setDocLang(l) {
+      var isEn = l === 'en';
+      document.documentElement.lang = isEn ? 'en' : 'it';
+      document.getElementById('docIt').classList.toggle('hidden', isEn);
+      document.getElementById('docEn').classList.toggle('hidden', !isEn);
+      document.getElementById('btnIt').classList.toggle('active', !isEn);
+      document.getElementById('btnEn').classList.toggle('active', isEn);
+    }
+    try {
+      var saved = localStorage.getItem('tornei_lang');
+      if (saved === 'en' || (!saved && /^en\b/i.test(navigator.language || ''))) setDocLang('en');
+    } catch(e) {}
+  </script>
 </body>
 </html>
