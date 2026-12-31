@@ -16,10 +16,11 @@ assert(html.includes('viewport-fit=cover'), 'Must include viewport-fit=cover for
 assert(html.includes('safe-area-inset-top'), 'Must use safe-area-inset CSS');
 assert(html.includes('tbody tr:first-child td'), 'Must highlight leader row with tbody tr:first-child td');
 assert(html.includes('logo-racket-frame'), 'Logo racket frame must adapt in high-contrast mode');
-assert(sw.includes('tornei-v18'), 'SW cache must be tornei-v18');
+assert(sw.includes('tornei-v19'), 'SW cache must be tornei-v19');
 assert(sw.includes("url.pathname.startsWith('/js/')"), 'SW must use network-first for /js/ to prevent version skew');
 assert(html.includes('--radius-pill: 999px') && html.includes('_animatePlayerTransfer') && html.includes('.lg-flying-player'), 'Must include rounded category pills and FLIP player transfer animations');
 assert(html.includes('_lastSportThemeSig') && html.includes('data-roster-key') && html.includes('data-known-key'), 'Must cache sport theme & roster DOM to eliminate button flashing');
+assert(html.includes('overflow-x: clip') && html.includes('renderTab(tabId)') && html.includes('_setHtmlIfChanged'), 'Must use single-tab pre-render, overflow-x: clip, and HTML diff guard for flicker-free mobile tab switches');
 assert(html.includes('.lg-thumb') && html.includes('.lg-ripple') && html.includes('_bindLiquidGlassInteractions') && html.includes('_syncLiquidTrack'), 'Must include Liquid Glass CSS and sliding thumb/ripple engines');
 assert(html.includes('body.high-contrast .lg-thumb'), 'Must preserve high-contrast Sole override for Liquid Glass thumb');
 assert(sw.includes('/_vercel/'), 'SW must bypass /_vercel/ analytics requests');

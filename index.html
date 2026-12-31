@@ -176,12 +176,10 @@
       padding: 0;
       font-family: var(--font-sans);
     }
-    html {
-      scroll-behavior: smooth;
-    }
     html, body {
       min-height: 100%;
       height: auto;
+      overflow-x: clip;
       background-color: var(--bg-base);
       color: var(--text-primary);
       -webkit-font-smoothing: antialiased;
@@ -215,6 +213,7 @@
       position: relative;
       z-index: 1;
       min-height: 100vh;
+      overflow-x: clip;
       background-color: var(--bg-base);
       display: flex;
       flex-direction: column;
@@ -250,6 +249,7 @@
       -webkit-backdrop-filter: blur(20px);
       border-bottom: 1px solid var(--border);
       padding-top: env(safe-area-inset-top);
+      transform: translateZ(0);
     }
     .header-inner {
       max-width: 760px;
@@ -357,7 +357,7 @@
       box-shadow: 0 0 0 2px var(--bg-card-2);
     }
 
-    /* Main Content Container */
+    /* Main Content Container — Flicker-Free Directional Tab Transitions */
     .container {
       width: 100%;
       max-width: 760px;
@@ -366,30 +366,27 @@
       padding-left: calc(16px + env(safe-area-inset-left));
       padding-right: calc(16px + env(safe-area-inset-right));
       flex: 1;
-      animation: viewFade 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     .container.view-enter-forward {
-      animation: viewSlideInForward 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: viewSlideInForward 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      will-change: transform, opacity;
     }
     .container.view-enter-back {
-      animation: viewSlideInBack 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: viewSlideInBack 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      will-change: transform, opacity;
     }
     .match-slide-next {
-      animation: viewSlideInForward 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: viewSlideInForward 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     .match-slide-prev {
-      animation: viewSlideInBack 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-    @keyframes viewFade {
-      from { opacity: 0; transform: translate3d(0, 8px, 0); }
-      to { opacity: 1; transform: translate3d(0, 0, 0); }
+      animation: viewSlideInBack 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     @keyframes viewSlideInForward {
-      from { opacity: 0; transform: translate3d(18px, 0, 0); }
+      from { opacity: 0.24; transform: translate3d(14px, 0, 0); }
       to { opacity: 1; transform: translate3d(0, 0, 0); }
     }
     @keyframes viewSlideInBack {
-      from { opacity: 0; transform: translate3d(-18px, 0, 0); }
+      from { opacity: 0.24; transform: translate3d(-14px, 0, 0); }
       to { opacity: 1; transform: translate3d(0, 0, 0); }
     }
 
@@ -407,6 +404,7 @@
       padding: 7px 10px calc(8px + env(safe-area-inset-bottom));
       padding-left: calc(10px + env(safe-area-inset-left));
       padding-right: calc(10px + env(safe-area-inset-right));
+      transform: translateZ(0);
     }
     .bottom-nav-inner {
       position: relative;
@@ -512,14 +510,12 @@
     }
     .card {
       background: linear-gradient(160deg, var(--glass-surface-strong) 0%, var(--glass-card-bg) 42%, var(--glass-card-bg) 100%);
-      backdrop-filter: blur(22px) saturate(185%);
-      -webkit-backdrop-filter: blur(22px) saturate(185%);
       border: 1px solid var(--glass-border);
       border-radius: var(--radius-lg);
       padding: 16px;
       margin-bottom: 14px;
       box-shadow: var(--shadow-card), inset 0 1px 0 var(--glass-rim);
-      transition: border-color 0.24s ease, background 0.24s ease, box-shadow 0.24s ease;
+      transition: border-color 0.24s ease, box-shadow 0.24s ease;
     }
     .card-tight { padding: 12px 14px; }
     .next-match {
@@ -3609,6 +3605,26 @@ class App {
     thumb._pos = { x: x, y: y, w: w, h: h };
   }
 
+  _syncViewLiquidTracks(scopeEl, instant) {
+    if (!scopeEl || typeof window === 'undefined' || typeof window.requestAnimationFrame !== 'function') return;
+    if (typeof scopeEl.querySelectorAll !== 'function') return;
+    var self = this;
+    window.requestAnimationFrame(function() {
+      scopeEl.querySelectorAll('.sub-choice').forEach(function(c) {
+        self._syncLiquidTrack(c, '.sub-pill.selected', instant);
+      });
+      scopeEl.querySelectorAll('.view-segmented').forEach(function(c) {
+        self._syncLiquidTrack(c, 'button:not(.btn-secondary)', instant);
+      });
+      scopeEl.querySelectorAll('.sport-cat-chips').forEach(function(c) {
+        self._syncLiquidTrack(c, '.sport-cat-chip.active', instant);
+      });
+      scopeEl.querySelectorAll('.filter-pills').forEach(function(c) {
+        self._syncLiquidTrack(c, '.filter-pill.active', instant);
+      });
+    });
+  }
+
   _syncAllLiquidTracks(instant) {
     if (typeof document === 'undefined' || typeof window === 'undefined' || typeof window.requestAnimationFrame !== 'function') return;
     var self = this;
@@ -5114,6 +5130,15 @@ class App {
     if (!nextView) return;
     var TAB_ORDER = ['team', 'setup', 'matches', 'standings', 'history'];
     var prevTab = this.activeTab || 'team';
+    var alreadyVisible = !nextView.classList.contains('hidden');
+    if (prevTab === tabId && alreadyVisible && !opts.force) {
+      if (typeof window !== 'undefined' && typeof window.scrollTo === 'function' && (window.scrollY || 0) > 20) {
+        try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch(e) { window.scrollTo(0, 0); }
+      }
+      var sameNav = typeof document !== 'undefined' && document.querySelector ? document.querySelector('.bottom-nav-inner') : null;
+      if (sameNav) this._syncLiquidTrack(sameNav, '.nav-item.active', false);
+      return;
+    }
     var prevIdx = TAB_ORDER.indexOf(prevTab);
     var nextIdx = TAB_ORDER.indexOf(tabId);
     var dir = opts.direction || (nextIdx > prevIdx ? 'forward' : (nextIdx < prevIdx ? 'back' : 'none'));
@@ -5127,25 +5152,47 @@ class App {
       }
     }
     this.activeTab = tabId;
-    document.querySelectorAll('.view').forEach(function(v){
-      v.classList.add('hidden');
-      v.classList.remove('view-enter-forward', 'view-enter-back');
-    });
+
+    // 1. Update bottom nav pill immediately so the Liquid Glass lens glides with zero lag
     document.querySelectorAll('.nav-item').forEach(function(v){ v.classList.remove('active'); });
-    nextView.classList.remove('hidden');
-    if (dir === 'forward' || dir === 'back') {
-      if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
-        void nextView.offsetWidth;
-      }
-      nextView.classList.add(dir === 'forward' ? 'view-enter-forward' : 'view-enter-back');
-    }
     var navBtn = document.getElementById('tab-' + tabId);
     if (navBtn) navBtn.classList.add('active');
-    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function' && (window.scrollY || 0) > 40) {
-      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch(e) { window.scrollTo(0, 0); }
+    var navTrack = typeof document !== 'undefined' && document.querySelector ? document.querySelector('.bottom-nav-inner') : null;
+    if (navTrack) this._syncLiquidTrack(navTrack, '.nav-item.active', false);
+
+    // 2. Render ONLY the incoming tab BEFORE revealing it (zero stale-frame flash or 5-tab stall)
+    this.renderTab(tabId);
+
+    // 3. Snap scroll to top synchronously before swapping heights (prevents mobile viewport jump)
+    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function' && (window.scrollY || 0) > 0) {
+      try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch(e) { window.scrollTo(0, 0); }
     }
-    this.render();
-    this._syncAllLiquidTracks();
+
+    // 4. Swap views cleanly and run directional GPU slide (cleaned up after animation completes)
+    if (this._tabAnimTimer) {
+      clearTimeout(this._tabAnimTimer);
+      this._tabAnimTimer = null;
+    }
+    document.querySelectorAll('.view').forEach(function(v){
+      if (v !== nextView) v.classList.add('hidden');
+      v.classList.remove('view-enter-forward', 'view-enter-back');
+    });
+    nextView.classList.remove('hidden');
+    if (dir === 'forward' || dir === 'back') {
+      var animCls = dir === 'forward' ? 'view-enter-forward' : 'view-enter-back';
+      nextView.classList.add(animCls);
+      if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+        var self = this;
+        this._tabAnimTimer = setTimeout(function() {
+          self._tabAnimTimer = null;
+          nextView.classList.remove('view-enter-forward', 'view-enter-back');
+        }, 250);
+      }
+    }
+
+    // 5. Snap internal Liquid Glass tracks of the newly revealed tab in place on frame 1
+    this._syncViewLiquidTracks(nextView, true);
+
     if (pushed) this._pushHistoryStep('tab:' + tabId);
     else if (!opts.fromPopstate && opts.fromBack) this._scheduleHistoryReconcile();
   }
@@ -6960,6 +7007,23 @@ class App {
   }
 
   // ===== RENDERERS =====
+  _setHtmlIfChanged(el, html) {
+    if (!el) return false;
+    if (el._lastRenderedHtml === html && el.innerHTML) return false;
+    el._lastRenderedHtml = html;
+    el.innerHTML = html;
+    return true;
+  }
+
+  renderTab(tabId) {
+    this.syncSportTheme();
+    if (tabId === 'team') this.renderTeam();
+    else if (tabId === 'setup') this.renderSetup();
+    else if (tabId === 'matches') this.renderMatches();
+    else if (tabId === 'standings') this.renderStandings();
+    else if (tabId === 'history') this.renderHistory();
+  }
+
   render() {
     this.syncSportTheme();
     this.renderTeam();
@@ -6975,7 +7039,7 @@ class App {
     var titleEl = document.getElementById('teamViewTitle');
     if (!this.cloud || !this.cloud.isAuthenticated()) {
       if (titleEl) titleEl.textContent = T('team_my_teams');
-      cont.innerHTML = '<div class="card text-center">'
+      var guestHtml = '<div class="card text-center">'
         + '<h3 class="mb-2">' + escapeHtml(T('team_guest_title')) + '</h3>'
         + '<p class="text-secondary mb-3" style="font-size:0.86rem;">' + escapeHtml(T('team_guest_desc')) + '</p>'
         + '<button type="button" onclick="app.openAuthFromGuest()">' + escapeHtml(T('team_guest_cta')) + '</button>'
@@ -6984,6 +7048,7 @@ class App {
         + ' &middot; '
         + '<button type="button" class="legal-link-btn" style="color:var(--text-secondary);" onclick="app.openLegalModal(\'terms\')">' + escapeHtml(T('terms_short')) + '</button>'
         + '</div></div>';
+      this._setHtmlIfChanged(cont, guestHtml);
       return;
     }
 
@@ -7156,7 +7221,7 @@ class App {
       + '<button type="button" class="legal-link-btn" style="color:var(--danger-color);" onclick="app.openDeleteAccountModal()">' + escapeHtml(T('delete_acc_short')) + '</button>'
       + '</div>';
 
-    cont.innerHTML = html;
+    this._setHtmlIfChanged(cont, html);
   }
 
   selectCustomFromSearch(customName) {
@@ -8045,8 +8110,8 @@ class App {
     if (titleEl) titleEl.textContent = this.state.tournamentName ? (T('standings_title') + ' · ' + this.state.tournamentName) : T('standings_title');
 
     if (!this.state.isTournamentActive) {
-      container.innerHTML = '<div class="card text-center"><p class="text-secondary">' + (getAppLang() === 'en' ? 'No active tournament.' : 'Nessun torneo in corso.') + '</p></div>';
-      if (legend) legend.innerHTML = '';
+      this._setHtmlIfChanged(container, '<div class="card text-center"><p class="text-secondary">' + (getAppLang() === 'en' ? 'No active tournament.' : 'Nessun torneo in corso.') + '</p></div>');
+      if (legend) this._setHtmlIfChanged(legend, '');
       return;
     }
     var eng = getEffectiveSportEngine(this.state.sport, this.state.sportConfig);
@@ -8063,22 +8128,22 @@ class App {
     }
     var s = this.getStandings();
     if (usesDraws) {
-      container.innerHTML = '<div class="table-card"><div style="overflow-x:auto"><table><thead><tr><th>' + (this.state.playMode === 'doubles' ? 'Squadra' : 'Giocatore') + '</th><th>PG</th><th>Pts</th><th>V</th><th>N</th><th>P</th><th>' + hDiff + '</th></tr></thead><tbody>'
+      this._setHtmlIfChanged(container, '<div class="table-card"><div style="overflow-x:auto"><table><thead><tr><th>' + (this.state.playMode === 'doubles' ? 'Squadra' : 'Giocatore') + '</th><th>PG</th><th>Pts</th><th>V</th><th>N</th><th>P</th><th>' + hDiff + '</th></tr></thead><tbody>'
         + s.map(function(p, i){
             return '<tr><td><div class="flex items-center gap-2"><span class="tabular" style="min-width:18px;font-weight:900;">' + (i + 1) + '</span>' + getPlayerAvatarHtml(p.name, 'avatar-sm') + '<span>' + escapeHtml(p.name) + '</span></div></td><td>' + p.played + '</td><td><strong>' + p.leaguePoints + '</strong></td><td>' + p.wins + '</td><td>' + p.draws + '</td><td>' + p.losses + '</td>'
               + '<td style="font-weight:800;color:' + (p.diff > 0 ? 'var(--success-color)' : (p.diff < 0 ? 'var(--danger-color)' : 'inherit')) + '">'
               + (p.diff > 0 ? '+' : '') + p.diff + '</td></tr>';
           }).join('')
-        + '</tbody></table></div></div>';
+        + '</tbody></table></div></div>');
     } else {
-      container.innerHTML = '<div class="table-card"><div style="overflow-x:auto"><table><thead><tr><th>' + (this.state.playMode === 'doubles' ? 'Coppia' : 'Giocatore') + '</th><th>PG</th><th>V</th><th>' + hFor + '</th><th>' + hAg + '</th><th>' + hDiff + '</th></tr></thead><tbody>'
+      this._setHtmlIfChanged(container, '<div class="table-card"><div style="overflow-x:auto"><table><thead><tr><th>' + (this.state.playMode === 'doubles' ? 'Coppia' : 'Giocatore') + '</th><th>PG</th><th>V</th><th>' + hFor + '</th><th>' + hAg + '</th><th>' + hDiff + '</th></tr></thead><tbody>'
         + s.map(function(p, i){
             return '<tr><td><div class="flex items-center gap-2"><span class="tabular" style="min-width:18px;font-weight:900;">' + (i + 1) + '</span>' + getPlayerAvatarHtml(p.name, 'avatar-sm') + '<span>' + escapeHtml(p.name) + '</span></div></td><td>' + p.played + '</td><td><strong>' + p.wins + '</strong></td>'
               + '<td>' + p.pointsFor + '</td><td>' + p.pointsAgainst + '</td>'
               + '<td style="font-weight:800;color:' + (p.diff > 0 ? 'var(--success-color)' : (p.diff < 0 ? 'var(--danger-color)' : 'inherit')) + '">'
               + (p.diff > 0 ? '+' : '') + p.diff + '</td></tr>';
           }).join('')
-        + '</tbody></table></div></div>';
+        + '</tbody></table></div></div>');
     }
   }
 
@@ -8150,7 +8215,7 @@ class App {
     if (eloContainer) {
       var eloData = this.computeEloAndInsights(allMatches);
       if (eloData.ranking.length === 0) {
-        eloContainer.innerHTML = '<h3 class="mb-2">Ranking ELO &amp; Insights</h3><p class="text-center text-secondary" style="font-size:0.84rem;">Gioca almeno una partita per calcolare il rating ELO storico.</p>';
+        this._setHtmlIfChanged(eloContainer, '<h3 class="mb-2">Ranking ELO &amp; Insights</h3><p class="text-center text-secondary" style="font-size:0.84rem;">Gioca almeno una partita per calcolare il rating ELO storico.</p>');
       } else {
         var topElo = eloData.ranking[0];
         var bestWr = eloData.ranking.slice().sort(function(a, b){ return b.winRate - a.winRate || b.played - a.played; })[0];
@@ -8161,18 +8226,18 @@ class App {
           + '<div class="insight-box"><span class="text-secondary">Striscia Record</span><strong>' + escapeHtml(bestStr.name) + ' · ' + bestStr.bestStreak + 'V</strong></div>'
           + (eloData.topRivalry ? '<div class="insight-box"><span class="text-secondary">Sfida più giocata</span><strong>' + escapeHtml(eloData.topRivalry.pair) + ' (' + eloData.topRivalry.count + ')</strong></div>' : '')
           + '</div>';
-        eloContainer.innerHTML = '<h3 class="mb-3">' + E('standings', '1.05rem') + ' Ranking ELO Storico</h3>' + insights
+        this._setHtmlIfChanged(eloContainer, '<h3 class="mb-3">' + E('standings', '1.05rem') + ' Ranking ELO Storico</h3>' + insights
           + '<div style="overflow-x:auto"><table style="font-size:0.82rem;"><thead><tr><th>Giocatore</th><th>ELO</th><th>G</th><th>Win%</th><th>Striscia</th></tr></thead><tbody>'
           + eloData.ranking.map(function(r, idx){
               return '<tr><td><div class="flex items-center gap-2"><span class="tabular">' + (idx + 1) + '</span>' + getPlayerAvatarHtml(r.name, 'avatar-sm') + '<span>' + escapeHtml(r.name) + '</span></div></td><td><strong>' + r.elo + '</strong></td><td>' + r.played + '</td><td>' + r.winRate + '%</td><td>' + r.streak + ' <span class="text-secondary">(max ' + r.bestStreak + ')</span></td></tr>';
             }).join('')
-          + '</tbody></table></div>';
+          + '</tbody></table></div>');
       }
     }
 
     if (hist.length === 0 && !hasActivePlayed && this.state.history.length === 0) {
-      statsContainer.innerHTML = '<p class="text-center text-secondary" style="font-size:0.86rem;">Gioca o archivia tornei per vedere le statistiche globali!</p>';
-      histContainer.innerHTML = '<div class="card text-center"><p class="text-secondary" style="font-size:0.86rem;">Nessun torneo in archivio.</p></div>';
+      this._setHtmlIfChanged(statsContainer, '<p class="text-center text-secondary" style="font-size:0.86rem;">Gioca o archivia tornei per vedere le statistiche globali!</p>');
+      this._setHtmlIfChanged(histContainer, '<div class="card text-center"><p class="text-secondary" style="font-size:0.86rem;">Nessun torneo in archivio.</p></div>');
       return;
     }
 
@@ -8194,7 +8259,7 @@ class App {
     var sLabel = this.chartSport === 'beach_tennis' ? 'GS' : 'PS';
 
     if (Object.keys(globalStats).length === 0) {
-      statsContainer.innerHTML = '<p class="text-center text-secondary">Nessun dato per: ' + sportFilterLabel + '</p>';
+      this._setHtmlIfChanged(statsContainer, '<p class="text-center text-secondary">Nessun dato per: ' + sportFilterLabel + '</p>');
     } else {
       var rows = Object.keys(globalStats).sort(function(a, b){
         if (globalStats[b].wins !== globalStats[a].wins) return globalStats[b].wins - globalStats[a].wins;
@@ -8208,16 +8273,16 @@ class App {
           + '<td>' + st.losses + ' <span class="text-secondary" style="font-size:0.72rem;">(' + lr + '%)</span></td>'
           + '<td>' + st.pointsFor + '</td><td>' + st.pointsAgainst + '</td><td>' + st.fouls + '</td></tr>';
       }).join('');
-      statsContainer.innerHTML = '<h3 class="mb-3">Statistiche Globali · ' + sportFilterLabel + '</h3>'
+      this._setHtmlIfChanged(statsContainer, '<h3 class="mb-3">Statistiche Globali · ' + sportFilterLabel + '</h3>'
         + '<div style="overflow-x:auto"><table style="font-size:0.82rem;min-width:440px;">'
         + '<thead><tr><th style="text-align:left">Nome</th><th>G</th><th>V (Win%)</th><th>P (Loss%)</th><th>' + pLabel + '</th><th>' + sLabel + '</th><th>Falli</th></tr></thead>'
-        + '<tbody>' + rows + '</tbody></table></div>';
+        + '<tbody>' + rows + '</tbody></table></div>');
     }
 
     if (hist.length === 0) {
-      histContainer.innerHTML = '<div class="card text-center"><p class="text-secondary">Nessun torneo archiviato per questo filtro.</p></div>';
+      this._setHtmlIfChanged(histContainer, '<div class="card text-center"><p class="text-secondary">Nessun torneo archiviato per questo filtro.</p></div>');
     } else {
-      histContainer.innerHTML = hist.slice().sort(function(a, b){ return b.id - a.id; }).map(function(t){
+      var histCardsHtml = hist.slice().sort(function(a, b){ return b.id - a.id; }).map(function(t){
         var w = t.standings && t.standings[0];
         var sportMeta = getSportMetaSafe(t.sport || 'mini_tennis');
         var sportTag = t.sport ? '<span class="sport-tag">' + self.sportLabelHtml(t.sport, '0.84rem', t.sportConfig) + '</span>' : '';
@@ -8260,6 +8325,7 @@ class App {
           + podium + '</div>'
           + detailHtml + '</div>';
       }).join('');
+      this._setHtmlIfChanged(histContainer, histCardsHtml);
     }
   }
 
@@ -8495,9 +8561,9 @@ class App {
 
     chartsHtml += '</div>';
     if (bodyBox) {
-      bodyBox.innerHTML = html + chartsHtml;
+      this._setHtmlIfChanged(bodyBox, html + chartsHtml);
     } else {
-      container.innerHTML = html + chartsHtml;
+      this._setHtmlIfChanged(container, html + chartsHtml);
     }
     if (!useSplit) this._syncAllLiquidTracks(true);
   }
