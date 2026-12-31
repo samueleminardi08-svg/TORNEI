@@ -61,6 +61,18 @@
       --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.34);
       --shadow-accent: 0 6px 22px rgba(var(--accent-rgb), 0.24);
       --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, sans-serif;
+
+      /* Liquid Glass Material System (Dark) */
+      --glass-surface: rgba(255, 255, 255, 0.055);
+      --glass-surface-strong: rgba(255, 255, 255, 0.105);
+      --glass-tray: rgba(11, 15, 24, 0.72);
+      --glass-border: rgba(255, 255, 255, 0.13);
+      --glass-rim: rgba(255, 255, 255, 0.22);
+      --glass-rim-accent: rgba(255, 255, 255, 0.5);
+      --glass-shadow: 0 6px 20px rgba(0, 0, 0, 0.26), inset 0 1px 0 var(--glass-rim);
+      --glass-ripple: rgba(255, 255, 255, 0.36);
+      --glass-nav-thumb: linear-gradient(180deg, rgba(var(--accent-rgb), 0.24) 0%, rgba(var(--accent-rgb), 0.11) 100%);
+      --glass-nav-thumb-border: rgba(var(--accent-rgb), 0.5);
     }
 
     /* Sport-Adaptive Palettes (Dark Default) */
@@ -119,6 +131,18 @@
       --accent-fg: #FFFFFF;
       --accent-soft: rgba(77, 124, 15, 0.11);
       --accent-border: rgba(77, 124, 15, 0.36);
+
+      /* Liquid Glass Material System (Light) */
+      --glass-surface: rgba(255, 255, 255, 0.74);
+      --glass-surface-strong: rgba(255, 255, 255, 0.94);
+      --glass-tray: rgba(226, 232, 240, 0.66);
+      --glass-border: rgba(15, 23, 42, 0.11);
+      --glass-rim: rgba(255, 255, 255, 0.95);
+      --glass-rim-accent: rgba(255, 255, 255, 0.56);
+      --glass-shadow: 0 6px 18px rgba(15, 23, 42, 0.08), inset 0 1px 0 var(--glass-rim);
+      --glass-ripple: rgba(var(--accent-rgb), 0.24);
+      --glass-nav-thumb: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(var(--accent-rgb), 0.16) 100%);
+      --glass-nav-thumb-border: rgba(var(--accent-rgb), 0.44);
     }
     body[data-theme="light"][data-sport="ping_pong"] {
       --accent: #0284C7;
@@ -295,17 +319,21 @@
       height: 34px;
       padding: 0 9px;
       border-radius: 999px;
-      background: var(--bg-card-2);
+      background: linear-gradient(180deg, var(--glass-surface-strong) 0%, var(--glass-surface) 100%);
+      backdrop-filter: blur(14px) saturate(170%);
+      -webkit-backdrop-filter: blur(14px) saturate(170%);
       color: var(--text-primary);
-      border: 1px solid var(--border-strong);
+      border: 1px solid var(--glass-border);
       font-size: 0.74rem;
       font-weight: 700;
       width: auto;
-      box-shadow: none;
+      box-shadow: var(--glass-shadow);
       cursor: pointer;
-      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+      overflow: hidden;
+      isolation: isolate;
+      transition: background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
-    .header-btn:active { transform: scale(0.95); }
+    .header-btn:active { transform: scale(0.93); }
     .header-btn-icon { width: 34px; padding: 0; }
     @media (max-width: 480px) {
       #themeLabel { display: none; }
@@ -375,14 +403,17 @@
       padding-right: calc(10px + env(safe-area-inset-right));
     }
     .bottom-nav-inner {
+      position: relative;
       max-width: 640px;
       margin: 0 auto;
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 3px;
+      isolation: isolate;
     }
     .nav-item {
       position: relative;
+      z-index: 1;
       background: transparent;
       color: var(--text-muted);
       border: 1px solid transparent;
@@ -398,10 +429,16 @@
       width: 100%;
       box-shadow: none;
       cursor: pointer;
-      transition: background-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-                  color 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-                  border-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+      transition: background-color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                  color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .bottom-nav-inner.lg-has-thumb .nav-item.active {
+      background: transparent !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
     }
     .nav-item .svg-icon {
       transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -549,11 +586,14 @@
     .add-player-form input { margin-bottom: 0; flex: 1; }
     .add-player-form button { width: auto; padding: 0 20px; flex-shrink: 0; border-radius: var(--radius-md); }
 
-    /* Buttons */
+    /* Buttons — Liquid Glass Surface */
     button {
-      background: var(--accent);
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 48%, rgba(0, 0, 0, 0.06) 100%), var(--accent);
       color: var(--accent-fg);
-      border: 1px solid transparent;
+      border: 1px solid rgba(255, 255, 255, 0.28);
       padding: 13px 18px;
       border-radius: 999px;
       font-size: 0.95rem;
@@ -561,14 +601,14 @@
       letter-spacing: 0.01em;
       cursor: pointer;
       width: 100%;
-      box-shadow: var(--shadow-accent);
-      transition: transform 0.1s ease, filter 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+      box-shadow: var(--shadow-accent), inset 0 1px 0.5px var(--glass-rim-accent), inset 0 -1px 0 rgba(0, 0, 0, 0.12);
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease, background-color 0.24s ease, border-color 0.24s ease, box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
     }
-    button:active { transform: scale(0.97); }
+    button:active { transform: scale(0.962); }
     button:disabled {
       background: var(--bg-card-2);
       color: var(--text-muted);
@@ -578,32 +618,40 @@
       opacity: 0.65;
     }
     .btn-secondary {
-      background: var(--bg-card-2);
+      background: linear-gradient(180deg, var(--glass-surface-strong) 0%, var(--glass-surface) 100%);
+      backdrop-filter: blur(14px) saturate(165%);
+      -webkit-backdrop-filter: blur(14px) saturate(165%);
       color: var(--text-primary);
-      border: 1px solid var(--border-strong);
-      box-shadow: none;
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
     }
     .btn-ghost {
-      background: transparent;
+      background: var(--glass-surface);
+      backdrop-filter: blur(10px) saturate(150%);
+      -webkit-backdrop-filter: blur(10px) saturate(150%);
       color: var(--text-secondary);
-      border: 1px solid var(--border);
-      box-shadow: none;
+      border: 1px solid var(--glass-border);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
     }
     .btn-danger {
-      background: var(--danger-color);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.02) 52%, rgba(0, 0, 0, 0.08) 100%), var(--danger-color);
       color: #FFFFFF;
-      box-shadow: 0 6px 18px rgba(255, 69, 58, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      box-shadow: 0 6px 18px rgba(255, 69, 58, 0.28), inset 0 1px 0.5px rgba(255, 255, 255, 0.42);
     }
     .btn-danger-soft {
-      background: var(--danger-soft);
+      background: linear-gradient(180deg, rgba(255, 69, 58, 0.18) 0%, rgba(255, 69, 58, 0.1) 100%);
+      backdrop-filter: blur(12px) saturate(160%);
+      -webkit-backdrop-filter: blur(12px) saturate(160%);
       color: var(--danger-color);
-      border: 1px solid rgba(255, 69, 58, 0.32);
-      box-shadow: none;
+      border: 1px solid rgba(255, 69, 58, 0.36);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
     }
     .btn-success {
-      background: var(--success-color);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.04) 50%, rgba(0, 0, 0, 0.06) 100%), var(--success-color);
       color: #04160A;
-      box-shadow: 0 6px 18px rgba(34, 197, 94, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 6px 18px rgba(34, 197, 94, 0.28), inset 0 1px 0.5px rgba(255, 255, 255, 0.46);
     }
     .btn-small {
       padding: 8px 13px;
@@ -733,14 +781,17 @@
 
     /* Top Bar Workspace Switcher Pill */
     .ws-pill {
+      position: relative;
       display: inline-flex;
       align-items: center;
       gap: 6px;
       height: 34px;
       padding: 0 9px 0 5px;
       border-radius: 999px;
-      background: var(--bg-card-2);
-      border: 1px solid var(--border-strong);
+      background: linear-gradient(180deg, var(--glass-surface-strong) 0%, var(--glass-surface) 100%);
+      backdrop-filter: blur(14px) saturate(170%);
+      -webkit-backdrop-filter: blur(14px) saturate(170%);
+      border: 1px solid var(--glass-border);
       color: var(--text-primary);
       font-size: 0.74rem;
       font-weight: 800;
@@ -749,7 +800,7 @@
       max-width: 100%;
       overflow: hidden;
       width: auto;
-      box-shadow: none;
+      box-shadow: var(--glass-shadow);
       cursor: pointer;
     }
     .ws-pill-name {
@@ -799,21 +850,29 @@
       white-space: nowrap;
     }
     .team-list-item {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       padding: 12px;
       border-radius: var(--radius-md);
-      background: var(--bg-input);
-      border: 1.5px solid var(--border);
+      background: linear-gradient(180deg, var(--glass-surface-strong) 0%, var(--glass-surface) 100%);
+      backdrop-filter: blur(12px) saturate(160%);
+      -webkit-backdrop-filter: blur(12px) saturate(160%);
+      border: 1.5px solid var(--glass-border);
+      box-shadow: inset 0 1px 0 var(--glass-rim);
       margin-bottom: 8px;
       cursor: pointer;
-      transition: border-color 0.16s, background-color 0.16s;
+      transition: border-color 0.22s ease, background 0.22s ease, box-shadow 0.22s ease, transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
+    .team-list-item:active { transform: scale(0.98); }
     .team-list-item.active {
       border-color: var(--accent-border);
-      background: var(--accent-soft);
+      background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.18) 0%, var(--glass-surface) 92%);
+      box-shadow: 0 6px 20px rgba(var(--accent-rgb), 0.14), inset 0 1px 0 var(--glass-rim);
     }
     .invite-code-box {
       display: flex;
@@ -908,16 +967,20 @@
       justify-content: center;
     }
     .sport-cat-chips {
+      position: relative;
       display: flex;
       gap: 6px;
       overflow-x: auto;
-      padding: 2px 0 8px;
+      padding: 4px 2px 10px;
       margin-bottom: 8px;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
+      isolation: isolate;
     }
     .sport-cat-chips::-webkit-scrollbar { display: none; }
     .sport-cat-chip {
+      position: relative;
+      z-index: 1;
       flex: 0 0 auto;
       width: auto !important;
       min-height: 32px;
@@ -925,16 +988,27 @@
       border-radius: var(--radius-pill);
       font-size: 0.76rem;
       font-weight: 800;
-      background: var(--bg-card);
+      background: linear-gradient(180deg, var(--glass-surface-strong) 0%, var(--glass-surface) 100%);
+      backdrop-filter: blur(12px) saturate(160%);
+      -webkit-backdrop-filter: blur(12px) saturate(160%);
       color: var(--text-secondary);
-      border: 1px solid var(--border);
-      box-shadow: none !important;
+      border: 1px solid var(--glass-border);
+      box-shadow: inset 0 1px 0 var(--glass-rim);
       white-space: nowrap;
+      transition: color 0.22s ease, border-color 0.22s ease, background 0.22s ease, transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     .sport-cat-chip.active {
-      background: var(--accent);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.04) 50%, rgba(0, 0, 0, 0.05) 100%), var(--accent);
       color: var(--accent-fg, #090B0F);
-      border-color: var(--accent);
+      border-color: rgba(255, 255, 255, 0.34);
+      box-shadow: 0 4px 14px rgba(var(--accent-rgb), 0.28), inset 0 1px 0.5px var(--glass-rim-accent);
+    }
+    .sport-cat-chips.lg-has-thumb .sport-cat-chip.active {
+      background: transparent !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
     }
     .selected-sport-banner {
       display: flex;
@@ -960,17 +1034,21 @@
     }
     .sport-card {
       position: relative;
+      isolation: isolate;
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
       gap: 6px;
       padding: 13px 8px 11px;
-      background: var(--bg-card);
-      border: 1.5px solid var(--border);
+      background: linear-gradient(180deg, var(--glass-surface-strong) 0%, var(--bg-card) 100%);
+      backdrop-filter: blur(12px) saturate(160%);
+      -webkit-backdrop-filter: blur(12px) saturate(160%);
+      border: 1.5px solid var(--glass-border);
+      box-shadow: inset 0 1px 0 var(--glass-rim);
       border-radius: var(--radius-lg);
       cursor: pointer;
-      transition: transform 0.14s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.24s ease, background 0.24s ease, box-shadow 0.26s cubic-bezier(0.22, 1, 0.36, 1);
       overflow: hidden;
       min-width: 0;
     }
@@ -1086,20 +1164,28 @@
     }
     .legal-doc-body ul { padding-left: 18px; }
 
-    /* iOS-Style Segmented Control */
+    /* Liquid Glass Segmented Control */
     .sub-choice {
+      position: relative;
       display: flex;
       gap: 4px;
       padding: 4px;
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: 14px;
+      background: var(--glass-tray);
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      border-radius: 15px;
       margin-bottom: 12px;
+      isolation: isolate;
+      overflow: hidden;
     }
     .sub-pill {
+      position: relative;
+      z-index: 1;
       flex: 1;
       padding: 9px 6px;
-      border-radius: 10px;
+      border-radius: 11px;
       text-align: center;
       cursor: pointer;
       background: transparent;
@@ -1107,17 +1193,25 @@
       color: var(--text-secondary);
       font-size: 0.8rem;
       font-weight: 700;
-      transition: all 0.16s ease;
+      transition: color 0.24s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.22s ease, transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 5px;
       user-select: none;
+      overflow: hidden;
     }
+    .sub-pill:active { transform: scale(0.955); }
     .sub-pill.selected {
-      background: var(--accent);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.05) 50%, rgba(0, 0, 0, 0.06) 100%), var(--accent);
       color: var(--accent-fg);
-      box-shadow: 0 2px 10px rgba(var(--accent-rgb), 0.25);
+      font-weight: 800;
+      box-shadow: 0 4px 16px rgba(var(--accent-rgb), 0.32), inset 0 1px 0.5px var(--glass-rim-accent);
+    }
+    .sub-choice.lg-has-thumb .sub-pill.selected {
+      background: transparent !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
     }
     .sub-pill.disabled-pill { opacity: 0.35; pointer-events: none; }
 
@@ -1156,17 +1250,25 @@
       position: absolute;
       top: 2px; left: 2px;
       width: 20px; height: 20px;
-      border-radius: 50%;
-      background: var(--text-secondary);
-      transition: transform 0.2s ease, background-color 0.2s;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(226, 232, 240, 0.85) 100%);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.18s ease, background-color 0.22s ease;
+    }
+    .switch-input:active::after {
+      width: 24px;
     }
     .switch-input:checked {
       background: var(--accent) !important;
-      border-color: var(--accent) !important;
+      border-color: rgba(255, 255, 255, 0.35) !important;
+      box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.35);
     }
     .switch-input:checked::after {
       transform: translateX(20px);
       background: var(--accent-fg);
+    }
+    .switch-input:checked:active::after {
+      transform: translateX(16px);
     }
 
     /* Player Roster Rows & Known Chips */
@@ -1228,25 +1330,42 @@
        BROADCAST LIVE SCOREBOARD (MATCHES VIEW)
        ============================================================ */
     .view-segmented {
+      position: relative;
       display: inline-flex;
       gap: 3px;
       padding: 3px;
-      background: var(--bg-card-2);
-      border: 1px solid var(--border);
+      background: var(--glass-tray);
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.08);
       border-radius: 999px;
+      isolation: isolate;
+      overflow: hidden;
     }
     .view-segmented button {
+      position: relative;
+      z-index: 1;
       width: auto;
       padding: 6px 14px;
       font-size: 0.78rem;
       min-height: 30px;
       box-shadow: none;
       border-radius: 999px;
+      border-color: transparent;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
     }
     .view-segmented button.btn-secondary {
       background: transparent;
       border-color: transparent;
       color: var(--text-secondary);
+      box-shadow: none;
+    }
+    .view-segmented.lg-has-thumb button:not(.btn-secondary) {
+      background: transparent !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
     }
 
     .match-nav-bar {
@@ -1782,29 +1901,44 @@
        HISTORY, ELO, INSIGHTS & DONUT CHARTS
        ============================================================ */
     .filter-pills {
+      position: relative;
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
+      isolation: isolate;
     }
     .filter-pill {
+      position: relative;
+      z-index: 1;
       padding: 7px 12px;
       border-radius: 999px;
       font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
-      background: var(--bg-input);
+      background: linear-gradient(180deg, var(--glass-surface-strong) 0%, var(--glass-surface) 100%);
+      backdrop-filter: blur(12px) saturate(160%);
+      -webkit-backdrop-filter: blur(12px) saturate(160%);
       color: var(--text-secondary);
-      border: 1px solid var(--border-strong);
+      border: 1px solid var(--glass-border);
       width: auto;
-      box-shadow: none;
+      box-shadow: inset 0 1px 0 var(--glass-rim);
       display: inline-flex;
       align-items: center;
       gap: 5px;
+      transition: color 0.22s ease, background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     .filter-pill.active {
-      background: var(--accent);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.04) 50%, rgba(0, 0, 0, 0.05) 100%), var(--accent);
       color: var(--accent-fg);
-      border-color: var(--accent);
+      border-color: rgba(255, 255, 255, 0.34);
+      box-shadow: 0 4px 14px rgba(var(--accent-rgb), 0.28), inset 0 1px 0.5px var(--glass-rim-accent);
+    }
+    .filter-pills.lg-has-thumb .filter-pill.active {
+      background: transparent !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
     }
     .insight-grid {
       display: grid;
@@ -2029,6 +2163,9 @@
       margin: 0 auto 14px;
     }
     .sheet-item {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -2036,14 +2173,121 @@
       width: 100%;
       padding: 12px 14px;
       border-radius: var(--radius-md);
-      background: var(--bg-input);
-      border: 1px solid var(--border);
+      background: linear-gradient(180deg, var(--glass-surface-strong) 0%, var(--glass-surface) 100%);
+      backdrop-filter: blur(12px) saturate(160%);
+      -webkit-backdrop-filter: blur(12px) saturate(160%);
+      border: 1px solid var(--glass-border);
       color: var(--text-primary);
       font-weight: 700;
       font-size: 0.9rem;
       margin-bottom: 8px;
-      box-shadow: none;
+      box-shadow: inset 0 1px 0 var(--glass-rim);
       text-align: left;
+      transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    /* ============================================================
+       LIQUID GLASS SLIDING LENS, SPECULAR RIPPLE & STATE MORPHING
+       ============================================================ */
+    .lg-thumb {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 0;
+      pointer-events: none;
+      border-radius: 11px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.08) 46%, rgba(0, 0, 0, 0.06) 100%),
+        var(--accent);
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      box-shadow:
+        0 4px 18px rgba(var(--accent-rgb), 0.36),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.62),
+        inset 0 -1px 1px rgba(0, 0, 0, 0.14);
+      backdrop-filter: blur(14px) saturate(190%);
+      -webkit-backdrop-filter: blur(14px) saturate(190%);
+      will-change: transform, width, height;
+      transition:
+        transform 0.38s cubic-bezier(0.32, 0.72, 0, 1),
+        width 0.34s cubic-bezier(0.32, 0.72, 0, 1),
+        height 0.34s cubic-bezier(0.32, 0.72, 0, 1),
+        opacity 0.22s ease,
+        filter 0.24s ease,
+        box-shadow 0.28s ease;
+      overflow: hidden;
+    }
+    .lg-thumb::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 15%, rgba(255, 255, 255, 0.46) 48%, transparent 82%);
+      opacity: 0.24;
+      transform: translateX(-35%);
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+      pointer-events: none;
+    }
+    .lg-thumb.lg-moving {
+      filter: brightness(1.13) saturate(1.18);
+      box-shadow:
+        0 6px 24px rgba(var(--accent-rgb), 0.46),
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.78),
+        inset 0 -1px 1px rgba(0, 0, 0, 0.12);
+    }
+    .lg-thumb.lg-moving::after {
+      opacity: 0.68;
+      transform: translateX(35%);
+    }
+    .lg-thumb.lg-no-anim {
+      transition: none !important;
+    }
+    .view-segmented > .lg-thumb,
+    .sport-cat-chips > .lg-thumb,
+    .filter-pills > .lg-thumb {
+      border-radius: 999px;
+    }
+    .bottom-nav-inner > .lg-thumb {
+      border-radius: 14px;
+      background: var(--glass-nav-thumb);
+      border: 1px solid var(--glass-nav-thumb-border);
+      box-shadow:
+        0 4px 18px rgba(var(--accent-rgb), 0.22),
+        inset 0 1px 1px var(--glass-rim);
+    }
+
+    /* Specular glass press glow + touch origin ripple across ALL buttons */
+    .lg-pressed {
+      transform: scale(0.96) !important;
+      filter: brightness(1.07);
+    }
+    .lg-ripple {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 2;
+      background: radial-gradient(circle, var(--glass-ripple) 0%, rgba(var(--accent-rgb), 0.18) 46%, transparent 72%);
+      transform: translate(-50%, -50%) scale(0);
+      opacity: 0.92;
+      animation: lgRippleWave 0.54s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes lgRippleWave {
+      0% { transform: translate(-50%, -50%) scale(0.08); opacity: 0.95; }
+      55% { opacity: 0.42; }
+      100% { transform: translate(-50%, -50%) scale(1.25); opacity: 0; }
+    }
+    .lg-reveal {
+      animation: lgRevealIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes lgRevealIn {
+      from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.985); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    .lg-flash {
+      animation: lgConfirmFlash 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes lgConfirmFlash {
+      0% { box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0.42), inset 0 1px 0 var(--glass-rim); border-color: var(--accent); }
+      55% { box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.18), inset 0 1px 0 var(--glass-rim); border-color: var(--accent-border); }
+      100% { box-shadow: var(--shadow-card); }
     }
     .sheet-item-left { display: flex; align-items: center; gap: 10px; }
     .sheet-pill-state {
@@ -2173,6 +2417,32 @@
       background: #E5E5E5;
     }
     body.high-contrast .invite-code-text { color: #000000; }
+    body.high-contrast .sub-choice,
+    body.high-contrast .view-segmented {
+      background: #FFFFFF;
+      border: 2px solid #000000;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      box-shadow: none;
+    }
+    body.high-contrast .lg-thumb {
+      background: #000000 !important;
+      border: 2px solid #000000 !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      filter: none !important;
+    }
+    body.high-contrast .lg-thumb::after { display: none; }
+    body.high-contrast .sub-pill.selected,
+    body.high-contrast .sport-cat-chip.active,
+    body.high-contrast .filter-pill.active,
+    body.high-contrast .view-segmented button:not(.btn-secondary) {
+      color: #FFFFFF !important;
+    }
+    body.high-contrast .lg-ripple {
+      background: radial-gradient(circle, rgba(0, 0, 0, 0.22) 0%, transparent 70%);
+    }
   </style>
   <script data-vercel-analytics="1">
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -3157,9 +3427,143 @@ class App {
     });
   }
 
+  _bindLiquidGlassInteractions() {
+    if (typeof document === 'undefined' || !document.addEventListener) return;
+    var INTERACTIVE_SEL = 'button:not(.legal-link-btn):not(:disabled), .sub-pill:not(.disabled-pill), .sport-card, .sport-cat-chip, .filter-pill, .nav-item, .header-btn, .ws-pill, .sheet-item, .team-list-item, .fs-pad, .known-chip-add, .switch-row';
+    var pressedEl = null;
+    function clearPressed() {
+      if (pressedEl) {
+        pressedEl.classList.remove('lg-pressed');
+        pressedEl = null;
+      }
+    }
+    var reduceMotion = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.addEventListener('pointerdown', function(e) {
+      if (!e.target || typeof e.target.closest !== 'function') return;
+      if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+      var el = e.target.closest(INTERACTIVE_SEL);
+      if (!el || el.disabled) return;
+      clearPressed();
+      pressedEl = el;
+      el.classList.add('lg-pressed');
+      if (reduceMotion || typeof el.getBoundingClientRect !== 'function') return;
+      try {
+        var rect = el.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        var x = (e.clientX || (rect.left + rect.width / 2)) - rect.left;
+        var y = (e.clientY || (rect.top + rect.height / 2)) - rect.top;
+        var size = Math.max(rect.width, rect.height) * 1.9;
+        var ripple = document.createElement('span');
+        ripple.className = 'lg-ripple';
+        ripple.setAttribute('aria-hidden', 'true');
+        ripple.style.width = size + 'px';
+        ripple.style.height = size + 'px';
+        ripple.style.left = x + 'px';
+        ripple.style.top = y + 'px';
+        el.appendChild(ripple);
+        setTimeout(function() {
+          if (ripple.parentNode) ripple.parentNode.removeChild(ripple);
+        }, 580);
+      } catch(err) {}
+    }, { passive: true });
+    document.addEventListener('pointerup', clearPressed, { passive: true });
+    document.addEventListener('pointercancel', clearPressed, { passive: true });
+    document.addEventListener('pointerleave', clearPressed, { passive: true });
+  }
+
+  _syncLiquidTrack(container, activeSelector, instant) {
+    if (!container || typeof window === 'undefined' || typeof window.requestAnimationFrame !== 'function') return;
+    if (typeof container.querySelector !== 'function') return;
+    var thumb = container.querySelector(':scope > .lg-thumb');
+    var activeEl = container.querySelector(activeSelector);
+    if (!activeEl || container.offsetWidth <= 0 || activeEl.offsetWidth <= 0 || activeEl.offsetHeight <= 0) {
+      if (thumb) {
+        thumb.style.opacity = '0';
+        thumb._placed = false;
+      }
+      container.classList.remove('lg-has-thumb');
+      return;
+    }
+    if (!thumb) {
+      thumb = document.createElement('span');
+      thumb.className = 'lg-thumb lg-no-anim';
+      thumb.setAttribute('aria-hidden', 'true');
+      if (container.firstChild) container.insertBefore(thumb, container.firstChild);
+      else container.appendChild(thumb);
+    }
+    container.classList.add('lg-has-thumb');
+    var x = activeEl.offsetLeft;
+    var y = activeEl.offsetTop;
+    var w = activeEl.offsetWidth;
+    var h = activeEl.offsetHeight;
+    var prev = thumb._pos;
+    var moved = !!(prev && (Math.abs(prev.x - x) > 0.5 || Math.abs(prev.y - y) > 0.5 || Math.abs(prev.w - w) > 0.5 || Math.abs(prev.h - h) > 0.5));
+    if (!thumb._placed || instant) {
+      thumb.classList.add('lg-no-anim');
+      thumb.style.width = w + 'px';
+      thumb.style.height = h + 'px';
+      thumb.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
+      thumb.style.opacity = '1';
+      void thumb.offsetWidth;
+      thumb.classList.remove('lg-no-anim');
+      thumb._placed = true;
+    } else if (moved) {
+      thumb.classList.remove('lg-no-anim');
+      thumb.classList.add('lg-moving');
+      thumb.style.width = w + 'px';
+      thumb.style.height = h + 'px';
+      thumb.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
+      thumb.style.opacity = '1';
+      if (thumb._moveTimer) clearTimeout(thumb._moveTimer);
+      thumb._moveTimer = setTimeout(function() {
+        thumb._moveTimer = null;
+        thumb.classList.remove('lg-moving');
+      }, 360);
+    } else {
+      thumb.style.opacity = '1';
+    }
+    thumb._pos = { x: x, y: y, w: w, h: h };
+  }
+
+  _syncAllLiquidTracks(instant) {
+    if (typeof document === 'undefined' || typeof window === 'undefined' || typeof window.requestAnimationFrame !== 'function') return;
+    var self = this;
+    if (this._lgRaf) {
+      if (typeof window.cancelAnimationFrame === 'function') window.cancelAnimationFrame(this._lgRaf);
+      this._lgRaf = null;
+    }
+    this._lgRaf = window.requestAnimationFrame(function() {
+      self._lgRaf = null;
+      document.querySelectorAll('.sub-choice').forEach(function(c) {
+        self._syncLiquidTrack(c, '.sub-pill.selected', instant);
+      });
+      document.querySelectorAll('.view-segmented').forEach(function(c) {
+        self._syncLiquidTrack(c, 'button:not(.btn-secondary)', instant);
+      });
+      document.querySelectorAll('.bottom-nav-inner').forEach(function(c) {
+        self._syncLiquidTrack(c, '.nav-item.active', instant);
+      });
+      document.querySelectorAll('.sport-cat-chips').forEach(function(c) {
+        self._syncLiquidTrack(c, '.sport-cat-chip.active', instant);
+      });
+      document.querySelectorAll('.filter-pills').forEach(function(c) {
+        self._syncLiquidTrack(c, '.filter-pill.active', instant);
+      });
+    });
+  }
+
+  _pulseElement(el, cls) {
+    if (!el || typeof window === 'undefined' || typeof window.requestAnimationFrame !== 'function') return;
+    cls = cls || 'lg-flash';
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+  }
+
   _bindGlobalEvents() {
     var self = this;
     if (typeof document === 'undefined' || !document.addEventListener) return;
+    this._bindLiquidGlassInteractions();
     document.addEventListener('keydown', function(e) {
       if (e.key === 'Escape') {
         if (self.handleBackButton(true)) return;
@@ -3181,6 +3585,13 @@ class App {
       window.__torneiHandleNativeBack = function() {
         return self.handleBackButton(false, false);
       };
+      var resizeTimer = null;
+      function onViewportResize() {
+        if (resizeTimer) clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function() { self._syncAllLiquidTracks(true); }, 80);
+      }
+      window.addEventListener('resize', onViewportResize, { passive: true });
+      window.addEventListener('orientationchange', onViewportResize, { passive: true });
     }
     this._bindBottomSheetGestures();
     document.addEventListener('visibilitychange', function() {
@@ -3239,6 +3650,7 @@ class App {
     }
     this.applyTheme();
     this.applyHeaderToggles();
+    this._syncAllLiquidTracks(true);
   }
 
   closeToolsSheet(fromPopstate) {
@@ -3301,6 +3713,7 @@ class App {
       if (opt) opt.classList.toggle('selected', this.theme === t);
     }, this);
     if (this.state) this.syncSportTheme();
+    this._syncAllLiquidTracks();
   }
 
   syncSportTheme() {
@@ -3382,6 +3795,7 @@ class App {
       this.render();
     }
     this._scheduleHistoryReconcile();
+    this._syncAllLiquidTracks(true);
   }
 
   continueAsGuest() {
@@ -3405,6 +3819,7 @@ class App {
     }
     var authOv = document.getElementById('authOverlay');
     this._showOverlayAnimated(authOv);
+    this._syncAllLiquidTracks(true);
   }
 
   switchAuthMode(mode) {
@@ -3426,6 +3841,7 @@ class App {
     if (cc) cc.required = isUp;
     if (sb) sb.textContent = isUp ? T('auth_submit_signup') : T('auth_submit_login');
     if (nb) nb.classList.add('hidden');
+    this._syncAllLiquidTracks();
   }
 
   submitAuthForm(e) {
@@ -4445,6 +4861,7 @@ class App {
     this.saveState();
     this.vibrate('LIGHT');
     this.renderSetup();
+    this._pulseElement(document.getElementById('sportInfoCard'), 'lg-flash');
   }
 
   setCustomSportName(val) {
@@ -4593,7 +5010,7 @@ class App {
     opts = opts || {};
     var nextView = document.getElementById('view-' + tabId);
     if (!nextView) return;
-    var TAB_ORDER = ['team', 'setup', 'matches', 'standings', 'charts'];
+    var TAB_ORDER = ['team', 'setup', 'matches', 'standings', 'history'];
     var prevTab = this.activeTab || 'team';
     var prevIdx = TAB_ORDER.indexOf(prevTab);
     var nextIdx = TAB_ORDER.indexOf(tabId);
@@ -4626,6 +5043,7 @@ class App {
       try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch(e) { window.scrollTo(0, 0); }
     }
     this.render();
+    this._syncAllLiquidTracks();
     if (pushed) this._pushHistoryStep('tab:' + tabId);
     else if (!opts.fromPopstate && opts.fromBack) this._scheduleHistoryReconcile();
   }
@@ -6575,12 +6993,29 @@ class App {
     var searchFn = (ts && ts.search) ? ts.search : function() { return Object.values(SPORT_META); };
 
     if (chipsEl && categories.length > 0) {
-      chipsEl.innerHTML = categories.map(function(c) {
-        if (c.id === 'recent' && recents.length === 0) return '';
-        var isAct = !q.trim() && cat === c.id;
-        var catLbl = (ts && ts.getCategoryLabel) ? ts.getCategoryLabel(c) : c.label;
-        return '<button type="button" class="sport-cat-chip ' + (isAct ? 'active' : '') + '" data-cat="' + c.id + '" onclick="app.setSportCategory(this.dataset.cat)" role="tab" aria-selected="' + (isAct ? 'true' : 'false') + '">' + escapeHtml(catLbl) + '</button>';
-      }).join('');
+      var chipsKey = categories.map(function(c) { return c.id; }).join(',') + ':' + (recents.length > 0 ? '1' : '0') + ':' + getAppLang();
+      if (chipsEl.getAttribute('data-chips-key') === chipsKey && typeof chipsEl.querySelectorAll === 'function') {
+        var actChip = null;
+        chipsEl.querySelectorAll('.sport-cat-chip[data-cat]').forEach(function(btn) {
+          var isAct = !q.trim() && cat === btn.getAttribute('data-cat');
+          btn.classList.toggle('active', isAct);
+          btn.setAttribute('aria-selected', isAct ? 'true' : 'false');
+          if (isAct) actChip = btn;
+        });
+        if (actChip && typeof actChip.scrollIntoView === 'function') {
+          try { actChip.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch(e) {}
+        }
+        this._syncLiquidTrack(chipsEl, '.sport-cat-chip.active', false);
+      } else {
+        chipsEl.innerHTML = categories.map(function(c) {
+          if (c.id === 'recent' && recents.length === 0) return '';
+          var isAct = !q.trim() && cat === c.id;
+          var catLbl = (ts && ts.getCategoryLabel) ? ts.getCategoryLabel(c) : c.label;
+          return '<button type="button" class="sport-cat-chip ' + (isAct ? 'active' : '') + '" data-cat="' + c.id + '" onclick="app.setSportCategory(this.dataset.cat)" role="tab" aria-selected="' + (isAct ? 'true' : 'false') + '">' + escapeHtml(catLbl) + '</button>';
+        }).join('');
+        chipsEl.setAttribute('data-chips-key', chipsKey);
+        this._syncAllLiquidTracks(true);
+      }
     }
 
     var results = searchFn(q, cat, recents);
@@ -6620,10 +7055,45 @@ class App {
       box.classList.add('hidden');
       return;
     }
+    var wasHidden = box.classList.contains('hidden');
     box.classList.remove('hidden');
     var meta = getSportMetaSafe(sport);
     var eng = getEffectiveSportEngine(sport, cfg);
     var defs = (meta && meta.defaults) || {};
+    var rulesKey = sport + ':' + eng + ':' + getAppLang();
+
+    // Preserve DOM nodes when editing rules within the same sport/engine so Liquid Glass thumbs glide smoothly
+    if (box.getAttribute('data-rules-key') === rulesKey && box.innerHTML) {
+      if (typeof box.querySelectorAll === 'function') {
+        box.querySelectorAll('.sub-pill[data-cfg-key]').forEach(function(pill) {
+          var k = pill.getAttribute('data-cfg-key');
+          var v = pill.getAttribute('data-cfg-val');
+          var cur;
+          if (k === 'customEngine') cur = eng;
+          else if (k === 'miniTennisTarget') cur = cfg.miniTennisTarget || 10;
+          else if (k === 'pingPongTarget') cur = cfg.pingPongTarget;
+          else if (k === 'beachTennisSets') cur = cfg.beachTennisSets;
+          else if (k === 'beachTennisGames') cur = cfg.beachTennisGames || 6;
+          else if (k === 'rallySets') cur = cfg.rallySets || defs.sets || 3;
+          else if (k === 'rallyPoints') cur = cfg.rallyPoints || defs.pointsPerSet || 21;
+          else if (k === 'target') cur = cfg.target || defs.target || 10;
+          else cur = cfg[k];
+          pill.classList.toggle('selected', cur != null && String(cur) === String(v));
+        });
+        box.querySelectorAll('input[data-cfg-bool]').forEach(function(cb) {
+          var bk = cb.getAttribute('data-cfg-bool');
+          var val = bk === 'rallyWinBy2' ? cfg.rallyWinBy2 !== false
+            : (bk === 'allowDraws' ? cfg.allowDraws !== false : !!cfg[bk]);
+          cb.checked = val;
+        });
+        box.querySelectorAll('.sub-choice').forEach(function(c) {
+          this._syncLiquidTrack(c, '.sub-pill.selected', false);
+        }, this);
+      }
+      if (wasHidden) this._pulseElement(box, 'lg-reveal');
+      return;
+    }
+
     var html = '';
 
     // Custom sport name & engine switcher
@@ -6632,10 +7102,10 @@ class App {
         + '<input type="text" id="customSportNameInput" value="' + escapeHtml(cfg.customName || '') + '" placeholder="Es. Palla Prigioniera, Curling, Tamburello..." maxlength="36" oninput="app.setCustomSportName(this.value)">'
         + '<div class="section-label"><span>Sistema di Punteggio</span></div>'
         + '<div class="sub-choice">'
-        + '<div class="sub-pill ' + (eng === 'score_free' ? 'selected' : '') + '" onclick="app.selectCustomEngine(\'score_free\')" role="button" tabindex="0">Libero / Gol</div>'
-        + '<div class="sub-pill ' + (eng === 'points_race' ? 'selected' : '') + '" onclick="app.selectCustomEngine(\'points_race\')" role="button" tabindex="0">Corsa Punti</div>'
-        + '<div class="sub-pill ' + (eng === 'rally_sets' ? 'selected' : '') + '" onclick="app.selectCustomEngine(\'rally_sets\')" role="button" tabindex="0">Set a Punti</div>'
-        + '<div class="sub-pill ' + (eng === 'tennis_sets' ? 'selected' : '') + '" onclick="app.selectCustomEngine(\'tennis_sets\')" role="button" tabindex="0">Tennis / Set</div>'
+        + '<div class="sub-pill ' + (eng === 'score_free' ? 'selected' : '') + '" data-cfg-key="customEngine" data-cfg-val="score_free" onclick="app.selectCustomEngine(\'score_free\')" role="button" tabindex="0">Libero / Gol</div>'
+        + '<div class="sub-pill ' + (eng === 'points_race' ? 'selected' : '') + '" data-cfg-key="customEngine" data-cfg-val="points_race" onclick="app.selectCustomEngine(\'points_race\')" role="button" tabindex="0">Corsa Punti</div>'
+        + '<div class="sub-pill ' + (eng === 'rally_sets' ? 'selected' : '') + '" data-cfg-key="customEngine" data-cfg-val="rally_sets" onclick="app.selectCustomEngine(\'rally_sets\')" role="button" tabindex="0">Set a Punti</div>'
+        + '<div class="sub-pill ' + (eng === 'tennis_sets' ? 'selected' : '') + '" data-cfg-key="customEngine" data-cfg-val="tennis_sets" onclick="app.selectCustomEngine(\'tennis_sets\')" role="button" tabindex="0">Tennis / Set</div>'
         + '</div>';
     }
 
@@ -6644,15 +7114,15 @@ class App {
       html += '<div class="section-label"><span>Punteggio Mini Tennis</span></div>'
         + '<div class="sub-choice" style="margin-bottom:0;">'
         + [7, 10, 15].map(function(v) {
-            return '<div class="sub-pill ' + (mtTgt === v ? 'selected' : '') + '" id="pill-mt' + v + '" onclick="app.selectSportConfig(\'miniTennisTarget\',' + v + ')" role="button" tabindex="0">' + v + ' pt</div>';
+            return '<div class="sub-pill ' + (mtTgt === v ? 'selected' : '') + '" id="pill-mt' + v + '" data-cfg-key="miniTennisTarget" data-cfg-val="' + v + '" onclick="app.selectSportConfig(\'miniTennisTarget\',' + v + ')" role="button" tabindex="0">' + v + ' pt</div>';
           }).join('')
         + '</div>';
     } else if (sport === 'ping_pong') {
       var ppTgt = cfg.pingPongTarget;
       html += '<div class="section-label"><span>Formato Ping Pong</span></div>'
         + '<div class="sub-choice" style="margin-bottom:0;">'
-        + '<div class="sub-pill ' + (ppTgt === 11 ? 'selected' : '') + '" id="pill-11" onclick="app.selectSportConfig(\'pingPongTarget\',11)" role="button" tabindex="0">11 punti</div>'
-        + '<div class="sub-pill ' + (ppTgt === 21 ? 'selected' : '') + '" id="pill-21" onclick="app.selectSportConfig(\'pingPongTarget\',21)" role="button" tabindex="0">21 punti</div>'
+        + '<div class="sub-pill ' + (ppTgt === 11 ? 'selected' : '') + '" id="pill-11" data-cfg-key="pingPongTarget" data-cfg-val="11" onclick="app.selectSportConfig(\'pingPongTarget\',11)" role="button" tabindex="0">11 punti</div>'
+        + '<div class="sub-pill ' + (ppTgt === 21 ? 'selected' : '') + '" id="pill-21" data-cfg-key="pingPongTarget" data-cfg-val="21" onclick="app.selectSportConfig(\'pingPongTarget\',21)" role="button" tabindex="0">21 punti</div>'
         + '</div>';
     } else if (eng === 'tennis_sets') {
       var btSets = cfg.beachTennisSets;
@@ -6660,18 +7130,18 @@ class App {
       var btNoAd = !!cfg.beachTennisNoAd;
       html += '<div class="section-label"><span>Regole ' + escapeHtml(this.getSportDisplayName(sport, cfg)) + '</span></div>'
         + '<div class="sub-choice">'
-        + '<div class="sub-pill ' + (btSets === 1 ? 'selected' : '') + '" id="pill-1set" onclick="app.selectSportConfig(\'beachTennisSets\',1)" role="button" tabindex="0">1 Set</div>'
-        + '<div class="sub-pill ' + (btSets === 3 ? 'selected' : '') + '" id="pill-3set" onclick="app.selectSportConfig(\'beachTennisSets\',3)" role="button" tabindex="0">Best of 3</div>'
-        + '<div class="sub-pill ' + (btSets === '3_stb' ? 'selected' : '') + '" id="pill-3stb" onclick="app.selectSportConfig(\'beachTennisSets\',\'3_stb\')" role="button" tabindex="0">Bo3 + STB 10</div>'
+        + '<div class="sub-pill ' + (btSets === 1 ? 'selected' : '') + '" id="pill-1set" data-cfg-key="beachTennisSets" data-cfg-val="1" onclick="app.selectSportConfig(\'beachTennisSets\',1)" role="button" tabindex="0">1 Set</div>'
+        + '<div class="sub-pill ' + (btSets === 3 ? 'selected' : '') + '" id="pill-3set" data-cfg-key="beachTennisSets" data-cfg-val="3" onclick="app.selectSportConfig(\'beachTennisSets\',3)" role="button" tabindex="0">Best of 3</div>'
+        + '<div class="sub-pill ' + (btSets === '3_stb' ? 'selected' : '') + '" id="pill-3stb" data-cfg-key="beachTennisSets" data-cfg-val="3_stb" onclick="app.selectSportConfig(\'beachTennisSets\',\'3_stb\')" role="button" tabindex="0">Bo3 + STB 10</div>'
         + '</div>'
         + '<div class="sub-choice">'
-        + '<div class="sub-pill ' + (btGames === 4 ? 'selected' : '') + '" id="pill-bt4g" onclick="app.selectSportConfig(\'beachTennisGames\',4)" role="button" tabindex="0">4 Game</div>'
-        + '<div class="sub-pill ' + (btGames === 6 ? 'selected' : '') + '" id="pill-bt6g" onclick="app.selectSportConfig(\'beachTennisGames\',6)" role="button" tabindex="0">6 Game</div>'
+        + '<div class="sub-pill ' + (btGames === 4 ? 'selected' : '') + '" id="pill-bt4g" data-cfg-key="beachTennisGames" data-cfg-val="4" onclick="app.selectSportConfig(\'beachTennisGames\',4)" role="button" tabindex="0">4 Game</div>'
+        + '<div class="sub-pill ' + (btGames === 6 ? 'selected' : '') + '" id="pill-bt6g" data-cfg-key="beachTennisGames" data-cfg-val="6" onclick="app.selectSportConfig(\'beachTennisGames\',6)" role="button" tabindex="0">6 Game</div>'
         + '</div>'
         + '<label class="switch-row" style="margin-bottom:0;">'
         + '<div><span class="switch-row-text">Punto d\'Oro / Secco (No-Ad)</span>'
         + '<span class="switch-row-sub">Sul 40-40 vince chi fa il punto decisivo</span></div>'
-        + '<input type="checkbox" class="switch-input" id="btNoAd" ' + (btNoAd ? 'checked' : '') + ' onchange="app.toggleBTNoAd(this.checked)">'
+        + '<input type="checkbox" class="switch-input" id="btNoAd" data-cfg-bool="beachTennisNoAd" ' + (btNoAd ? 'checked' : '') + ' onchange="app.toggleBTNoAd(this.checked)">'
         + '</label>';
     } else if (eng === 'rally_sets') {
       var rSets = cfg.rallySets || defs.sets || 3;
@@ -6680,19 +7150,19 @@ class App {
       var rWb2 = cfg.rallyWinBy2 !== false;
       html += '<div class="section-label"><span>Regole Set · ' + escapeHtml(this.getSportDisplayName(sport, cfg)) + '</span></div>'
         + '<div class="sub-choice">'
-        + '<div class="sub-pill ' + (rSets === 1 ? 'selected' : '') + '" onclick="app.selectSportConfig(\'rallySets\',1)" role="button" tabindex="0">1 Set</div>'
-        + '<div class="sub-pill ' + (rSets === 3 ? 'selected' : '') + '" onclick="app.selectSportConfig(\'rallySets\',3)" role="button" tabindex="0">Best of 3</div>'
-        + '<div class="sub-pill ' + (rSets === 5 ? 'selected' : '') + '" onclick="app.selectSportConfig(\'rallySets\',5)" role="button" tabindex="0">Best of 5</div>'
+        + '<div class="sub-pill ' + (rSets === 1 ? 'selected' : '') + '" data-cfg-key="rallySets" data-cfg-val="1" onclick="app.selectSportConfig(\'rallySets\',1)" role="button" tabindex="0">1 Set</div>'
+        + '<div class="sub-pill ' + (rSets === 3 ? 'selected' : '') + '" data-cfg-key="rallySets" data-cfg-val="3" onclick="app.selectSportConfig(\'rallySets\',3)" role="button" tabindex="0">Best of 3</div>'
+        + '<div class="sub-pill ' + (rSets === 5 ? 'selected' : '') + '" data-cfg-key="rallySets" data-cfg-val="5" onclick="app.selectSportConfig(\'rallySets\',5)" role="button" tabindex="0">Best of 5</div>'
         + '</div>'
         + '<div class="sub-choice">'
         + rOpts.map(function(v) {
-            return '<div class="sub-pill ' + (rPts === v ? 'selected' : '') + '" onclick="app.selectSportConfig(\'rallyPoints\',' + v + ')" role="button" tabindex="0">' + v + ' pt</div>';
+            return '<div class="sub-pill ' + (rPts === v ? 'selected' : '') + '" data-cfg-key="rallyPoints" data-cfg-val="' + v + '" onclick="app.selectSportConfig(\'rallyPoints\',' + v + ')" role="button" tabindex="0">' + v + ' pt</div>';
           }).join('')
         + '</div>'
         + '<label class="switch-row" style="margin-bottom:0;">'
         + '<div><span class="switch-row-text">Scarto di 2 punti ai vantaggi</span>'
         + '<span class="switch-row-sub">Set decisivo a ' + (cfg.rallyDecisivePoints || defs.decisivePoints || 15) + ' pt</span></div>'
-        + '<input type="checkbox" class="switch-input" ' + (rWb2 ? 'checked' : '') + ' onchange="app.toggleSportBoolConfig(\'rallyWinBy2\', this.checked)">'
+        + '<input type="checkbox" class="switch-input" data-cfg-bool="rallyWinBy2" ' + (rWb2 ? 'checked' : '') + ' onchange="app.toggleSportBoolConfig(\'rallyWinBy2\', this.checked)">'
         + '</label>';
     } else if (eng === 'points_race') {
       var prTgt = cfg.target || defs.target || 10;
@@ -6702,13 +7172,13 @@ class App {
       html += '<div class="section-label"><span>Obiettivo · ' + escapeHtml(this.getSportDisplayName(sport, cfg)) + '</span></div>'
         + '<div class="sub-choice">'
         + prOpts.map(function(v) {
-            return '<div class="sub-pill ' + (prTgt === v ? 'selected' : '') + '" onclick="app.selectSportConfig(\'target\',' + v + ')" role="button" tabindex="0">' + v + ' ' + escapeHtml(prUnit) + '</div>';
+            return '<div class="sub-pill ' + (prTgt === v ? 'selected' : '') + '" data-cfg-key="target" data-cfg-val="' + v + '" onclick="app.selectSportConfig(\'target\',' + v + ')" role="button" tabindex="0">' + v + ' ' + escapeHtml(prUnit) + '</div>';
           }).join('')
         + '</div>'
         + '<label class="switch-row" style="margin-bottom:0;">'
         + '<div><span class="switch-row-text">Richiedi 2 punti di scarto</span>'
         + '<span class="switch-row-sub">Ai vantaggi bisogna vincere con 2 di vantaggio</span></div>'
-        + '<input type="checkbox" class="switch-input" ' + (prWb2 ? 'checked' : '') + ' onchange="app.toggleSportBoolConfig(\'winBy2\', this.checked)">'
+        + '<input type="checkbox" class="switch-input" data-cfg-bool="winBy2" ' + (prWb2 ? 'checked' : '') + ' onchange="app.toggleSportBoolConfig(\'winBy2\', this.checked)">'
         + '</label>';
     } else {
       var allowD = cfg.allowDraws !== false;
@@ -6716,11 +7186,14 @@ class App {
         + '<label class="switch-row" style="margin-bottom:0;">'
         + '<div><span class="switch-row-text">Pareggi ammessi nei gironi</span>'
         + '<span class="switch-row-sub">Classifica 3 pt vittoria · 1 pt pareggio (disattivo nei playoff KO)</span></div>'
-        + '<input type="checkbox" class="switch-input" ' + (allowD ? 'checked' : '') + ' onchange="app.toggleSportBoolConfig(\'allowDraws\', this.checked)">'
+        + '<input type="checkbox" class="switch-input" data-cfg-bool="allowDraws" ' + (allowD ? 'checked' : '') + ' onchange="app.toggleSportBoolConfig(\'allowDraws\', this.checked)">'
         + '</label>';
     }
 
     box.innerHTML = html;
+    box.setAttribute('data-rules-key', rulesKey);
+    this._pulseElement(box, 'lg-reveal');
+    this._syncAllLiquidTracks(true);
   }
 
   renderSetupInfoCard() {
@@ -6760,12 +7233,24 @@ class App {
       if (sport && !active && !showPicker) {
         var meta = getSportMetaSafe(sport);
         var disp = this.getSportDisplayName(sport, cfg);
-        banner.innerHTML = '<div class="flex items-center gap-3" style="min-width:0;flex:1;">'
-          + '<div class="sport-icon-wrap" style="width:42px;height:42px;border-radius:12px;background:var(--accent-soft);border:1px solid var(--accent-border);display:flex;align-items:center;justify-content:center;flex-shrink:0;">' + E(meta.icon, '1.45rem') + '</div>'
-          + '<div style="min-width:0;"><div style="font-weight:900;font-size:0.98rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escapeHtml(disp) + '</div>'
-          + '<div class="text-secondary" style="font-size:0.74rem;">' + escapeHtml(this.getSportConfigSummary(sport, cfg) || meta.shortSub || '') + '</div></div></div>'
-          + '<button type="button" class="btn-small btn-secondary" onclick="app.toggleSportPicker(true)">' + escapeHtml(T('setup_change_sport')) + '</button>';
+        var sumTxt = this.getSportConfigSummary(sport, cfg) || meta.shortSub || '';
+        var bannerKey = sport + ':' + getAppLang();
+        var wasHiddenB = banner.classList.contains('hidden');
+        if (banner.getAttribute('data-banner-key') === bannerKey && document.getElementById('selectedSportBannerSub')) {
+          var titleNode = document.getElementById('selectedSportBannerTitle');
+          var subNode = document.getElementById('selectedSportBannerSub');
+          if (titleNode) titleNode.textContent = disp;
+          if (subNode) subNode.textContent = sumTxt;
+        } else {
+          banner.innerHTML = '<div class="flex items-center gap-3" style="min-width:0;flex:1;">'
+            + '<div class="sport-icon-wrap" style="width:42px;height:42px;border-radius:12px;background:var(--accent-soft);border:1px solid var(--accent-border);display:flex;align-items:center;justify-content:center;flex-shrink:0;">' + E(meta.icon, '1.45rem') + '</div>'
+            + '<div style="min-width:0;"><div id="selectedSportBannerTitle" style="font-weight:900;font-size:0.98rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escapeHtml(disp) + '</div>'
+            + '<div id="selectedSportBannerSub" class="text-secondary" style="font-size:0.74rem;">' + escapeHtml(sumTxt) + '</div></div></div>'
+            + '<button type="button" class="btn-small btn-secondary" onclick="app.toggleSportPicker(true)">' + escapeHtml(T('setup_change_sport')) + '</button>';
+          banner.setAttribute('data-banner-key', bannerKey);
+        }
         banner.classList.remove('hidden');
+        if (wasHiddenB) this._pulseElement(banner, 'lg-reveal');
       } else {
         banner.classList.add('hidden');
       }
@@ -6851,6 +7336,7 @@ class App {
           : (ready ? 'Avvia Torneo (' + this.state.players.length + ' partecipanti)' : 'Aggiungi almeno ' + minP + ' partecipanti');
       }
     }
+    this._syncAllLiquidTracks();
   }
 
   _renderPodiumHtml() {
@@ -6883,6 +7369,7 @@ class App {
 
     document.getElementById('btnViewSingle').classList.toggle('btn-secondary', this.matchesViewMode !== 'single');
     document.getElementById('btnViewList').classList.toggle('btn-secondary', this.matchesViewMode !== 'list');
+    this._syncLiquidTrack(document.getElementById('matchesViewToggle'), 'button:not(.btn-secondary)', false);
     if (podiumEl) podiumEl.innerHTML = this._renderPodiumHtml();
 
     if (playoffEl) {
@@ -7426,7 +7913,16 @@ class App {
       this.chartSport = 'all';
     }
     var self = this;
-    var html = '<button class="filter-pill ' + (this.chartSport === 'all' ? 'active' : '') + '" id="fpAll" onclick="app.setChartSport(\'all\')">' + escapeHtml(T('history_all')) + '</button>';
+    var filtersKey = sports.join(',') + ':' + getAppLang();
+    if (box.getAttribute('data-filters-key') === filtersKey && typeof box.querySelectorAll === 'function') {
+      box.querySelectorAll('.filter-pill').forEach(function(btn) {
+        var spAttr = btn.getAttribute('data-sport') || 'all';
+        btn.classList.toggle('active', self.chartSport === spAttr);
+      });
+      this._syncLiquidTrack(box, '.filter-pill.active', false);
+      return;
+    }
+    var html = '<button class="filter-pill ' + (this.chartSport === 'all' ? 'active' : '') + '" id="fpAll" data-sport="all" onclick="app.setChartSport(\'all\')">' + escapeHtml(T('history_all')) + '</button>';
     sports.forEach(function(sp) {
       var meta = getSportMetaSafe(sp);
       var dispLbl = self.getSportDisplayName(sp);
@@ -7434,6 +7930,8 @@ class App {
         + E(meta.icon, '0.92rem') + ' ' + escapeHtml(dispLbl) + '</button>';
     });
     box.innerHTML = html;
+    box.setAttribute('data-filters-key', filtersKey);
+    this._syncAllLiquidTracks(true);
   }
 
   renderHistory() {
@@ -7648,13 +8146,26 @@ class App {
     var activeMatchesSport = filtered.activeMatchesSport;
 
     var chartNames = ['Partita', 'Giocatore', 'Torneo', 'Globale', 'H2H'];
-    var html = '<div class="section-label"><span>Grafici &amp; Distribuzioni</span></div>'
-      + '<div class="filter-pills mb-3">'
-      + ['A', 'B', 'C', 'D', 'E'].map(function(l, i){
-          return '<button class="filter-pill ' + (self.chartLevel === l ? 'active' : '') + '" onclick="app.setChartLevel(\'' + l + '\')">' + chartNames[i] + '</button>';
-        }).join('')
-      + '</div>';
+    var levelBar = document.getElementById('chartsLevelBar');
+    var bodyBox = document.getElementById('chartsBody');
+    var useSplit = !!(levelBar && bodyBox && typeof levelBar.querySelectorAll === 'function');
+    if (!useSplit) {
+      container.innerHTML = '<div class="section-label"><span>Grafici &amp; Distribuzioni</span></div>'
+        + '<div class="sub-choice mb-3" id="chartsLevelBar">'
+        + ['A', 'B', 'C', 'D', 'E'].map(function(l, i){
+            return '<div class="sub-pill ' + (self.chartLevel === l ? 'selected' : '') + '" data-level="' + l + '" onclick="app.setChartLevel(\'' + l + '\')" role="button" tabindex="0" style="font-size:0.74rem;padding:8px 4px;">' + chartNames[i] + '</div>';
+          }).join('')
+        + '</div><div id="chartsBody"></div>';
+      levelBar = document.getElementById('chartsLevelBar');
+      bodyBox = document.getElementById('chartsBody');
+    } else {
+      levelBar.querySelectorAll('.sub-pill[data-level]').forEach(function(pill) {
+        pill.classList.toggle('selected', pill.getAttribute('data-level') === self.chartLevel);
+      });
+      this._syncLiquidTrack(levelBar, '.sub-pill.selected', false);
+    }
 
+    var html = '';
     var chartsHtml = '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;align-items:stretch;">';
 
     if (this.chartLevel === 'A') {
@@ -7786,7 +8297,12 @@ class App {
     }
 
     chartsHtml += '</div>';
-    container.innerHTML = html + chartsHtml;
+    if (bodyBox) {
+      bodyBox.innerHTML = html + chartsHtml;
+    } else {
+      container.innerHTML = html + chartsHtml;
+    }
+    if (!useSplit) this._syncAllLiquidTracks(true);
   }
 }
 

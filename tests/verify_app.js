@@ -16,8 +16,10 @@ assert(html.includes('viewport-fit=cover'), 'Must include viewport-fit=cover for
 assert(html.includes('safe-area-inset-top'), 'Must use safe-area-inset CSS');
 assert(html.includes('tbody tr:first-child td'), 'Must highlight leader row with tbody tr:first-child td');
 assert(html.includes('logo-racket-frame'), 'Logo racket frame must adapt in high-contrast mode');
-assert(sw.includes('tornei-v15'), 'SW cache must be tornei-v15');
+assert(sw.includes('tornei-v16'), 'SW cache must be tornei-v16');
 assert(sw.includes("url.pathname.startsWith('/js/')"), 'SW must use network-first for /js/ to prevent version skew');
+assert(html.includes('.lg-thumb') && html.includes('.lg-ripple') && html.includes('_bindLiquidGlassInteractions') && html.includes('_syncLiquidTrack'), 'Must include Liquid Glass CSS and sliding thumb/ripple engines');
+assert(html.includes('body.high-contrast .lg-thumb'), 'Must preserve high-contrast Sole override for Liquid Glass thumb');
 assert(sw.includes('/_vercel/'), 'SW must bypass /_vercel/ analytics requests');
 assert(html.includes('/_vercel/insights/script.js'), 'Must include Vercel Web Analytics script loader');
 assert(html.includes('viewSlideInForward') && html.includes('prefers-reduced-motion'), 'Must include directional smooth transitions and reduced-motion support');
@@ -783,8 +785,9 @@ app.cloud.flushSync(false).then(() => {
     assert(getEl('view-matches').classList.contains('view-enter-forward'), 'Forward tab switch applies view-enter-forward');
     app.switchTab('standings');
     assert(getEl('view-standings').classList.contains('view-enter-forward'), 'Standings switch applies view-enter-forward');
-    app.switchTab('charts');
-    assert.strictEqual(app.handleBackButton(false), true, 'Back pops charts -> standings');
+    app.switchTab('history');
+    assert(getEl('view-history').classList.contains('view-enter-forward'), 'History switch applies view-enter-forward');
+    assert.strictEqual(app.handleBackButton(false), true, 'Back pops history -> standings');
     assert.strictEqual(app.activeTab, 'standings');
     assert(getEl('view-standings').classList.contains('view-enter-back'), 'Back navigation applies view-enter-back');
     assert.strictEqual(app.handleBackButton(false), true, 'Back pops standings -> matches');
@@ -820,7 +823,38 @@ app.cloud.flushSync(false).then(() => {
     assert(getEl('fullscreenOverlay').classList.contains('hidden'), 'Fullscreen overlay hidden after Back');
 
     console.log('PASS 12: Smooth Transitions & Mobile Back-Button Navigation (History, Overlays, Guest Auth & Android Bridge)');
-    console.log('\nALL 12 V7.1 TEST SUITES PASSED!');
+
+    // 13. Liquid Glass Surfaces, Sliding Thumb & In-Place Rule DOM Preservation
+    app.state = app.defaultState();
+    app.selectSport('mini_tennis');
+    const rulesCard = getEl('sportRulesCard');
+    assert(rulesCard.innerHTML.includes('data-cfg-key="miniTennisTarget"'), 'Mini Tennis rule pills carry data-cfg-key attributes');
+    assert(rulesCard.getAttribute('data-rules-key').startsWith('mini_tennis:points_race:'), 'sportRulesCard stamps structural data-rules-key');
+
+    // Attach mock pill nodes to prove in-place class toggling without destroying innerHTML
+    const mockP7 = makeEl('pill-mt7'); mockP7.setAttribute('data-cfg-key', 'miniTennisTarget'); mockP7.setAttribute('data-cfg-val', '7');
+    const mockP10 = makeEl('pill-mt10'); mockP10.setAttribute('data-cfg-key', 'miniTennisTarget'); mockP10.setAttribute('data-cfg-val', '10'); mockP10.classList.add('selected');
+    const mockP15 = makeEl('pill-mt15'); mockP15.setAttribute('data-cfg-key', 'miniTennisTarget'); mockP15.setAttribute('data-cfg-val', '15');
+    const originalHtmlRef = rulesCard.innerHTML;
+    let rebuildCount = 0;
+    rulesCard.querySelectorAll = (sel) => {
+      if (sel === '.sub-pill[data-cfg-key]') return [mockP7, mockP10, mockP15];
+      return [];
+    };
+    app.selectSportConfig('miniTennisTarget', 15);
+    assert.strictEqual(rulesCard.innerHTML, originalHtmlRef, 'Changing Mini Tennis target 10 -> 15 preserves sportRulesCard DOM without innerHTML wipe');
+    assert(!mockP10.classList.contains('selected') && mockP15.classList.contains('selected'), 'In-place class toggle moves .selected from 10 pt to 15 pt');
+    app.selectSportConfig('miniTennisTarget', 7);
+    assert.strictEqual(rulesCard.innerHTML, originalHtmlRef, 'Changing Mini Tennis target 15 -> 7 preserves sportRulesCard DOM');
+    assert(mockP7.classList.contains('selected') && !mockP15.classList.contains('selected'), 'In-place class toggle moves .selected from 15 pt to 7 pt');
+
+    // Switching to another sport DOES update rulesKey & rebuild HTML cleanly
+    app.selectSport('beach_tennis');
+    assert(rulesCard.getAttribute('data-rules-key').startsWith('beach_tennis:tennis_sets:'), 'Switching sport updates data-rules-key');
+    assert(rulesCard.innerHTML !== originalHtmlRef, 'Switching sport rebuilds sportRulesCard cleanly');
+
+    console.log('PASS 13: Liquid Glass Surfaces, Sliding Thumb & In-Place Rule DOM Preservation');
+    console.log('\nALL 13 V7.2 LIQUID GLASS TEST SUITES PASSED!');
   });
 }).catch((err) => {
   console.error(err);
