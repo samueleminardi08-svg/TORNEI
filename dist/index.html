@@ -816,13 +816,98 @@
     }
 
     /* ============================================================
-       SETUP SCREEN — MODULAR SPORT HERO CARDS & SEGMENTED CONTROLS
+       SETUP SCREEN — SEARCHABLE MULTI-SPORT CATALOG & CONTROLS
        ============================================================ */
+    .sport-search-wrap {
+      position: relative;
+      margin-bottom: 10px;
+    }
+    .sport-search-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+      display: inline-flex;
+      align-items: center;
+    }
+    .sport-search-input {
+      width: 100%;
+      padding: 11px 38px 11px 40px !important;
+      margin-bottom: 0 !important;
+      border-radius: var(--radius-md);
+      font-size: 0.92rem;
+    }
+    .sport-search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      min-height: 28px !important;
+      padding: 0 !important;
+      border-radius: 50%;
+      background: var(--bg-card-2);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      font-size: 1rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sport-cat-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 0 8px;
+      margin-bottom: 8px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .sport-cat-chips::-webkit-scrollbar { display: none; }
+    .sport-cat-chip {
+      flex: 0 0 auto;
+      width: auto !important;
+      min-height: 32px;
+      padding: 5px 13px;
+      border-radius: var(--radius-pill);
+      font-size: 0.76rem;
+      font-weight: 800;
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      box-shadow: none !important;
+      white-space: nowrap;
+    }
+    .sport-cat-chip.active {
+      background: var(--accent);
+      color: var(--accent-fg, #090B0F);
+      border-color: var(--accent);
+    }
+    .selected-sport-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, var(--accent-soft) 0%, var(--bg-card) 85%);
+      border: 1.5px solid var(--accent-border);
+    }
     .sport-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
       margin-bottom: 14px;
+    }
+    @media (min-width: 520px) {
+      .sport-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
     }
     .sport-card {
       position: relative;
@@ -830,14 +915,15 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: 8px;
-      padding: 16px 8px 14px;
+      gap: 6px;
+      padding: 13px 8px 11px;
       background: var(--bg-card);
       border: 1.5px solid var(--border);
       border-radius: var(--radius-lg);
       cursor: pointer;
       transition: transform 0.14s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
       overflow: hidden;
+      min-width: 0;
     }
     .sport-card::before {
       content: "";
@@ -856,14 +942,15 @@
     }
     .sport-card.selected::before { opacity: 1; height: 4px; }
     .sport-card .sport-icon-wrap {
-      width: 46px;
-      height: 46px;
-      border-radius: 14px;
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
       background: var(--bg-card-2);
       display: flex;
       align-items: center;
       justify-content: center;
       border: 1px solid var(--border);
+      flex-shrink: 0;
     }
     .sport-card.selected .sport-icon-wrap {
       background: rgba(var(--card-accent-rgb, var(--accent-rgb)), 0.18);
@@ -871,16 +958,84 @@
     }
     .sport-card h3 {
       margin: 0;
-      font-size: 0.88rem;
+      font-size: 0.84rem;
       font-weight: 800;
       line-height: 1.2;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .sport-card p {
       margin: 0;
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       color: var(--text-secondary);
       line-height: 1.25;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
+    .quick-step-row {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 6px;
+    }
+    .quick-step-row button {
+      flex: 1 1 0;
+      min-height: 36px;
+      padding: 6px 4px;
+      font-size: 0.84rem;
+      font-weight: 900;
+      border-radius: 10px;
+    }
+    .legal-check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 4px 0 12px;
+      font-size: 0.76rem;
+      line-height: 1.4;
+      color: var(--text-secondary);
+      text-align: left;
+      cursor: pointer;
+    }
+    .legal-check-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin: 2px 0 0;
+      flex-shrink: 0;
+      accent-color: var(--accent);
+    }
+    .legal-link-btn {
+      background: transparent !important;
+      border: none !important;
+      padding: 0 !important;
+      min-height: auto !important;
+      color: var(--accent);
+      text-decoration: underline;
+      font-size: inherit;
+      font-weight: 700;
+      display: inline;
+      width: auto;
+    }
+    .legal-doc-body {
+      max-height: 58vh;
+      overflow-y: auto;
+      padding-right: 4px;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      color: var(--text-secondary);
+    }
+    .legal-doc-body h4 {
+      margin: 12px 0 4px;
+      font-size: 0.88rem;
+      color: var(--text-primary);
+    }
+    .legal-doc-body p, .legal-doc-body ul {
+      margin: 0 0 8px;
+    }
+    .legal-doc-body ul { padding-left: 18px; }
 
     /* iOS-Style Segmented Control */
     .sub-choice {
@@ -1703,6 +1858,8 @@
       align-items: center;
       padding: 16px;
     }
+    #modalFormOverlay { z-index: 3100; }
+    #dialogOverlay { z-index: 3300; }
     .dialog {
       background: var(--bg-elevated);
       padding: 22px 18px;
@@ -2008,62 +2165,27 @@
         <input type="text" id="tournamentNameInput" placeholder="Es. Coppa Ferragosto, Sfida Circolo..." maxlength="40" oninput="app.setTournamentName(this.value)" style="margin-bottom:0;">
       </div>
 
-      <div class="section-label"><span>1. Scegli lo Sport</span></div>
-      <div class="sport-grid">
-        <div class="sport-card" id="card-mini_tennis" style="--card-accent:#C8FF00;--card-accent-rgb:200,255,0;" onclick="app.selectSport('mini_tennis')" role="button" tabindex="0">
-          <div class="sport-icon-wrap"><span data-emoji="tennis" data-size="1.6rem"></span></div>
-          <h3>Mini Tennis</h3>
-          <p>Tie-break 7/10/15</p>
-        </div>
-        <div class="sport-card" id="card-ping_pong" style="--card-accent:#00D4FF;--card-accent-rgb:0,212,255;" onclick="app.selectSport('ping_pong')" role="button" tabindex="0">
-          <div class="sport-icon-wrap"><span data-emoji="ping_pong" data-size="1.6rem"></span></div>
-          <h3>Ping Pong</h3>
-          <p>11 o 21 · Servizio</p>
-        </div>
-        <div class="sport-card" id="card-beach_tennis" style="--card-accent:#FF6B35;--card-accent-rgb:255,107,53;" onclick="app.selectSport('beach_tennis')" role="button" tabindex="0">
-          <div class="sport-icon-wrap"><span data-emoji="beach_tennis" data-size="1.6rem"></span></div>
-          <h3>Beach Tennis</h3>
-          <p>Set, Game &amp; TB</p>
-        </div>
+      <div class="section-label">
+        <span>1. Scegli lo Sport</span>
+        <span id="sportCatalogCount" class="tabular">37 sport</span>
       </div>
 
-      <!-- Sport Specific Rules Card -->
-      <div id="subChoiceMT" class="card card-tight hidden">
-        <div class="section-label"><span>Punteggio Mini Tennis</span></div>
-        <div class="sub-choice" style="margin-bottom:0;">
-          <div class="sub-pill" id="pill-mt7" onclick="app.selectSportConfig('miniTennisTarget',7)" role="button" tabindex="0">7 pt</div>
-          <div class="sub-pill" id="pill-mt10" onclick="app.selectSportConfig('miniTennisTarget',10)" role="button" tabindex="0">10 pt</div>
-          <div class="sub-pill" id="pill-mt15" onclick="app.selectSportConfig('miniTennisTarget',15)" role="button" tabindex="0">15 pt</div>
+      <!-- Collapsed banner when a sport is already picked -->
+      <div id="selectedSportBanner" class="selected-sport-banner hidden"></div>
+
+      <!-- Searchable Catalog Picker -->
+      <div id="sportPickerWrap">
+        <div class="sport-search-wrap">
+          <span class="sport-search-icon" data-emoji="search" data-size="1rem"></span>
+          <input type="text" id="sportSearchInput" class="sport-search-input" placeholder="Cerca sport (Padel, Calcetto, Carte...)" autocomplete="off" oninput="app.setSportSearch(this.value)" aria-label="Cerca uno sport">
+          <button type="button" id="sportSearchClear" class="sport-search-clear hidden" onclick="app.clearSportSearch()" aria-label="Cancella ricerca">&times;</button>
         </div>
+        <div id="sportCategoryChips" class="sport-cat-chips" role="tablist" aria-label="Categorie sport"></div>
+        <div id="sportCatalogGrid" class="sport-grid"></div>
       </div>
 
-      <div id="subChoicePP" class="card card-tight hidden">
-        <div class="section-label"><span>Formato Ping Pong</span></div>
-        <div class="sub-choice" style="margin-bottom:0;">
-          <div class="sub-pill" id="pill-11" onclick="app.selectSportConfig('pingPongTarget',11)" role="button" tabindex="0">11 punti</div>
-          <div class="sub-pill" id="pill-21" onclick="app.selectSportConfig('pingPongTarget',21)" role="button" tabindex="0">21 punti</div>
-        </div>
-      </div>
-
-      <div id="subChoiceBT" class="card card-tight hidden">
-        <div class="section-label"><span>Regole Beach Tennis</span></div>
-        <div class="sub-choice">
-          <div class="sub-pill" id="pill-1set" onclick="app.selectSportConfig('beachTennisSets',1)" role="button" tabindex="0">1 Set</div>
-          <div class="sub-pill" id="pill-3set" onclick="app.selectSportConfig('beachTennisSets',3)" role="button" tabindex="0">Best of 3</div>
-          <div class="sub-pill" id="pill-3stb" onclick="app.selectSportConfig('beachTennisSets','3_stb')" role="button" tabindex="0">Bo3 + STB 10</div>
-        </div>
-        <div class="sub-choice">
-          <div class="sub-pill" id="pill-bt4g" onclick="app.selectSportConfig('beachTennisGames',4)" role="button" tabindex="0">4 Game</div>
-          <div class="sub-pill" id="pill-bt6g" onclick="app.selectSportConfig('beachTennisGames',6)" role="button" tabindex="0">6 Game</div>
-        </div>
-        <label class="switch-row" style="margin-bottom:0;">
-          <div>
-            <span class="switch-row-text">Punto Secco (No-Ad)</span>
-            <span class="switch-row-sub">Sul 40-40 vince chi fa il punto decisivo</span>
-          </div>
-          <input type="checkbox" class="switch-input" id="btNoAd" onchange="app.toggleBTNoAd(this.checked)">
-        </label>
-      </div>
+      <!-- Dynamic Sport-Specific Rules Card (all 4 engines + Custom Sport) -->
+      <div id="sportRulesCard" class="card card-tight hidden"></div>
 
       <!-- Play Mode & Tournament Format -->
       <div id="modeFormatSection" class="card card-tight hidden">
@@ -2161,11 +2283,8 @@
     </div>
     <div class="card card-tight mb-3">
       <div class="section-label" style="margin-bottom:8px;"><span>Filtra per Sport</span></div>
-      <div class="filter-pills">
+      <div class="filter-pills" id="historySportFilters">
         <button class="filter-pill active" id="fpAll" onclick="app.setChartSport('all')">Tutti</button>
-        <button class="filter-pill" id="fpMT" onclick="app.setChartSport('mini_tennis')"><span data-emoji="tennis" data-size="0.95rem"></span> Mini Tennis</button>
-        <button class="filter-pill" id="fpPP" onclick="app.setChartSport('ping_pong')"><span data-emoji="ping_pong" data-size="0.95rem"></span> Ping Pong</button>
-        <button class="filter-pill" id="fpBT" onclick="app.setChartSport('beach_tennis')"><span data-emoji="beach_tennis" data-size="0.95rem"></span> Beach Tennis</button>
       </div>
     </div>
     <div class="card" id="eloContainer"></div>
@@ -2252,12 +2371,21 @@
       <input type="email" id="authEmail" placeholder="tu@esempio.it" required autocomplete="email">
       <label class="section-label" for="authPassword"><span>Password</span></label>
       <input type="password" id="authPassword" placeholder="Minimo 6 caratteri" minlength="6" required autocomplete="current-password">
+      <label id="authConsentWrap" class="legal-check-row hidden">
+        <input type="checkbox" id="authConsentCheck">
+        <span>Confermo di avere almeno <strong>14 anni</strong> (o il consenso genitoriale) e accetto la <button type="button" class="legal-link-btn" onclick="app.openLegalModal('privacy')">Privacy Policy</button> e i <button type="button" class="legal-link-btn" onclick="app.openLegalModal('terms')">Termini di Servizio</button>.</span>
+      </label>
       <button type="submit" id="authSubmitBtn">Accedi</button>
     </form>
 
     <div class="flex justify-between items-center mt-4" style="font-size:0.78rem;">
       <button type="button" class="btn-ghost btn-small" style="padding:5px 10px;font-size:0.76rem;" onclick="app.handleForgotPassword()">Password dimenticata?</button>
       <button type="button" class="btn-ghost btn-small hidden" id="btnResendConfirm" style="padding:5px 10px;font-size:0.76rem;" onclick="app.handleResendConfirmation()">Rinvia email</button>
+    </div>
+    <div class="text-center mt-3" style="font-size:0.72rem;color:var(--text-muted);">
+      <button type="button" class="legal-link-btn" style="color:var(--text-secondary);" onclick="app.openLegalModal('privacy')">Privacy Policy</button>
+      &nbsp;&middot;&nbsp;
+      <button type="button" class="legal-link-btn" style="color:var(--text-secondary);" onclick="app.openLegalModal('terms')">Termini di Servizio</button>
     </div>
   </div>
 </div>
@@ -2305,6 +2433,20 @@
       <span class="sheet-item-left"><span data-emoji="reset" data-size="1.1rem"></span> Termina / Archivia Torneo</span>
       <span style="font-size:0.8rem;">&rsaquo;</span>
     </button>
+
+    <div class="section-label mt-4"><span>Legale &amp; Privacy</span></div>
+    <button class="sheet-item" onclick="app.closeToolsSheet();app.openLegalModal('privacy');" id="btnPrivacySheet">
+      <span class="sheet-item-left"><span data-emoji="shield" data-size="1.1rem"></span> Informativa Privacy (GDPR)</span>
+      <span class="text-secondary" style="font-size:0.8rem;">&rsaquo;</span>
+    </button>
+    <button class="sheet-item" onclick="app.closeToolsSheet();app.openLegalModal('terms');" id="btnTermsSheet">
+      <span class="sheet-item-left"><span data-emoji="doc" data-size="1.1rem"></span> Termini di Servizio &amp; EULA</span>
+      <span class="text-secondary" style="font-size:0.8rem;">&rsaquo;</span>
+    </button>
+    <button class="sheet-item" style="border-color:rgba(255,69,58,0.35);color:var(--danger-color);" onclick="app.closeToolsSheet();app.openDeleteAccountModal();" id="btnDeleteAccountSheet">
+      <span class="sheet-item-left"><span data-emoji="delete" data-size="1.1rem"></span> Elimina Account Definitivamente</span>
+      <span style="font-size:0.8rem;">&rsaquo;</span>
+    </button>
   </div>
 </div>
 
@@ -2326,6 +2468,7 @@
 <!-- TOASTS -->
 <div id="toastContainer" aria-live="polite"></div>
 
+<script src="js/sports-catalog.js"></script>
 <script src="vendor/supabase.js"></script>
 <script src="js/supabase-config.js"></script>
 <script src="js/cloud-sync.js"></script>
@@ -2519,16 +2662,19 @@ function E(name, size) {
     image: '<rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8.5" cy="9.5" r="1.5" fill="currentColor"/><path d="M21 16l-5-5-6 6-3-3-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
     coin: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14m0 3h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
     flag: '<path d="M4 21V4m0 0h12l-2 4 2 4H4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
-    code: '<polyline points="16 18 22 12 16 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><polyline points="8 6 2 12 8 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
+    code: '<polyline points="16 18 22 12 16 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><polyline points="8 6 2 12 8 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+    search: '<circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.1"/><path d="M20 20l-3.8-3.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+    shield: '<path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9.5 12.2l1.8 1.8 3.5-3.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+    doc: '<path d="M6 3h9l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M15 3v4h4M9 12h6M9 16h6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>'
   };
-  var body = icons[name];
+  var body = icons[name] || (typeof window !== 'undefined' && window.SPORT_SVG_ICONS && window.SPORT_SVG_ICONS[name]);
   if (!body) return '';
   return '<svg class="svg-icon" viewBox="0 0 24 24" style="width:' + size + ';height:' + size + ';" aria-hidden="true">' + body + '</svg>';
 }
 
 function E_TEXT(name) {
-  var map = { standings: '🏆', tennis: '🎾', ping_pong: '🏓', beach_tennis: '🏖️', check: '✓', played: '▶' };
-  return map[name] || '';
+  var map = { standings: '🏆', tennis: '🎾', tennis_pro: '🎾', padel: '🎾', ping_pong: '🏓', beach_tennis: '🏖️', soccer: '⚽', soccer_7: '⚽', soccer_11: '⚽', basket: '🏀', basket_3v3: '🏀', volleyball: '🏐', beach_volley: '🏐', darts: '🎯', chess: '♟️', cards: '🃏', check: '✓', played: '▶' };
+  return map[name] || '🏅';
 }
 
 function hydrateStaticEmojis() {
@@ -2543,12 +2689,28 @@ var CONTRAST_KEY = 'tornei_high_contrast';
 var THEME_KEY = 'tornei_theme';
 var VOICE_KEY = 'tornei_voice';
 var WAKE_KEY = 'tornei_wakelock';
+var RECENT_SPORTS_KEY = 'tornei_recent_sports';
 var TENNIS_PTS = ['0', '15', '30', '40'];
-var SPORT_META = {
-  mini_tennis: { icon: 'tennis', label: 'Mini Tennis', accent: '#C8FF00', accent2: '#F06438' },
-  ping_pong: { icon: 'ping_pong', label: 'Ping Pong', accent: '#00D4FF', accent2: '#3B82F6' },
-  beach_tennis: { icon: 'beach_tennis', label: 'Beach Tennis', accent: '#FF6B35', accent2: '#00E5CC' }
+var SPORT_META = (typeof window !== 'undefined' && window.SPORTS_MAP) ? window.SPORTS_MAP : {
+  mini_tennis: { id: 'mini_tennis', icon: 'tennis', label: 'Mini Tennis', engine: 'points_race', accent: '#C8FF00', accentRgb: '200,255,0', accent2: '#F06438', lightAccent: '#5A8000', lightAccentRgb: '90,128,0', defaults: { target: 10, targetOptions: [7, 10, 15], winBy2: true } },
+  ping_pong: { id: 'ping_pong', icon: 'ping_pong', label: 'Ping Pong', engine: 'points_race', accent: '#00D4FF', accentRgb: '0,212,255', accent2: '#3B82F6', lightAccent: '#0077B6', lightAccentRgb: '0,119,182', defaults: { target: 11, targetOptions: [11, 21], winBy2: true, serveRotation: true } },
+  beach_tennis: { id: 'beach_tennis', icon: 'beach_tennis', label: 'Beach Tennis', engine: 'tennis_sets', accent: '#FF6B35', accentRgb: '255,107,53', accent2: '#00E5CC', lightAccent: '#D94B1A', lightAccentRgb: '217,75,26', defaults: { sets: 1, games: 6, noAd: true } }
 };
+
+function getSportMetaSafe(sportId) {
+  if (typeof window !== 'undefined' && window.TorneiSports && window.TorneiSports.getMeta) {
+    return window.TorneiSports.getMeta(sportId);
+  }
+  return SPORT_META[sportId] || SPORT_META.mini_tennis;
+}
+
+function getEffectiveSportEngine(sportId, sportConfig) {
+  if (typeof window !== 'undefined' && window.TorneiSports && window.TorneiSports.getEffectiveEngine) {
+    return window.TorneiSports.getEffectiveEngine(sportId, sportConfig);
+  }
+  if (sportId === 'beach_tennis' || sportId === 'tennis' || sportId === 'padel') return 'tennis_sets';
+  return 'points_race';
+}
 
 class App {
   constructor() {
@@ -2561,6 +2723,15 @@ class App {
     this.expandedHistoryIds = {};
     this._lastScored = null;
     this._confettiPlayed = false;
+    this.sportSearchQuery = '';
+    this.sportCategory = 'all';
+    this.sportPickerOpen = true;
+    try {
+      var rs = JSON.parse(this._safeGetItem(RECENT_SPORTS_KEY) || '[]');
+      this.recentSports = Array.isArray(rs) ? rs : [];
+    } catch(e) {
+      this.recentSports = [];
+    }
 
     // 3-mode theme (dark | light | sole) with legacy highContrast sync
     var savedTheme = this._safeGetItem(THEME_KEY);
@@ -2715,6 +2886,7 @@ class App {
       var opt = document.getElementById('themeOpt-' + t);
       if (opt) opt.classList.toggle('selected', this.theme === t);
     }, this);
+    if (this.state) this.syncSportTheme();
   }
 
   syncSportTheme() {
@@ -2723,13 +2895,45 @@ class App {
       if (sport) document.body.setAttribute('data-sport', sport);
       else if (document.body.removeAttribute) document.body.removeAttribute('data-sport');
     }
+    var targets = [];
+    if (document.documentElement && document.documentElement.style && document.documentElement.style.setProperty) {
+      targets.push(document.documentElement.style);
+    }
+    if (document.body && document.body.style && document.body.style.setProperty) {
+      targets.push(document.body.style);
+    }
+    if (targets.length > 0) {
+      var clearProps = ['--accent', '--accent-rgb', '--accent-2', '--accent-soft', '--accent-border', '--accent-glow', '--accent-fg'];
+      if (!sport || this.theme === 'sole') {
+        targets.forEach(function(st) {
+          clearProps.forEach(function(p) { if (st.removeProperty) st.removeProperty(p); });
+        });
+      } else {
+        var m = getSportMetaSafe(sport);
+        var isLight = this.theme === 'light';
+        var acc = isLight ? (m.lightAccent || m.accent) : m.accent;
+        var rgb = isLight ? (m.lightAccentRgb || m.accentRgb || '90,128,0') : (m.accentRgb || '200,255,0');
+        var acc2 = isLight ? (m.lightAccent2 || m.accent2) : m.accent2;
+        targets.forEach(function(st) {
+          st.setProperty('--accent', acc);
+          st.setProperty('--accent-rgb', rgb);
+          st.setProperty('--accent-2', acc2);
+          st.setProperty('--accent-soft', 'rgba(' + rgb + ', ' + (isLight ? '0.12' : '0.14') + ')');
+          st.setProperty('--accent-border', 'rgba(' + rgb + ', ' + (isLight ? '0.32' : '0.36') + ')');
+          st.setProperty('--accent-glow', 'rgba(' + rgb + ', ' + (isLight ? '0.16' : '0.26') + ')');
+          st.setProperty('--accent-fg', isLight ? '#FFFFFF' : '#090B0F');
+        });
+      }
+    }
     var authed = !!(this.cloud && this.cloud.isAuthenticated());
     var wsBtn = document.getElementById('workspaceSwitcherBtn');
     var pill = document.getElementById('headerSportPill');
     if (wsBtn) wsBtn.classList.toggle('hidden', !authed);
     if (pill) {
-      if (!authed && sport && SPORT_META[sport]) {
-        pill.innerHTML = E(SPORT_META[sport].icon, '0.82rem') + '<span>' + escapeHtml(SPORT_META[sport].label) + '</span>';
+      if (!authed && sport) {
+        var sm = getSportMetaSafe(sport);
+        var dispName = this.getSportDisplayName(sport, this.state.sportConfig);
+        pill.innerHTML = E(sm.icon, '0.82rem') + '<span>' + escapeHtml(dispName) + '</span>';
         pill.classList.remove('hidden');
       } else {
         pill.classList.add('hidden');
@@ -2759,12 +2963,16 @@ class App {
     var tS = document.getElementById('authTabSignup');
     var nw = document.getElementById('authNameWrap');
     var ni = document.getElementById('authDisplayName');
+    var cw = document.getElementById('authConsentWrap');
+    var cc = document.getElementById('authConsentCheck');
     var sb = document.getElementById('authSubmitBtn');
     var nb = document.getElementById('authNoticeBox');
     if (tL) tL.classList.toggle('selected', !isUp);
     if (tS) tS.classList.toggle('selected', isUp);
     if (nw) nw.classList.toggle('hidden', !isUp);
     if (ni) ni.required = isUp;
+    if (cw) cw.classList.toggle('hidden', !isUp);
+    if (cc) cc.required = isUp;
     if (sb) sb.textContent = isUp ? 'Crea Account' : 'Accedi';
     if (nb) nb.classList.add('hidden');
   }
@@ -2778,6 +2986,11 @@ class App {
     var email = (document.getElementById('authEmail').value || '').trim();
     var pass = document.getElementById('authPassword').value || '';
     var name = (document.getElementById('authDisplayName').value || '').trim();
+    var consentChk = document.getElementById('authConsentCheck');
+    if (this.authMode === 'signup' && consentChk && !consentChk.checked) {
+      this.showToast('Accetta Privacy Policy, Termini di Servizio e conferma l\'età minima (14+).', 'warn');
+      return;
+    }
     var btn = document.getElementById('authSubmitBtn');
     var nb = document.getElementById('authNoticeBox');
     var resendBtn = document.getElementById('btnResendConfirm');
@@ -2848,6 +3061,122 @@ class App {
         self.showToast('Disconnesso', 'info');
       });
     }, null, 'Esci', 'btn-danger');
+  }
+
+  // ===== STORE COMPLIANCE: LEGAL DOCS, ACCOUNT DELETION & UGC REPORTS =====
+  openLegalModal(docType) {
+    var isPrivacy = docType !== 'terms';
+    var title = isPrivacy ? 'Informativa Privacy (GDPR)' : 'Termini di Servizio & EULA';
+    var body = isPrivacy
+      ? '<div class="legal-doc-body">'
+        + '<p><strong>Ultimo aggiornamento:</strong> Dicembre 2026</p>'
+        + '<h4>1. Dati raccolti e finalità</h4>'
+        + '<p>TORNEI raccoglie esclusivamente i dati necessari a creare il tuo account personale e sincronizzare i tuoi TEAM e tornei in tempo reale: indirizzo email, nickname scelto, eventuale immagine profilo/TEAM e dati sportivi (partite, classifiche, storico).</p>'
+        + '<h4>2. Base giuridica &amp; Sub-responsabili</h4>'
+        + '<p>Il trattamento avviene per l\'esecuzione del servizio richiesto (Art. 6.1.b GDPR). I dati sono archiviati su infrastruttura <strong>Supabase</strong> (regione <strong>UE Irlanda — eu-west-1</strong>) con crittografia TLS in transito. L\'app non utilizza tracciatori pubblicitari né vende dati a terzi.</p>'
+        + '<h4>3. Età minima (Art. 8 GDPR / D.Lgs 101/2018)</h4>'
+        + '<p>L\'utilizzo con account è riservato a utenti con almeno <strong>14 anni</strong> in Italia (o l\'età minima digitale del proprio Paese) oppure con il consenso di chi esercita la responsabilità genitoriale.</p>'
+        + '<h4>4. Diritti e Cancellazione Account</h4>'
+        + '<p>Puoi esportare i tuoi dati in JSON in qualsiasi momento oppure <strong>eliminare definitivamente il tuo account</strong> direttamente dall\'app (Strumenti &rarr; Elimina Account) o dalla pagina web dedicata. Hai inoltre diritto di reclamo al Garante per la Protezione dei Dati Personali.</p>'
+        + '<p class="mt-2"><a href="privacy.html" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700;">Apri versione completa web &rsaquo;</a></p>'
+        + '</div>'
+      : '<div class="legal-doc-body">'
+        + '<p><strong>Ultimo aggiornamento:</strong> Dicembre 2026</p>'
+        + '<h4>1. Utilizzo del servizio</h4>'
+        + '<p>TORNEI consente di organizzare tornei multi-sport e gestire gruppi (TEAM) sincronizzati tra i partecipanti. L\'uso è personale e ricreativo.</p>'
+        + '<h4>2. Contenuti degli utenti (UGC) — Tolleranza zero su abusi</h4>'
+        + '<p>È severamente vietato utilizzare nomi TEAM, descrizioni, nickname o immagini profilo/TEAM offensivi, diffamatori, violenti, discriminatori o che violino diritti di terzi.</p>'
+        + '<ul><li>Ogni utente può segnalare contenuti o TEAM inappropriati tramite il pulsante <strong>Segnala TEAM</strong>.</li>'
+        + '<li>È sempre possibile abbandonare immediatamente un TEAM tramite <strong>Esci dal TEAM</strong>.</li>'
+        + '<li>Le segnalazioni vengono verificate e i contenuti in violazione vengono rimossi entro 24 ore, con eventuale sospensione dell\'account responsabile.</li></ul>'
+        + '<h4>3. Account e Responsabilità</h4>'
+        + '<p>L\'utente è responsabile della riservatezza delle proprie credenziali. Il servizio è fornito "così com\'è" senza garanzie di disponibilità ininterrotta. Puoi cessare l\'uso ed eliminare il tuo account in ogni momento.</p>'
+        + '<p class="mt-2"><a href="terms.html" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700;">Apri versione completa web &rsaquo;</a></p>'
+        + '</div>';
+    this.openModalForm(
+      '<div class="flex justify-between items-center mb-3">'
+      + '<h3 style="margin:0;">' + title + '</h3>'
+      + '<button type="button" class="btn-small btn-secondary" onclick="app.closeModalForm()">Chiudi</button>'
+      + '</div>' + body
+    );
+  }
+
+  openDeleteAccountModal() {
+    if (!this.cloud || !this.cloud.isAuthenticated()) {
+      this.showToast('Devi prima accedere al tuo account.', 'warn');
+      return;
+    }
+    this.openModalForm(
+      '<h3 class="mb-2" style="color:var(--danger-color);">Elimina Account Definitivamente</h3>'
+      + '<p class="text-secondary mb-3" style="font-size:0.84rem;">Questa operazione è <strong>irreversibile</strong>: verranno eliminati il tuo account, profilo, avatar, spazio personale e gli eventuali TEAM di cui sei l\'unico membro.</p>'
+      + '<form onsubmit="app.submitDeleteAccount(event)">'
+      + '<label class="section-label" for="deleteAccountConfirmInput"><span>Scrivi ELIMINA per confermare</span></label>'
+      + '<input type="text" id="deleteAccountConfirmInput" placeholder="ELIMINA" autocomplete="off" required style="text-transform:uppercase;letter-spacing:0.08em;font-weight:800;">'
+      + '<div class="flex gap-2 mt-2">'
+      + '<button type="button" class="btn-secondary" style="flex:1" onclick="app.closeModalForm()">Annulla</button>'
+      + '<button type="submit" id="btnConfirmDeleteAccount" class="btn-danger" style="flex:1">Elimina Definitivamente</button>'
+      + '</div></form>'
+    );
+  }
+
+  submitDeleteAccount(e) {
+    e.preventDefault();
+    var inp = document.getElementById('deleteAccountConfirmInput');
+    var val = inp ? inp.value.trim().toUpperCase() : '';
+    if (val !== 'ELIMINA') {
+      this.showToast('Digita esattamente ELIMINA per procedere.', 'warn');
+      return;
+    }
+    var btn = document.getElementById('btnConfirmDeleteAccount');
+    if (btn) { btn.disabled = true; btn.textContent = 'Eliminazione...'; }
+    var self = this;
+    this.cloud.deleteAccount().then(function() {
+      self.closeModalForm();
+      self.state = self.defaultState();
+      self.showToast('Account e dati personali eliminati definitivamente.', 'info');
+    }).catch(function(err) {
+      self.showToast('Errore eliminazione account: ' + (err && err.message ? err.message : ''), 'error');
+      if (btn) { btn.disabled = false; btn.textContent = 'Elimina Definitivamente'; }
+    });
+  }
+
+  openReportTeamModal(teamId, teamName) {
+    if (!this.cloud || !this.cloud.isAuthenticated()) return;
+    this.openModalForm(
+      '<h3 class="mb-2">Segnala Contenuto / TEAM</h3>'
+      + '<p class="text-secondary mb-3" style="font-size:0.82rem;">Stai segnalando <strong>' + escapeHtml(teamName || 'questo TEAM') + '</strong>. Le segnalazioni vengono esaminate entro 24 ore.</p>'
+      + '<form onsubmit="app.submitContentReport(event, \'' + escapeHtml(teamId || '') + '\', \'' + escapeHtml(teamName || '') + '\')">'
+      + '<label class="section-label" for="reportReasonSelect"><span>Motivo *</span></label>'
+      + '<select id="reportReasonSelect" required>'
+      + '<option value="offensive_name">Nome o descrizione offensiva</option>'
+      + '<option value="inappropriate_avatar">Immagine profilo / avatar inappropriato</option>'
+      + '<option value="harassment">Molestie o comportamento abusivo</option>'
+      + '<option value="spam">Spam o contenuto non pertinente</option>'
+      + '<option value="other">Altro motivo</option>'
+      + '</select>'
+      + '<label class="section-label" for="reportDetailsInput"><span>Dettagli (opzionale)</span></label>'
+      + '<input type="text" id="reportDetailsInput" placeholder="Descrivi brevemente il problema..." maxlength="500">'
+      + '<div class="flex gap-2 mt-2">'
+      + '<button type="button" class="btn-secondary" style="flex:1" onclick="app.closeModalForm()">Annulla</button>'
+      + '<button type="submit" id="btnSubmitReport" class="btn-danger" style="flex:1">Invia Segnalazione</button>'
+      + '</div></form>'
+    );
+  }
+
+  submitContentReport(e, teamId, teamName) {
+    e.preventDefault();
+    var reason = (document.getElementById('reportReasonSelect') && document.getElementById('reportReasonSelect').value) || 'other';
+    var details = (document.getElementById('reportDetailsInput') && document.getElementById('reportDetailsInput').value.trim()) || '';
+    var btn = document.getElementById('btnSubmitReport');
+    if (btn) { btn.disabled = true; btn.textContent = 'Invio...'; }
+    var self = this;
+    this.cloud.reportContent(teamId || null, teamName || '', reason, details).then(function() {
+      self.closeModalForm();
+      self.showToast('Segnalazione inviata. Grazie per il contributo!', 'success');
+    }).catch(function(err) {
+      self.showToast('Errore invio segnalazione: ' + (err && err.message ? err.message : ''), 'error');
+      if (btn) { btn.disabled = false; btn.textContent = 'Invia Segnalazione'; }
+    });
   }
 
   updateSyncBadge() {
@@ -2940,6 +3269,30 @@ class App {
     if (ov) ov.classList.add('hidden');
   }
 
+  buildSportSelectOptions(selectedId) {
+    var html = '<option value=""' + (!selectedId ? ' selected' : '') + '>Multi-Sport (nessun default)</option>';
+    var cats = (typeof window !== 'undefined' && window.SPORTS_CATEGORIES) || [];
+    var catalog = (typeof window !== 'undefined' && window.SPORTS_CATALOG) || Object.values(SPORT_META);
+    var catGroups = cats.filter(function(c) { return c.id !== 'all' && c.id !== 'recent'; });
+    if (catGroups.length === 0) {
+      catalog.forEach(function(s) {
+        html += '<option value="' + escapeHtml(s.id) + '"' + (selectedId === s.id ? ' selected' : '') + '>' + escapeHtml(s.label) + '</option>';
+      });
+      return html;
+    }
+    catGroups.forEach(function(cat) {
+      var items = catalog.filter(function(s) { return s.category === cat.id; });
+      if (!items.length) return;
+      html += '<optgroup label="' + escapeHtml(cat.label) + '">';
+      items.forEach(function(s) {
+        html += '<option value="' + escapeHtml(s.id) + '"' + (selectedId === s.id ? ' selected' : '') + '>' + escapeHtml(s.label) + '</option>';
+      });
+      html += '</optgroup>';
+    });
+    html += '<option value="custom"' + (selectedId === 'custom' ? ' selected' : '') + '>Sport Personalizzato</option>';
+    return html;
+  }
+
   openCreateTeamModal() {
     this.openModalForm(
       '<h3 class="mb-3">Crea un nuovo TEAM</h3>'
@@ -2949,16 +3302,11 @@ class App {
       + '<div style="flex:1;min-width:0;"><div style="font-weight:800;font-size:0.86rem;margin-bottom:4px;">Immagine profilo TEAM</div>'
       + '<input type="file" id="createTeamAvatar" accept="image/*" style="margin:0;padding:7px;font-size:0.78rem;"></div></div>'
       + '<label class="section-label" for="createTeamName"><span>Nome TEAM *</span></label>'
-      + '<input type="text" id="createTeamName" placeholder="Es. TEAM Circolo, Beach Club..." minlength="2" maxlength="40" required>'
+      + '<input type="text" id="createTeamName" placeholder="Es. TEAM Circolo, Calcetto Giovedì..." minlength="2" maxlength="40" required>'
       + '<label class="section-label" for="createTeamDesc"><span>Descrizione (opzionale)</span></label>'
       + '<input type="text" id="createTeamDesc" placeholder="Es. Sfide del venerdì sera..." maxlength="160">'
       + '<label class="section-label" for="createTeamSport"><span>Sport Preferito</span></label>'
-      + '<select id="createTeamSport">'
-      + '<option value="">Multi-Sport (nessun default)</option>'
-      + '<option value="mini_tennis">Mini Tennis</option>'
-      + '<option value="ping_pong">Ping Pong</option>'
-      + '<option value="beach_tennis">Beach Tennis</option>'
-      + '</select>'
+      + '<select id="createTeamSport">' + this.buildSportSelectOptions('') + '</select>'
       + '<div class="flex gap-2 mt-2">'
       + '<button type="button" class="btn-secondary" style="flex:1" onclick="app.closeModalForm()">Annulla</button>'
       + '<button type="submit" id="btnSubmitCreateTeam" style="flex:1">Crea TEAM</button>'
@@ -3002,12 +3350,7 @@ class App {
       + '<label class="section-label" for="editTeamDesc"><span>Descrizione</span></label>'
       + '<input type="text" id="editTeamDesc" value="' + escapeHtml(t.description || '') + '" maxlength="160">'
       + '<label class="section-label" for="editTeamSport"><span>Sport Preferito</span></label>'
-      + '<select id="editTeamSport">'
-      + '<option value=""' + (!t.default_sport ? ' selected' : '') + '>Multi-Sport</option>'
-      + '<option value="mini_tennis"' + (t.default_sport === 'mini_tennis' ? ' selected' : '') + '>Mini Tennis</option>'
-      + '<option value="ping_pong"' + (t.default_sport === 'ping_pong' ? ' selected' : '') + '>Ping Pong</option>'
-      + '<option value="beach_tennis"' + (t.default_sport === 'beach_tennis' ? ' selected' : '') + '>Beach Tennis</option>'
-      + '</select>'
+      + '<select id="editTeamSport">' + this.buildSportSelectOptions(t.default_sport || '') + '</select>'
       + '<div class="flex gap-2 mt-2">'
       + '<button type="button" class="btn-secondary" style="flex:1" onclick="app.closeModalForm()">Annulla</button>'
       + '<button type="submit" id="btnSubmitEditTeam" style="flex:1">Salva</button>'
@@ -3340,10 +3683,13 @@ class App {
     state.matches.forEach(function(m){
       if (!m.sport) m.sport = state.sport || 'mini_tennis';
       if (m.sport === 'mini_tennis' && !m.mtState) m.mtState = { target: (state.sportConfig && state.sportConfig.miniTennisTarget) || 10 };
-      if (m.sport === 'beach_tennis' && m.btState) {
+      if (m.btState) {
         if (!Array.isArray(m.btState.undoStack)) m.btState.undoStack = [];
         if (!m.btState.gamesPerSet) m.btState.gamesPerSet = 6;
         if (!m.btState.initialServer) m.btState.initialServer = 'p1';
+      }
+      if (m.rsState && !Array.isArray(m.rsState.undoStack)) {
+        m.rsState.undoStack = [];
       }
       if (m.sport === 'ping_pong' && m.ppState && !m.ppState.initialServer) {
         m.ppState.initialServer = 'p1';
@@ -3397,7 +3743,7 @@ class App {
     };
   }
 
-  // ===== SETUP SELECTION =====
+  // ===== SETUP SELECTION & SEARCHABLE SPORT PICKER =====
   setTournamentName(val) {
     if (this.state.isTournamentActive) return;
     this.state.tournamentName = String(val || '').slice(0, 40);
@@ -3405,16 +3751,111 @@ class App {
     this.syncSportTheme();
   }
 
+  _recordRecentSport(sportId) {
+    if (!sportId) return;
+    var list = (this.recentSports || []).filter(function(id) { return id !== sportId; });
+    list.unshift(sportId);
+    this.recentSports = list.slice(0, 8);
+    this._safeSetItem(RECENT_SPORTS_KEY, JSON.stringify(this.recentSports));
+  }
+
+  getRecentSportsList() {
+    var seen = {};
+    var out = [];
+    (this.recentSports || []).forEach(function(id) {
+      if (id && !seen[id]) { seen[id] = true; out.push(id); }
+    });
+    (this.state && this.state.history || []).slice().reverse().forEach(function(h) {
+      if (h && h.sport && !seen[h.sport]) { seen[h.sport] = true; out.push(h.sport); }
+    });
+    return out.slice(0, 8);
+  }
+
+  setSportSearch(val) {
+    this.sportSearchQuery = String(val || '');
+    var clr = document.getElementById('sportSearchClear');
+    if (clr) clr.classList.toggle('hidden', !this.sportSearchQuery.trim());
+    this.renderSportCatalog();
+  }
+
+  clearSportSearch() {
+    this.sportSearchQuery = '';
+    var inp = document.getElementById('sportSearchInput');
+    if (inp) inp.value = '';
+    var clr = document.getElementById('sportSearchClear');
+    if (clr) clr.classList.add('hidden');
+    this.renderSportCatalog();
+  }
+
+  setSportCategory(catId) {
+    this.sportCategory = catId || 'all';
+    if (this.sportSearchQuery) {
+      this.sportSearchQuery = '';
+      var inp = document.getElementById('sportSearchInput');
+      if (inp) inp.value = '';
+      var clr = document.getElementById('sportSearchClear');
+      if (clr) clr.classList.add('hidden');
+    }
+    this.renderSportCatalog();
+  }
+
+  toggleSportPicker(open) {
+    this.sportPickerOpen = open === undefined ? !this.sportPickerOpen : !!open;
+    this.renderSetup();
+  }
+
+  _buildDefaultSportConfig(sport) {
+    var meta = getSportMetaSafe(sport);
+    var d = (meta && meta.defaults) || {};
+    if (sport === 'mini_tennis') {
+      return { miniTennisTarget: d.target || 10, target: d.target || 10, winBy2: true, unitLabel: 'Punti' };
+    }
+    if (sport === 'ping_pong') {
+      return { pingPongTarget: null, winBy2: true, serveRotation: true, unitLabel: 'Punti' };
+    }
+    if (sport === 'beach_tennis') {
+      return { beachTennisSets: null, beachTennisGames: d.games || 6, beachTennisNoAd: false };
+    }
+    var eng = meta ? meta.engine : 'score_free';
+    if (eng === 'tennis_sets') {
+      return {
+        beachTennisSets: d.sets || 1,
+        beachTennisGames: d.games || 6,
+        beachTennisNoAd: !!d.noAd
+      };
+    }
+    if (eng === 'rally_sets') {
+      return {
+        rallySets: d.sets || 3,
+        rallyPoints: d.pointsPerSet || 21,
+        rallyDecisivePoints: d.decisivePoints || 15,
+        rallyWinBy2: d.winBy2 !== false
+      };
+    }
+    if (eng === 'points_race') {
+      return {
+        target: d.target || 10,
+        winBy2: !!d.winBy2,
+        serveRotation: !!d.serveRotation,
+        quickSteps: d.quickSteps || [1],
+        unitLabel: d.unitLabel || 'Punti'
+      };
+    }
+    return {
+      allowDraws: d.allowDraws !== false,
+      quickSteps: d.quickSteps || [1],
+      unitLabel: d.unitLabel || 'Punti',
+      customName: sport === 'custom' ? '' : undefined,
+      customEngine: sport === 'custom' ? 'score_free' : undefined
+    };
+  }
+
   selectSport(sport) {
     if (this.state.isTournamentActive) return;
     this.state.sport = sport;
-    if (sport === 'mini_tennis') {
-      this.state.sportConfig = { miniTennisTarget: 10 };
-    } else if (sport === 'beach_tennis') {
-      this.state.sportConfig = { beachTennisGames: 6, beachTennisNoAd: false };
-    } else {
-      this.state.sportConfig = null;
-    }
+    this.state.sportConfig = this._buildDefaultSportConfig(sport);
+    this.sportPickerOpen = false;
+    this._recordRecentSport(sport);
     this.saveState();
     this.vibrate('LIGHT');
     this.renderSetup();
@@ -3422,8 +3863,37 @@ class App {
 
   selectSportConfig(key, value) {
     if (this.state.isTournamentActive) return;
-    if (!this.state.sportConfig) this.state.sportConfig = {};
+    if (!this.state.sportConfig) this.state.sportConfig = this._buildDefaultSportConfig(this.state.sport);
     this.state.sportConfig[key] = value;
+    if (key === 'miniTennisTarget') this.state.sportConfig.target = value;
+    if (key === 'pingPongTarget') this.state.sportConfig.target = value;
+    this.saveState();
+    this.vibrate('LIGHT');
+    this.renderSetup();
+  }
+
+  setCustomSportName(val) {
+    if (this.state.isTournamentActive) return;
+    if (!this.state.sportConfig) this.state.sportConfig = this._buildDefaultSportConfig('custom');
+    this.state.sportConfig.customName = String(val || '').slice(0, 36);
+    this.saveState();
+    this.syncSportTheme();
+    var infoCard = document.getElementById('sportInfoCard');
+    if (infoCard) this.renderSetupInfoCard();
+  }
+
+  selectCustomEngine(eng) {
+    if (this.state.isTournamentActive) return;
+    var prevName = (this.state.sportConfig && this.state.sportConfig.customName) || '';
+    if (eng === 'tennis_sets') {
+      this.state.sportConfig = { customName: prevName, customEngine: 'tennis_sets', beachTennisSets: 1, beachTennisGames: 6, beachTennisNoAd: false };
+    } else if (eng === 'rally_sets') {
+      this.state.sportConfig = { customName: prevName, customEngine: 'rally_sets', rallySets: 3, rallyPoints: 21, rallyDecisivePoints: 15, rallyWinBy2: true };
+    } else if (eng === 'points_race') {
+      this.state.sportConfig = { customName: prevName, customEngine: 'points_race', target: 11, winBy2: true, quickSteps: [1], unitLabel: 'Punti' };
+    } else {
+      this.state.sportConfig = { customName: prevName, customEngine: 'score_free', allowDraws: true, quickSteps: [1], unitLabel: 'Punti' };
+    }
     this.saveState();
     this.vibrate('LIGHT');
     this.renderSetup();
@@ -3433,6 +3903,14 @@ class App {
     if (this.state.isTournamentActive) return;
     if (!this.state.sportConfig) this.state.sportConfig = {};
     this.state.sportConfig.beachTennisNoAd = !!checked;
+    this.saveState();
+    this.renderSetup();
+  }
+
+  toggleSportBoolConfig(key, checked) {
+    if (this.state.isTournamentActive) return;
+    if (!this.state.sportConfig) this.state.sportConfig = {};
+    this.state.sportConfig[key] = !!checked;
     this.saveState();
     this.renderSetup();
   }
@@ -3463,16 +3941,50 @@ class App {
   // ===== UI HELPERS =====
   vibrate(style) { NativeBridge.haptic(style || 'MEDIUM'); }
 
-  sportLabelHtml(sport, size) {
-    var meta = SPORT_META[sport];
-    if (!meta) return escapeHtml(sport || '');
-    return E(meta.icon, size || '1.05rem') + ' ' + meta.label;
+  getSportDisplayName(sport, cfg) {
+    if (typeof window !== 'undefined' && window.TorneiSports && window.TorneiSports.getDisplayName) {
+      return window.TorneiSports.getDisplayName(sport, cfg);
+    }
+    if (sport === 'custom' && cfg && cfg.customName && String(cfg.customName).trim()) {
+      return String(cfg.customName).trim();
+    }
+    var meta = getSportMetaSafe(sport);
+    return meta ? meta.label : (sport || '');
   }
 
-  sportLabelText(sport) {
-    var meta = SPORT_META[sport];
-    if (!meta) return sport || '';
-    return E_TEXT(meta.icon) + ' ' + meta.label;
+  sportLabelHtml(sport, size, cfg) {
+    var meta = getSportMetaSafe(sport);
+    var lbl = this.getSportDisplayName(sport, cfg !== undefined ? cfg : (this.state && this.state.sport === sport ? this.state.sportConfig : null));
+    if (!meta) return escapeHtml(lbl || sport || '');
+    return E(meta.icon, size || '1.05rem') + ' ' + escapeHtml(lbl);
+  }
+
+  sportLabelText(sport, cfg) {
+    var meta = getSportMetaSafe(sport);
+    var lbl = this.getSportDisplayName(sport, cfg !== undefined ? cfg : (this.state && this.state.sport === sport ? this.state.sportConfig : null));
+    if (!meta) return lbl || sport || '';
+    return E_TEXT(meta.icon) + ' ' + lbl;
+  }
+
+  getSportConfigSummary(sport, cfg) {
+    if (!sport || !cfg) return '';
+    var eng = getEffectiveSportEngine(sport, cfg);
+    if (sport === 'mini_tennis') return (cfg.miniTennisTarget || cfg.target || 10) + ' pt';
+    if (sport === 'ping_pong') return (cfg.pingPongTarget || cfg.target || 11) + ' pt';
+    if (eng === 'tennis_sets') {
+      var setsTxt = cfg.beachTennisSets === '3_stb' ? 'Bo3 + Super TB' : (cfg.beachTennisSets === 3 ? 'Bo3' : '1 Set');
+      return setsTxt + ', ' + (cfg.beachTennisGames || 6) + 'g' + (cfg.beachTennisNoAd ? ', Punto d\'Oro' : '');
+    }
+    if (eng === 'rally_sets') {
+      var rs = cfg.rallySets || 3;
+      var rTxt = rs === 1 ? '1 Set' : ('Bo' + rs);
+      return rTxt + ' ai ' + (cfg.rallyPoints || 21) + ' pt' + (rs > 1 && cfg.rallyDecisivePoints && cfg.rallyDecisivePoints !== cfg.rallyPoints ? (' (TB ' + cfg.rallyDecisivePoints + ')') : '');
+    }
+    if (eng === 'points_race') {
+      var u = cfg.unitLabel || 'pt';
+      return 'Target ' + (cfg.target || 10) + ' ' + u + (cfg.winBy2 ? ' (scarto 2)' : '');
+    }
+    return cfg.allowDraws ? 'Punteggio libero · Pareggi ON' : 'Punteggio libero';
   }
 
   formatLabel(fmt, mode) {
@@ -3575,29 +4087,60 @@ class App {
 
   // ===== MATCH FACTORY & TOURNAMENT GENERATORS =====
   _createMatchObject(id, round, p1, p2, sport, cfg, extra) {
+    var eng = getEffectiveSportEngine(sport, cfg);
+    var meta = getSportMetaSafe(sport);
+    var defs = (meta && meta.defaults) || {};
     var m = Object.assign({
       id: id, round: round, player1: p1, player2: p2,
       score1: 0, score2: 0, foul1: 0, foul2: 0,
-      played: false, walkover: false, forfeitBy: null, sport: sport, stage: 'GROUP'
+      played: false, walkover: false, forfeitBy: null,
+      sport: sport, engine: eng, stage: 'GROUP'
     }, extra || {});
 
     if (sport === 'mini_tennis') {
-      m.mtState = { target: (cfg && cfg.miniTennisTarget) || 10 };
+      m.mtState = { target: (cfg && (cfg.miniTennisTarget || cfg.target)) || 10 };
     } else if (sport === 'ping_pong') {
-      var target = (cfg && cfg.pingPongTarget) || 11;
+      var target = (cfg && (cfg.pingPongTarget || cfg.target)) || 11;
       m.ppState = { target: target, servesPerRotation: target === 11 ? 2 : 5, initialServer: 'p1' };
-    } else if (sport === 'beach_tennis') {
-      var setsOpt = cfg ? cfg.beachTennisSets : 1;
+    } else if (eng === 'tennis_sets') {
+      var setsOpt = (cfg && cfg.beachTennisSets != null) ? cfg.beachTennisSets : (defs.sets || 1);
       var setsTarget = (setsOpt === 3 || setsOpt === '3_stb') ? 2 : 1;
       m.btState = {
         sets: [], games1: 0, games2: 0, points1: 0, points2: 0,
         inTiebreak: false, inSuperTiebreak: false, tbPoints1: 0, tbPoints2: 0,
         setsTarget: setsTarget,
         superTiebreakOnThird: setsOpt === '3_stb',
-        gamesPerSet: (cfg && cfg.beachTennisGames) || 6,
-        noAd: !!(cfg && cfg.beachTennisNoAd),
+        gamesPerSet: (cfg && cfg.beachTennisGames) || defs.games || 6,
+        noAd: cfg && cfg.beachTennisNoAd !== undefined ? !!cfg.beachTennisNoAd : !!defs.noAd,
         initialServer: 'p1',
         undoStack: []
+      };
+    } else if (eng === 'rally_sets') {
+      var rSets = (cfg && cfg.rallySets) || defs.sets || 3;
+      var rSetsTarget = rSets === 5 ? 3 : (rSets === 3 ? 2 : 1);
+      m.rsState = {
+        sets: [],
+        p1: 0, p2: 0,
+        setsTarget: rSetsTarget,
+        maxSets: rSets,
+        pointsPerSet: (cfg && cfg.rallyPoints) || defs.pointsPerSet || 21,
+        decisivePoints: (cfg && cfg.rallyDecisivePoints) || defs.decisivePoints || 15,
+        winBy2: cfg && cfg.rallyWinBy2 !== undefined ? !!cfg.rallyWinBy2 : (defs.winBy2 !== false),
+        undoStack: []
+      };
+    } else if (eng === 'points_race') {
+      m.prState = {
+        target: (cfg && cfg.target) || defs.target || 10,
+        winBy2: cfg && cfg.winBy2 !== undefined ? !!cfg.winBy2 : !!defs.winBy2,
+        quickSteps: (cfg && cfg.quickSteps) || defs.quickSteps || [1],
+        unitLabel: (cfg && cfg.unitLabel) || defs.unitLabel || 'Punti'
+      };
+    } else {
+      var isKo = !!(m.isKnockout);
+      m.fsState = {
+        allowDraws: isKo ? false : (cfg && cfg.allowDraws !== undefined ? !!cfg.allowDraws : (defs.allowDraws !== false)),
+        quickSteps: (cfg && cfg.quickSteps) || defs.quickSteps || [1],
+        unitLabel: (cfg && cfg.unitLabel) || defs.unitLabel || 'Punti'
       };
     }
     return m;
@@ -3834,6 +4377,14 @@ class App {
     else nextM.player2 = winner;
   }
 
+  _getMatchEngine(m) {
+    if (!m) return 'points_race';
+    if (m.btState || m.engine === 'tennis_sets' || m.sport === 'beach_tennis') return 'tennis_sets';
+    if (m.rsState || m.engine === 'rally_sets') return 'rally_sets';
+    if (m.mtState || m.ppState || m.prState || m.engine === 'points_race' || m.sport === 'mini_tennis' || m.sport === 'ping_pong') return 'points_race';
+    return 'score_free';
+  }
+
   isMiniTennisWinningScore(s1, s2, target) {
     target = target || 10;
     var max = Math.max(s1, s2), min = Math.min(s1, s2);
@@ -3845,24 +4396,64 @@ class App {
     return (s1 >= target || s2 >= target) && Math.abs(s1 - s2) >= 2;
   }
 
+  isPointsRaceWinningScore(s1, s2, target, winBy2) {
+    target = target || 10;
+    if (winBy2) return (s1 >= target || s2 >= target) && Math.abs(s1 - s2) >= 2;
+    return (s1 >= target || s2 >= target) && s1 !== s2;
+  }
+
+  _getRallySetTarget(rs, s1, s2) {
+    if (!rs) return 21;
+    var isDecisive = (rs.maxSets > 1) && ((s1 || 0) === rs.setsTarget - 1) && ((s2 || 0) === rs.setsTarget - 1);
+    return isDecisive ? (rs.decisivePoints || rs.pointsPerSet || 15) : (rs.pointsPerSet || 21);
+  }
+
   getMatchSituationAlert(m) {
     if (!m || m.played) return null;
     var sport = m.sport || 'mini_tennis';
+    var eng = this._getMatchEngine(m);
     var s1 = m.score1 || 0, s2 = m.score2 || 0;
 
-    if (sport === 'mini_tennis' || sport === 'ping_pong') {
+    if (eng === 'points_race') {
       var target = sport === 'mini_tennis'
         ? ((m.mtState && m.mtState.target) || 10)
-        : ((m.ppState && m.ppState.target) || 21);
-      var p1MP = s1 >= target - 1 && s1 > s2;
-      var p2MP = s2 >= target - 1 && s2 > s1;
-      if (p1MP) return { text: 'Match Point · ' + m.player1, kind: 'critical' };
-      if (p2MP) return { text: 'Match Point · ' + m.player2, kind: 'critical' };
-      if (s1 >= target - 1 && s1 === s2) return { text: 'Vantaggi · Servono 2 punti di scarto', kind: 'warn' };
+        : (sport === 'ping_pong'
+            ? ((m.ppState && m.ppState.target) || 21)
+            : ((m.prState && m.prState.target) || 10));
+      var winBy2 = sport === 'mini_tennis' || sport === 'ping_pong' || !!(m.prState && m.prState.winBy2);
+      var p1MP = winBy2 ? (s1 >= target - 1 && s1 > s2) : (s1 === target - 1);
+      var p2MP = winBy2 ? (s2 >= target - 1 && s2 > s1) : (s2 === target - 1);
+      if (p1MP && !p2MP) return { text: 'Match Point · ' + m.player1, kind: 'critical' };
+      if (p2MP && !p1MP) return { text: 'Match Point · ' + m.player2, kind: 'critical' };
+      if (p1MP && p2MP && !winBy2) return { text: 'Punto Decisivo!', kind: 'critical' };
+      if (winBy2 && s1 >= target - 1 && s1 === s2) return { text: 'Vantaggi · Servono 2 punti di scarto', kind: 'warn' };
       return null;
     }
 
-    if (sport === 'beach_tennis' && m.btState) {
+    if (eng === 'rally_sets' && m.rsState) {
+      var rs = m.rsState;
+      var setTgt = this._getRallySetTarget(rs, s1, s2);
+      var p1 = rs.p1 || 0, p2 = rs.p2 || 0;
+      var wb2 = rs.winBy2 !== false;
+      var p1SP = wb2 ? (p1 >= setTgt - 1 && p1 > p2) : (p1 === setTgt - 1);
+      var p2SP = wb2 ? (p2 >= setTgt - 1 && p2 > p1) : (p2 === setTgt - 1);
+      if (p1SP && !p2SP) {
+        return { text: (s1 + 1 >= rs.setsTarget ? 'Match Point' : 'Set Point') + ' · ' + m.player1, kind: 'critical' };
+      }
+      if (p2SP && !p1SP) {
+        return { text: (s2 + 1 >= rs.setsTarget ? 'Match Point' : 'Set Point') + ' · ' + m.player2, kind: 'critical' };
+      }
+      if (wb2 && p1 >= setTgt - 1 && p1 === p2) {
+        return { text: 'Vantaggi · Servono 2 punti di scarto', kind: 'warn' };
+      }
+      var isDec = (rs.maxSets > 1) && (s1 === rs.setsTarget - 1) && (s2 === rs.setsTarget - 1);
+      if (isDec && p1 === 0 && p2 === 0) {
+        return { text: 'Set Decisivo ai ' + setTgt + ' punti', kind: 'info' };
+      }
+      return null;
+    }
+
+    if (eng === 'tennis_sets' && m.btState) {
       var bt = m.btState;
       if (this.isBeachChangeEnds(m)) return { text: 'Cambio Campo!', kind: 'warn' };
       if (bt.inSuperTiebreak) {
@@ -3879,13 +4470,13 @@ class App {
         return { text: 'Tie-Break a 7', kind: 'info' };
       }
       var gps = bt.gamesPerSet || 6;
-      var p1 = bt.points1 || 0, p2 = bt.points2 || 0;
-      var p1GamePt = bt.noAd ? (p1 >= 3) : ((p1 >= 3 && p1 > p2));
-      var p2GamePt = bt.noAd ? (p2 >= 3) : ((p2 >= 3 && p2 > p1));
+      var gp1 = bt.points1 || 0, gp2 = bt.points2 || 0;
+      var p1GamePt = bt.noAd ? (gp1 >= 3) : ((gp1 >= 3 && gp1 > gp2));
+      var p2GamePt = bt.noAd ? (gp2 >= 3) : ((gp2 >= 3 && gp2 > gp1));
       var p1SetChance = (bt.games1 + 1 >= gps) && ((bt.games1 + 1) - bt.games2 >= 2);
       var p2SetChance = (bt.games2 + 1 >= gps) && ((bt.games2 + 1) - bt.games1 >= 2);
-      if (p1 >= 3 && p2 >= 3 && bt.noAd) {
-        return { text: 'Punto Secco (No-Ad) 40-40', kind: 'critical' };
+      if (gp1 >= 3 && gp2 >= 3 && bt.noAd) {
+        return { text: 'Punto d\'Oro (No-Ad) 40-40', kind: 'critical' };
       }
       if (p1GamePt && p1SetChance) {
         return { text: (s1 + 1 >= (bt.setsTarget || 1) ? 'Match Point' : 'Set Point') + ' · ' + m.player1, kind: 'critical' };
@@ -3901,19 +4492,37 @@ class App {
     var match = this.state.matches.find(function(m){ return m.id === id; });
     if (!match) return;
     var sport = match.sport || 'mini_tennis';
+    var eng = this._getMatchEngine(match);
+    var s1 = match.score1 || 0, s2 = match.score2 || 0;
+
     if (sport === 'mini_tennis') {
       var target = (match.mtState && match.mtState.target) || (this.state.sportConfig && this.state.sportConfig.miniTennisTarget) || 10;
-      var s1 = match.score1 || 0, s2 = match.score2 || 0;
       if (!this.isMiniTennisWinningScore(s1, s2, target)) {
         this.showToast('Punteggio vincente: ' + target + '-X (X <= ' + (target - 2) + ') o vantaggi con 2 di scarto.', 'warn');
         return;
       }
-      if (match.played) {
-        this.showDialog('Attenzione', 'Partita già salvata (' + match.score1 + '-' + match.score2 + '). Sovrascrivere?',
-          function(){ app.commitMatchScore(match, s1, s2); });
-      } else {
-        this.commitMatchScore(match, s1, s2);
+    } else if (eng === 'points_race' && match.prState) {
+      var prT = match.prState.target || 10;
+      var prWb2 = !!match.prState.winBy2;
+      if (!this.isPointsRaceWinningScore(s1, s2, prT, prWb2)) {
+        this.showToast('Punteggio vincente: raggiungi ' + prT + (prWb2 ? ' con almeno 2 di scarto.' : ' senza parità.'), 'warn');
+        return;
       }
+    } else if (eng === 'score_free') {
+      var allowDraws = !!(match.fsState && match.fsState.allowDraws) && !match.isKnockout;
+      if (s1 === s2 && !allowDraws) {
+        this.showToast(match.isKnockout ? 'In eliminazione diretta serve un vincitore!' : 'Pareggio non ammesso per questo formato.', 'warn');
+        return;
+      }
+    } else {
+      return;
+    }
+
+    if (match.played) {
+      this.showDialog('Attenzione', 'Partita già salvata (' + match.score1 + '-' + match.score2 + '). Sovrascrivere?',
+        function(){ app.commitMatchScore(match, s1, s2); });
+    } else {
+      this.commitMatchScore(match, s1, s2);
     }
   }
 
@@ -3922,8 +4531,8 @@ class App {
     if (!m || m.played) return;
     var pick = Math.random() < 0.5 ? 'p1' : 'p2';
     var name = pick === 'p1' ? m.player1 : m.player2;
-    if (m.sport === 'ping_pong' && m.ppState) m.ppState.initialServer = pick;
-    else if (m.sport === 'beach_tennis' && m.btState) m.btState.initialServer = pick;
+    if (m.ppState) m.ppState.initialServer = pick;
+    else if (m.btState) m.btState.initialServer = pick;
     this.saveState();
     this.vibrate('LIGHT');
     this.showToast('Sorteggio: batte ' + name + '!', 'success');
@@ -3949,6 +4558,7 @@ class App {
     var m = this.state.matches.find(function(x){ return x.id === id; });
     if (!m || m.played) return;
     var sport = m.sport || 'mini_tennis';
+    var eng = this._getMatchEngine(m);
     var w = forfeitPlayerIndex === 1 ? 2 : 1;
     m.walkover = true;
     m.forfeitBy = forfeitPlayerIndex;
@@ -3959,13 +4569,26 @@ class App {
     } else if (sport === 'ping_pong') {
       var tp = (m.ppState && m.ppState.target) || 11;
       s1 = w === 1 ? tp : 0; s2 = w === 2 ? tp : 0;
-    } else if (sport === 'beach_tennis' && m.btState) {
+    } else if (eng === 'tennis_sets' && m.btState) {
       this._pushBeachSnapshot(m);
       var st = m.btState.setsTarget || 1;
       var gps = m.btState.gamesPerSet || 6;
       m.btState.sets = [];
       for (var k = 0; k < st; k++) m.btState.sets.push({ g1: w === 1 ? gps : 0, g2: w === 2 ? gps : 0, inTiebreak: false, tb1: 0, tb2: 0 });
       s1 = w === 1 ? st : 0; s2 = w === 2 ? st : 0;
+    } else if (eng === 'rally_sets' && m.rsState) {
+      this._pushRallySnapshot(m);
+      var rst = m.rsState.setsTarget || 2;
+      var pps = m.rsState.pointsPerSet || 21;
+      m.rsState.sets = [];
+      for (var r = 0; r < rst; r++) m.rsState.sets.push({ p1: w === 1 ? pps : 0, p2: w === 2 ? pps : 0 });
+      m.rsState.p1 = 0; m.rsState.p2 = 0;
+      s1 = w === 1 ? rst : 0; s2 = w === 2 ? rst : 0;
+    } else if (eng === 'points_race' && m.prState) {
+      var prt = m.prState.target || 10;
+      s1 = w === 1 ? prt : 0; s2 = w === 2 ? prt : 0;
+    } else {
+      s1 = w === 1 ? 3 : 0; s2 = w === 2 ? 3 : 0;
     }
     this.commitMatchScore(m, s1, s2);
     this.showToast('Vittoria a tavolino (WO) assegnata a ' + (w === 1 ? m.player1 : m.player2), 'info');
@@ -3975,21 +4598,29 @@ class App {
     var match = this.state.matches.find(function(m){ return m.id === id; });
     if (!match || !match.played) return;
     var sport = match.sport || 'mini_tennis';
+    var eng = this._getMatchEngine(match);
+    var hasUndo = (eng === 'tennis_sets' && match.btState && match.btState.undoStack && match.btState.undoStack.length > 0)
+      || (eng === 'rally_sets' && match.rsState && match.rsState.undoStack && match.rsState.undoStack.length > 0);
     var msg = match.walkover
       ? 'Vuoi annullare il forfait (WO) e riaprire la partita?'
-      : ((sport === 'ping_pong' || (sport === 'beach_tennis' && match.btState && match.btState.undoStack && match.btState.undoStack.length > 0))
+      : ((sport === 'ping_pong' || hasUndo)
           ? 'Vuoi riaprire la partita annullando l\'ultimo punto decisivo?'
           : 'Vuoi riaprire questa partita per correggere il punteggio?');
     this.showDialog('Modifica Partita', msg, function(){
       if (match.walkover) {
         match.walkover = false; match.forfeitBy = null;
-        if (sport === 'beach_tennis' && match.btState && match.btState.undoStack && match.btState.undoStack.length > 0) {
+        if (eng === 'tennis_sets' && match.btState && match.btState.undoStack && match.btState.undoStack.length > 0) {
           app._popBeachSnapshot(match);
+        } else if (eng === 'rally_sets' && match.rsState && match.rsState.undoStack && match.rsState.undoStack.length > 0) {
+          app._popRallySnapshot(match);
         } else {
           match.score1 = 0; match.score2 = 0; match.played = false;
         }
-      } else if (sport === 'beach_tennis') {
+      } else if (eng === 'tennis_sets') {
         if (match.btState && match.btState.undoStack && match.btState.undoStack.length > 0) app._popBeachSnapshot(match);
+        else match.played = false;
+      } else if (eng === 'rally_sets') {
+        if (match.rsState && match.rsState.undoStack && match.rsState.undoStack.length > 0) app._popRallySnapshot(match);
         else match.played = false;
       } else if (sport === 'ping_pong') {
         if ((match.score1 || 0) > (match.score2 || 0)) match.score1 = Math.max(0, (match.score1 || 0) - 1);
@@ -4015,8 +4646,12 @@ class App {
     this.saveState();
     this.vibrate('HEAVY');
 
-    var winner = s1 > s2 ? match.player1 : match.player2;
-    this.speak('Partita terminata! Vince ' + winner);
+    if (s1 === s2) {
+      this.speak('Partita terminata in pareggio! ' + s1 + ' a ' + s2);
+    } else {
+      var winner = s1 > s2 ? match.player1 : match.player2;
+      this.speak('Partita terminata! Vince ' + winner);
+    }
     if (this.fullscreenMatchId === match.id) this.closeFullscreen();
 
     if (this.isTournamentFinished() && !this._confettiPlayed) {
@@ -4032,7 +4667,7 @@ class App {
     this.renderHistory();
   }
 
-  // ===== SCORING ENGINES (MT / PP / BT) =====
+  // ===== SCORING ENGINES (TENNIS SETS / RALLY SETS / POINTS RACE / SCORE FREE) =====
   setScore(matchId, playerIndex, val) {
     var m = this.state.matches.find(function(x){ return x.id === matchId; });
     if (!m) return;
@@ -4062,7 +4697,8 @@ class App {
     if (playerIndex === 1) m.foul1 = Math.max(0, (m.foul1 || 0) - 1);
     else m.foul2 = Math.max(0, (m.foul2 || 0) - 1);
     var opp = playerIndex === 1 ? 2 : 1;
-    if (m.sport === 'beach_tennis') {
+    var eng = this._getMatchEngine(m);
+    if (eng === 'tennis_sets' || eng === 'rally_sets') {
       this.updateScore(matchId, 1, -1);
     } else {
       if (opp === 1) m.score1 = Math.max(0, (m.score1 || 0) - 1);
@@ -4079,11 +4715,16 @@ class App {
     var m = this.state.matches.find(function(x){ return x.id === matchId; });
     if (!m) return;
     var sport = m.sport || 'mini_tennis';
+    var eng = this._getMatchEngine(m);
     if (delta > 0) this._lastScored = { id: matchId, side: playerIndex, ts: Date.now() };
     else this._lastScored = null;
 
-    if (sport === 'beach_tennis') {
+    if (eng === 'tennis_sets') {
       this.updateScoreBT(matchId, playerIndex, delta);
+      return;
+    }
+    if (eng === 'rally_sets') {
+      this.updateScoreRS(matchId, playerIndex, delta);
       return;
     }
 
@@ -4111,10 +4752,92 @@ class App {
         this.commitMatchScore(m, s1, s2);
         return;
       }
+    } else if (eng === 'points_race' && m.prState) {
+      if (delta > 0 && this.isPointsRaceWinningScore(s1, s2, m.prState.target || 10, !!m.prState.winBy2)) {
+        this.commitMatchScore(m, s1, s2);
+        return;
+      }
     }
 
     this.vibrate('LIGHT');
     this.speak(s1 + ' a ' + s2);
+    this.saveState();
+    this.renderMatches();
+    this.renderStandings();
+    if (this.fullscreenMatchId === matchId) this.renderFullscreen();
+  }
+
+  _pushRallySnapshot(m) {
+    if (!m.rsState) return;
+    if (!Array.isArray(m.rsState.undoStack)) m.rsState.undoStack = [];
+    m.rsState.undoStack.push({
+      score1: m.score1 || 0, score2: m.score2 || 0, played: !!m.played,
+      p1: m.rsState.p1 || 0, p2: m.rsState.p2 || 0,
+      sets: JSON.parse(JSON.stringify(m.rsState.sets || []))
+    });
+    if (m.rsState.undoStack.length > 200) m.rsState.undoStack.shift();
+  }
+
+  _popRallySnapshot(m) {
+    if (!m.rsState || !Array.isArray(m.rsState.undoStack) || m.rsState.undoStack.length === 0) return false;
+    var snap = m.rsState.undoStack.pop();
+    m.score1 = snap.score1; m.score2 = snap.score2; m.played = snap.played;
+    m.rsState.p1 = snap.p1; m.rsState.p2 = snap.p2;
+    m.rsState.sets = snap.sets;
+    return true;
+  }
+
+  updateScoreRS(matchId, playerIndex, delta) {
+    var m = this.state.matches.find(function(x){ return x.id === matchId; });
+    if (!m || !m.rsState) return;
+    var rs = m.rsState;
+
+    if (delta < 0) {
+      if (this._popRallySnapshot(m)) {
+        this._propagateBracketWinner(m);
+        this.vibrate('LIGHT');
+        this.saveState();
+        this.renderMatches();
+        this.renderStandings();
+        if (this.fullscreenMatchId === matchId) this.renderFullscreen();
+        return;
+      }
+      if (m.played) return;
+      if (playerIndex === 1) rs.p1 = Math.max(0, (rs.p1 || 0) - 1);
+      else rs.p2 = Math.max(0, (rs.p2 || 0) - 1);
+      this.saveState();
+      this.renderMatches();
+      if (this.fullscreenMatchId === matchId) this.renderFullscreen();
+      return;
+    }
+
+    if (m.played) return;
+    this._pushRallySnapshot(m);
+    if (playerIndex === 1) rs.p1 = (rs.p1 || 0) + delta;
+    else rs.p2 = (rs.p2 || 0) + delta;
+
+    var setTarget = this._getRallySetTarget(rs, m.score1, m.score2);
+    var p1 = rs.p1, p2 = rs.p2;
+    var wb2 = rs.winBy2 !== false;
+    var wonSet = (p1 >= setTarget || p2 >= setTarget) && (wb2 ? Math.abs(p1 - p2) >= 2 : p1 !== p2);
+
+    if (wonSet) {
+      var winnerIdx = p1 > p2 ? 1 : 2;
+      rs.sets.push({ p1: p1, p2: p2 });
+      rs.p1 = 0; rs.p2 = 0;
+      if (winnerIdx === 1) m.score1 = (m.score1 || 0) + 1;
+      else m.score2 = (m.score2 || 0) + 1;
+
+      if ((m.score1 || 0) >= rs.setsTarget || (m.score2 || 0) >= rs.setsTarget) {
+        this.commitMatchScore(m, m.score1 || 0, m.score2 || 0);
+        return;
+      }
+      this.vibrate('MEDIUM');
+      this.speak('Set ' + (winnerIdx === 1 ? m.player1 : m.player2) + '. ' + m.score1 + ' set a ' + m.score2);
+    } else {
+      this.vibrate('LIGHT');
+      this.speak(p1 + ' a ' + p2);
+    }
     this.saveState();
     this.renderMatches();
     this.renderStandings();
@@ -4339,6 +5062,8 @@ class App {
     var m = this.state.matches.find(function(x){ return x.id === app.fullscreenMatchId; });
     if (!m) { this.closeFullscreen(); return; }
     var sport = m.sport || 'mini_tennis';
+    var eng = this._getMatchEngine(m);
+    var meta = getSportMetaSafe(sport);
     var d1 = String(m.score1 || 0), d2 = String(m.score2 || 0);
     var sub1 = 'Tocca per +1', sub2 = 'Tocca per +1';
     var srv = null;
@@ -4348,20 +5073,35 @@ class App {
     if (sport === 'ping_pong') {
       srv = this.getPingPongServer(m);
       banner = E('ping_pong', '1.05rem') + ' Batte: ' + escapeHtml(srv === 'p1' ? m.player1 : m.player2) + (sit ? ' · ' + escapeHtml(sit.text) : '');
-    } else if (sport === 'beach_tennis') {
+    } else if (eng === 'tennis_sets' && m.btState) {
       var gd = this.getBTGameDisplay(m);
-      var bt = m.btState || {};
+      var bt = m.btState;
       d1 = gd.d1; d2 = gd.d2;
       sub1 = 'Game ' + (bt.games1 || 0) + '  ·  Set ' + (m.score1 || 0);
       sub2 = 'Game ' + (bt.games2 || 0) + '  ·  Set ' + (m.score2 || 0);
       srv = this.getBeachServer(m);
-      banner = E('beach_tennis', '1.05rem') + ' Batte: ' + escapeHtml(srv === 'p1' ? m.player1 : m.player2)
+      banner = E(meta.icon, '1.05rem') + ' Batte: ' + escapeHtml(srv === 'p1' ? m.player1 : m.player2)
         + (gd.label ? ' · ' + gd.label : '')
         + (sit ? ' · ' + escapeHtml(sit.text) : '');
+    } else if (eng === 'rally_sets' && m.rsState) {
+      var rs = m.rsState;
+      var stg = this._getRallySetTarget(rs, m.score1, m.score2);
+      d1 = String(rs.p1 || 0); d2 = String(rs.p2 || 0);
+      sub1 = 'Set ' + (m.score1 || 0) + '  ·  Target ' + stg;
+      sub2 = 'Set ' + (m.score2 || 0) + '  ·  Target ' + stg;
+      banner = E(meta.icon, '1.05rem') + ' ' + escapeHtml(this.getSportDisplayName(sport, this.state.sportConfig)) + ' · Set ai ' + stg + ' pt' + (sit ? ' · ' + escapeHtml(sit.text) : '');
+    } else if (eng === 'points_race') {
+      var tgt = sport === 'mini_tennis' ? ((m.mtState && m.mtState.target) || 10) : ((m.prState && m.prState.target) || 10);
+      banner = E(meta.icon, '1.05rem') + ' ' + escapeHtml(this.getSportDisplayName(sport, this.state.sportConfig)) + ' a ' + tgt + (sit ? ' · ' + escapeHtml(sit.text) : '');
     } else {
-      var t = (m.mtState && m.mtState.target) || 10;
-      banner = E('tennis', '1.05rem') + ' Mini Tennis a ' + t + ' punti' + (sit ? ' · ' + escapeHtml(sit.text) : '');
+      banner = E(meta.icon, '1.05rem') + ' ' + escapeHtml(this.getSportDisplayName(sport, this.state.sportConfig)) + ' · Punteggio Live';
     }
+
+    var fsCtrlHtml = (eng === 'tennis_sets' || eng === 'rally_sets')
+      ? '<button class="btn-secondary btn-small" style="flex:1" onclick="app.updateScore(' + m.id + ',1,-1)">' + E('reset', '0.95rem') + ' Annulla Punto</button>'
+      : '<button class="btn-secondary btn-small" style="flex:1" onclick="app.updateScore(' + m.id + ',1,-1)">-1 ' + escapeHtml(m.player1.split(' ')[0]) + '</button>'
+        + '<button class="btn-secondary btn-small" style="flex:1" onclick="app.updateScore(' + m.id + ',2,-1)">-1 ' + escapeHtml(m.player2.split(' ')[0]) + '</button>'
+        + (eng === 'score_free' ? '<button class="btn-success btn-small" style="flex:1" onclick="app.saveMatch(' + m.id + ')">Salva</button>' : '');
 
     ov.innerHTML = '<div class="fs-topbar">'
       + '<span style="font-weight:900;font-size:0.9rem;display:inline-flex;align-items:center;gap:6px;">' + this.sportLabelHtml(sport, '1.05rem') + ' · G' + m.round + '</span>'
@@ -4382,17 +5122,12 @@ class App {
       + '<div class="fs-pad-score">' + d2 + '</div>'
       + '<div class="fs-pad-sub">' + sub2 + '</div></div>'
       + '</div>'
-      + '<div class="fs-controls">'
-      + (sport === 'beach_tennis'
-          ? '<button class="btn-secondary btn-small" style="flex:1" onclick="app.updateScore(' + m.id + ',1,-1)">' + E('reset', '0.95rem') + ' Annulla Punto</button>'
-          : '<button class="btn-secondary btn-small" style="flex:1" onclick="app.updateScore(' + m.id + ',1,-1)">-1 ' + escapeHtml(m.player1.split(' ')[0]) + '</button>'
-            + '<button class="btn-secondary btn-small" style="flex:1" onclick="app.updateScore(' + m.id + ',2,-1)">-1 ' + escapeHtml(m.player2.split(' ')[0]) + '</button>')
-      + '</div>';
+      + '<div class="fs-controls">' + fsCtrlHtml + '</div>';
   }
 
   // ===== STANDINGS, PODIUM & ELO =====
   getMatchPointsForStandings(m) {
-    if (m.sport === 'beach_tennis' && m.btState && Array.isArray(m.btState.sets) && m.btState.sets.length > 0) {
+    if (m.btState && Array.isArray(m.btState.sets) && m.btState.sets.length > 0) {
       var g1 = 0, g2 = 0;
       m.btState.sets.forEach(function(s){
         if (s.inSuperTiebreak) {
@@ -4404,15 +5139,28 @@ class App {
       });
       return { p1: g1, p2: g2 };
     }
+    if (m.rsState && Array.isArray(m.rsState.sets) && m.rsState.sets.length > 0) {
+      var rp1 = 0, rp2 = 0;
+      m.rsState.sets.forEach(function(s){ rp1 += s.p1 || 0; rp2 += s.p2 || 0; });
+      return { p1: rp1, p2: rp2 };
+    }
     return { p1: m.score1 || 0, p2: m.score2 || 0 };
+  }
+
+  _usesDrawStandings(matches) {
+    var ms = matches || this.state.matches || [];
+    if (ms.some(function(m) { return m.played && m.score1 === m.score2; })) return true;
+    var cfg = this.state.sportConfig;
+    return !!(this.state.sport && getEffectiveSportEngine(this.state.sport, cfg) === 'score_free' && cfg && cfg.allowDraws && this.state.tournamentFormat !== 'knockout');
   }
 
   getStandings(matches, players) {
     matches = matches || this.state.matches;
     players = players || this.state.players;
     var self = this;
+    var usesDraws = this._usesDrawStandings(matches);
     var stats = players.map(function(name){
-      return { name: name, wins: 0, losses: 0, pointsFor: 0, pointsAgainst: 0, diff: 0, played: 0, fouls: 0, opponentFouls: 0 };
+      return { name: name, wins: 0, draws: 0, losses: 0, leaguePoints: 0, pointsFor: 0, pointsAgainst: 0, diff: 0, played: 0, fouls: 0, opponentFouls: 0 };
     });
 
     matches.filter(function(m){ return m.played; }).forEach(function(m){
@@ -4421,20 +5169,25 @@ class App {
       var t2Names = (m.isAmericano && Array.isArray(m.team2)) ? m.team2 : [m.player2];
       var t1Won = m.score1 > m.score2;
       var t2Won = m.score2 > m.score1;
+      var isDraw = m.score1 === m.score2;
 
       t1Names.forEach(function(nm) {
         var st = stats.find(function(s){ return s.name === nm; });
         if (!st) return;
         st.played++; st.pointsFor += pts.p1; st.pointsAgainst += pts.p2;
         st.fouls += (m.foul1 || 0); st.opponentFouls += (m.foul2 || 0);
-        if (t1Won) st.wins++; else if (t2Won) st.losses++;
+        if (t1Won) { st.wins++; st.leaguePoints += 3; }
+        else if (isDraw) { st.draws++; st.leaguePoints += 1; }
+        else if (t2Won) st.losses++;
       });
       t2Names.forEach(function(nm) {
         var st = stats.find(function(s){ return s.name === nm; });
         if (!st) return;
         st.played++; st.pointsFor += pts.p2; st.pointsAgainst += pts.p1;
         st.fouls += (m.foul2 || 0); st.opponentFouls += (m.foul1 || 0);
-        if (t2Won) st.wins++; else if (t1Won) st.losses++;
+        if (t2Won) { st.wins++; st.leaguePoints += 3; }
+        else if (isDraw) { st.draws++; st.leaguePoints += 1; }
+        else if (t1Won) st.losses++;
       });
     });
 
@@ -4451,8 +5204,10 @@ class App {
         if (a.name === runnerUp) return -1;
         if (b.name === runnerUp) return 1;
       }
-      if (b.wins !== a.wins) return b.wins - a.wins;
-      var tiedCount = stats.filter(function(s){ return s.wins === a.wins; }).length;
+      var primaryA = usesDraws ? a.leaguePoints : a.wins;
+      var primaryB = usesDraws ? b.leaguePoints : b.wins;
+      if (primaryB !== primaryA) return primaryB - primaryA;
+      var tiedCount = stats.filter(function(s){ return (usesDraws ? s.leaguePoints : s.wins) === primaryA; }).length;
       if (tiedCount === 2) {
         var aW = 0, bW = 0;
         matches.filter(function(m){ return m.played && !m.isAmericano; }).forEach(function(m){
@@ -4488,7 +5243,7 @@ class App {
 
     var sorted = allMatches.slice().sort(function(a, b){ return (a.timestamp || 0) - (b.timestamp || 0); });
     sorted.forEach(function(m) {
-      if (!m.played || m.score1 === m.score2) return;
+      if (!m.played) return;
       var t1 = (m.isAmericano && Array.isArray(m.team1)) ? m.team1 : [m.player1];
       var t2 = (m.isAmericano && Array.isArray(m.team2)) ? m.team2 : [m.player2];
       t1.concat(t2).forEach(ensure);
@@ -4496,7 +5251,7 @@ class App {
       var r1 = t1.reduce(function(s, n){ return s + elo[n]; }, 0) / t1.length;
       var r2 = t2.reduce(function(s, n){ return s + elo[n]; }, 0) / t2.length;
       var e1 = 1 / (1 + Math.pow(10, (r2 - r1) / 400));
-      var s1 = m.score1 > m.score2 ? 1 : 0;
+      var s1 = m.score1 > m.score2 ? 1 : (m.score1 === m.score2 ? 0.5 : 0);
       var delta = Math.round(32 * (s1 - e1));
 
       t1.forEach(function(n){
@@ -4545,10 +5300,11 @@ class App {
       sport = this.state.sport || '';
       title = this.state.tournamentName || 'Classifica Torneo';
     }
-    var unit = sport === 'beach_tennis' ? 'Diff Game' : 'Diff';
-    var text = E_TEXT('standings') + ' ' + title + ' (' + this.sportLabelText(sport) + '):\n\n';
+    var unit = getEffectiveSportEngine(sport, customTournament ? customTournament.sportConfig : this.state.sportConfig) === 'tennis_sets' ? 'Diff Game' : 'Diff';
+    var text = E_TEXT('standings') + ' ' + title + ' (' + this.sportLabelText(sport, customTournament ? customTournament.sportConfig : this.state.sportConfig) + '):\n\n';
     s.forEach(function(p, i){
-      text += (i + 1) + '. ' + p.name + ' - ' + p.wins + 'V (' + unit + ': ' + (p.diff > 0 ? '+' : '') + p.diff + ')\n';
+      var ptsStr = p.draws > 0 ? (p.leaguePoints + 'pt · ' + p.wins + 'V-' + p.draws + 'N') : (p.wins + 'V');
+      text += (i + 1) + '. ' + p.name + ' - ' + ptsStr + ' (' + unit + ': ' + (p.diff > 0 ? '+' : '') + p.diff + ')\n';
     });
     var self = this;
     NativeBridge.shareText(title, text).catch(function(e){
@@ -4577,13 +5333,13 @@ class App {
     var ctx = canvas.getContext('2d');
     if (!ctx) { this.showToast('Canvas non supportato su questo dispositivo.', 'error'); return; }
 
-    var meta = SPORT_META[sport] || SPORT_META.mini_tennis;
+    var meta = getSportMetaSafe(sport);
     var isSole = this.highContrast;
     var isLight = this.theme === 'light';
     var bgMain = isSole ? '#FFFFFF' : (isLight ? '#F3F5F9' : '#090B0F');
     var cardBg = isSole ? '#FFFFFF' : (isLight ? '#FFFFFF' : '#141923');
-    var accent = isSole ? '#000000' : meta.accent;
-    var accent2 = isSole ? '#000000' : meta.accent2;
+    var accent = isSole ? '#000000' : (isLight ? (meta.lightAccent || meta.accent) : meta.accent);
+    var accent2 = isSole ? '#000000' : (isLight ? (meta.lightAccent2 || meta.accent2) : meta.accent2);
     var textMain = (isSole || isLight) ? '#0F172A' : '#F8FAFC';
     var textSub = (isSole || isLight) ? '#475569' : '#94A3B8';
 
@@ -4611,15 +5367,17 @@ class App {
 
     ctx.fillStyle = '#CBD5E1';
     ctx.font = 'bold 30px sans-serif';
-    ctx.fillText(this.sportLabelText(sport) + (dateStr ? '  ·  ' + dateStr : ''), 64, 212);
+    var cardCfg = customTournament ? customTournament.sportConfig : this.state.sportConfig;
+    ctx.fillText(this.sportLabelText(sport, cardCfg) + (dateStr ? '  ·  ' + dateStr : ''), 64, 212);
 
     // Table Header
     var y = 330;
     ctx.fillStyle = textSub;
     ctx.font = 'bold 26px sans-serif';
-    var hFor = sport === 'beach_tennis' ? 'GF' : 'PF';
-    var hAg = sport === 'beach_tennis' ? 'GS' : 'PS';
-    var hDiff = sport === 'beach_tennis' ? 'DG' : 'DP';
+    var isTennisEng = getEffectiveSportEngine(sport, cardCfg) === 'tennis_sets';
+    var hFor = isTennisEng ? 'GF' : 'PF';
+    var hAg = isTennisEng ? 'GS' : 'PS';
+    var hDiff = isTennisEng ? 'DG' : 'DP';
     ctx.fillText('#   GIOCATORE', 72, y);
     ctx.fillText('PG', 625, y);
     ctx.fillText('V', 720, y);
@@ -4728,6 +5486,7 @@ class App {
     return matches.map(function(m) {
       var cp = JSON.parse(JSON.stringify(m));
       if (cp.btState && cp.btState.undoStack) delete cp.btState.undoStack;
+      if (cp.rsState && cp.rsState.undoStack) delete cp.rsState.undoStack;
       return cp;
     });
   }
@@ -4755,6 +5514,7 @@ class App {
       app.state.matches = []; app.state.players = []; app.state.roundByes = {};
       app.state.isTournamentActive = false; app.state.playoffsGenerated = false;
       app.state.sport = null; app.state.sportConfig = null; app.state.tournamentName = '';
+      app.sportPickerOpen = true;
       app._confettiPlayed = false;
       if (app.cloud && app.cloud.isAuthenticated()) {
         if (archivedEntry) app.cloud.archiveTournament(archivedEntry);
@@ -5085,6 +5845,9 @@ class App {
       html += '<div class="flex gap-2 mt-4" style="flex-wrap:wrap;">'
         + '<button class="btn-small btn-secondary" style="flex:1;" data-name="' + escapeHtml(activeTeam.name) + '" onclick="app.handleLeaveTeam(\'' + activeTeam.id + '\', this.dataset.name)">Esci dal TEAM</button>'
         + (isAdmin ? '<button class="btn-small btn-danger-soft" style="flex:1;" data-name="' + escapeHtml(activeTeam.name) + '" onclick="app.handleDeleteTeam(\'' + activeTeam.id + '\', this.dataset.name)">Elimina TEAM</button>' : '')
+        + '</div>'
+        + '<div class="text-center mt-3">'
+        + '<button type="button" class="btn-ghost btn-small" style="font-size:0.74rem;padding:4px 10px;min-height:28px;" data-team-id="' + activeTeam.id + '" data-team-name="' + escapeHtml(activeTeam.name) + '" onclick="app.openReportTeamModal(this.dataset.teamId, this.dataset.teamName)">' + E('flag', '0.82rem') + ' Segnala TEAM o contenuto offensivo</button>'
         + '</div></div>';
 
       cont.innerHTML = html;
@@ -5130,14 +5893,197 @@ class App {
 
     // Optional 1-Tap Legacy Local History Import Banner
     if (legacyCnt > 0) {
-      html += '<div class="card card-tight" style="border-color:var(--accent-border);">'
+      html += '<div class="card card-tight mb-3" style="border-color:var(--accent-border);">'
         + '<div class="flex justify-between items-center gap-2" style="flex-wrap:wrap;">'
         + '<div style="font-size:0.82rem;"><strong>' + legacyCnt + ' tornei locali</strong> trovati su questo dispositivo</div>'
         + '<button class="btn-small" onclick="app.handleImportLegacyLocal()">Importa qui</button>'
         + '</div></div>';
     }
 
+    html += '<div class="text-center mt-2" style="font-size:0.74rem;color:var(--text-muted);">'
+      + '<button type="button" class="legal-link-btn" style="color:var(--text-secondary);" onclick="app.openLegalModal(\'privacy\')">Privacy</button>'
+      + ' &middot; '
+      + '<button type="button" class="legal-link-btn" style="color:var(--text-secondary);" onclick="app.openLegalModal(\'terms\')">Termini</button>'
+      + ' &middot; '
+      + '<button type="button" class="legal-link-btn" style="color:var(--danger-color);" onclick="app.openDeleteAccountModal()">Elimina Account</button>'
+      + '</div>';
+
     cont.innerHTML = html;
+  }
+
+  renderSportCatalog() {
+    var chipsEl = document.getElementById('sportCategoryChips');
+    var gridEl = document.getElementById('sportCatalogGrid');
+    var countEl = document.getElementById('sportCatalogCount');
+    if (!gridEl) return;
+
+    var self = this;
+    var sport = this.state.sport;
+    var q = this.sportSearchQuery || '';
+    var cat = this.sportCategory || 'all';
+    var recents = this.getRecentSportsList();
+    var categories = (typeof window !== 'undefined' && window.SPORTS_CATEGORIES) || [];
+    var searchFn = (typeof window !== 'undefined' && window.TorneiSports && window.TorneiSports.search)
+      ? window.TorneiSports.search
+      : function() { return Object.values(SPORT_META); };
+
+    if (chipsEl && categories.length > 0) {
+      chipsEl.innerHTML = categories.map(function(c) {
+        if (c.id === 'recent' && recents.length === 0) return '';
+        var isAct = !q.trim() && cat === c.id;
+        return '<button type="button" class="sport-cat-chip ' + (isAct ? 'active' : '') + '" data-cat="' + c.id + '" onclick="app.setSportCategory(\'' + c.id + '\')" role="tab" aria-selected="' + (isAct ? 'true' : 'false') + '">' + escapeHtml(c.label) + '</button>';
+      }).join('');
+    }
+
+    var results = searchFn(q, cat, recents);
+    if (countEl) {
+      countEl.textContent = results.length + (results.length === 1 ? ' sport' : ' sport');
+    }
+
+    if (results.length === 0) {
+      gridEl.innerHTML = '<div class="card card-tight text-center" style="grid-column:1 / -1;margin-bottom:0;">'
+        + '<p class="text-secondary mb-2" style="font-size:0.84rem;">Nessuno sport trovato per "<strong>' + escapeHtml(q) + '</strong>".</p>'
+        + '<button type="button" class="btn-small" onclick="app.selectSport(\'custom\');app.setCustomSportName(\'' + escapeHtml(q).replace(/'/g, '&#39;') + '\');app.renderSetup();">+ Crea "' + escapeHtml(q.slice(0, 24)) + '" come Sport Personalizzato</button>'
+        + '</div>';
+      return;
+    }
+
+    gridEl.innerHTML = results.map(function(s) {
+      var isSel = sport === s.id;
+      var acc = self.theme === 'light' ? (s.lightAccent || s.accent) : s.accent;
+      var rgb = self.theme === 'light' ? (s.lightAccentRgb || s.accentRgb || '90,128,0') : (s.accentRgb || '200,255,0');
+      return '<div class="sport-card ' + (isSel ? 'selected' : '') + '" id="card-' + s.id + '" style="--card-accent:' + acc + ';--card-accent-rgb:' + rgb + ';" onclick="app.selectSport(\'' + s.id + '\')" role="button" tabindex="0">'
+        + '<div class="sport-icon-wrap">' + E(s.icon, '1.5rem') + '</div>'
+        + '<h3>' + escapeHtml(s.label) + '</h3>'
+        + '<p>' + escapeHtml(s.shortSub || '') + '</p>'
+        + '</div>';
+    }).join('');
+  }
+
+  renderSportRulesCard() {
+    var box = document.getElementById('sportRulesCard');
+    if (!box) return;
+    var sport = this.state.sport;
+    var cfg = this.state.sportConfig || {};
+    var active = this.state.isTournamentActive;
+    if (!sport || active) {
+      box.classList.add('hidden');
+      return;
+    }
+    box.classList.remove('hidden');
+    var meta = getSportMetaSafe(sport);
+    var eng = getEffectiveSportEngine(sport, cfg);
+    var defs = (meta && meta.defaults) || {};
+    var html = '';
+
+    // Custom sport name & engine switcher
+    if (sport === 'custom') {
+      html += '<div class="section-label"><span>Nome Sport Personalizzato</span></div>'
+        + '<input type="text" id="customSportNameInput" value="' + escapeHtml(cfg.customName || '') + '" placeholder="Es. Palla Prigioniera, Curling, Tamburello..." maxlength="36" oninput="app.setCustomSportName(this.value)">'
+        + '<div class="section-label"><span>Sistema di Punteggio</span></div>'
+        + '<div class="sub-choice">'
+        + '<div class="sub-pill ' + (eng === 'score_free' ? 'selected' : '') + '" onclick="app.selectCustomEngine(\'score_free\')" role="button" tabindex="0">Libero / Gol</div>'
+        + '<div class="sub-pill ' + (eng === 'points_race' ? 'selected' : '') + '" onclick="app.selectCustomEngine(\'points_race\')" role="button" tabindex="0">Corsa Punti</div>'
+        + '<div class="sub-pill ' + (eng === 'rally_sets' ? 'selected' : '') + '" onclick="app.selectCustomEngine(\'rally_sets\')" role="button" tabindex="0">Set a Punti</div>'
+        + '<div class="sub-pill ' + (eng === 'tennis_sets' ? 'selected' : '') + '" onclick="app.selectCustomEngine(\'tennis_sets\')" role="button" tabindex="0">Tennis / Set</div>'
+        + '</div>';
+    }
+
+    if (sport === 'mini_tennis') {
+      var mtTgt = cfg.miniTennisTarget || 10;
+      html += '<div class="section-label"><span>Punteggio Mini Tennis</span></div>'
+        + '<div class="sub-choice" style="margin-bottom:0;">'
+        + [7, 10, 15].map(function(v) {
+            return '<div class="sub-pill ' + (mtTgt === v ? 'selected' : '') + '" id="pill-mt' + v + '" onclick="app.selectSportConfig(\'miniTennisTarget\',' + v + ')" role="button" tabindex="0">' + v + ' pt</div>';
+          }).join('')
+        + '</div>';
+    } else if (sport === 'ping_pong') {
+      var ppTgt = cfg.pingPongTarget;
+      html += '<div class="section-label"><span>Formato Ping Pong</span></div>'
+        + '<div class="sub-choice" style="margin-bottom:0;">'
+        + '<div class="sub-pill ' + (ppTgt === 11 ? 'selected' : '') + '" id="pill-11" onclick="app.selectSportConfig(\'pingPongTarget\',11)" role="button" tabindex="0">11 punti</div>'
+        + '<div class="sub-pill ' + (ppTgt === 21 ? 'selected' : '') + '" id="pill-21" onclick="app.selectSportConfig(\'pingPongTarget\',21)" role="button" tabindex="0">21 punti</div>'
+        + '</div>';
+    } else if (eng === 'tennis_sets') {
+      var btSets = cfg.beachTennisSets;
+      var btGames = cfg.beachTennisGames || 6;
+      var btNoAd = !!cfg.beachTennisNoAd;
+      html += '<div class="section-label"><span>Regole ' + escapeHtml(this.getSportDisplayName(sport, cfg)) + '</span></div>'
+        + '<div class="sub-choice">'
+        + '<div class="sub-pill ' + (btSets === 1 ? 'selected' : '') + '" id="pill-1set" onclick="app.selectSportConfig(\'beachTennisSets\',1)" role="button" tabindex="0">1 Set</div>'
+        + '<div class="sub-pill ' + (btSets === 3 ? 'selected' : '') + '" id="pill-3set" onclick="app.selectSportConfig(\'beachTennisSets\',3)" role="button" tabindex="0">Best of 3</div>'
+        + '<div class="sub-pill ' + (btSets === '3_stb' ? 'selected' : '') + '" id="pill-3stb" onclick="app.selectSportConfig(\'beachTennisSets\',\'3_stb\')" role="button" tabindex="0">Bo3 + STB 10</div>'
+        + '</div>'
+        + '<div class="sub-choice">'
+        + '<div class="sub-pill ' + (btGames === 4 ? 'selected' : '') + '" id="pill-bt4g" onclick="app.selectSportConfig(\'beachTennisGames\',4)" role="button" tabindex="0">4 Game</div>'
+        + '<div class="sub-pill ' + (btGames === 6 ? 'selected' : '') + '" id="pill-bt6g" onclick="app.selectSportConfig(\'beachTennisGames\',6)" role="button" tabindex="0">6 Game</div>'
+        + '</div>'
+        + '<label class="switch-row" style="margin-bottom:0;">'
+        + '<div><span class="switch-row-text">Punto d\'Oro / Secco (No-Ad)</span>'
+        + '<span class="switch-row-sub">Sul 40-40 vince chi fa il punto decisivo</span></div>'
+        + '<input type="checkbox" class="switch-input" id="btNoAd" ' + (btNoAd ? 'checked' : '') + ' onchange="app.toggleBTNoAd(this.checked)">'
+        + '</label>';
+    } else if (eng === 'rally_sets') {
+      var rSets = cfg.rallySets || defs.sets || 3;
+      var rPts = cfg.rallyPoints || defs.pointsPerSet || 21;
+      var rOpts = defs.pointsOptions || [11, 15, 21, 25];
+      var rWb2 = cfg.rallyWinBy2 !== false;
+      html += '<div class="section-label"><span>Regole Set · ' + escapeHtml(this.getSportDisplayName(sport, cfg)) + '</span></div>'
+        + '<div class="sub-choice">'
+        + '<div class="sub-pill ' + (rSets === 1 ? 'selected' : '') + '" onclick="app.selectSportConfig(\'rallySets\',1)" role="button" tabindex="0">1 Set</div>'
+        + '<div class="sub-pill ' + (rSets === 3 ? 'selected' : '') + '" onclick="app.selectSportConfig(\'rallySets\',3)" role="button" tabindex="0">Best of 3</div>'
+        + '<div class="sub-pill ' + (rSets === 5 ? 'selected' : '') + '" onclick="app.selectSportConfig(\'rallySets\',5)" role="button" tabindex="0">Best of 5</div>'
+        + '</div>'
+        + '<div class="sub-choice">'
+        + rOpts.map(function(v) {
+            return '<div class="sub-pill ' + (rPts === v ? 'selected' : '') + '" onclick="app.selectSportConfig(\'rallyPoints\',' + v + ')" role="button" tabindex="0">' + v + ' pt</div>';
+          }).join('')
+        + '</div>'
+        + '<label class="switch-row" style="margin-bottom:0;">'
+        + '<div><span class="switch-row-text">Scarto di 2 punti ai vantaggi</span>'
+        + '<span class="switch-row-sub">Set decisivo a ' + (cfg.rallyDecisivePoints || defs.decisivePoints || 15) + ' pt</span></div>'
+        + '<input type="checkbox" class="switch-input" ' + (rWb2 ? 'checked' : '') + ' onchange="app.toggleSportBoolConfig(\'rallyWinBy2\', this.checked)">'
+        + '</label>';
+    } else if (eng === 'points_race') {
+      var prTgt = cfg.target || defs.target || 10;
+      var prOpts = defs.targetOptions || [7, 10, 15, 21];
+      var prWb2 = !!cfg.winBy2;
+      var prUnit = cfg.unitLabel || defs.unitLabel || 'pt';
+      html += '<div class="section-label"><span>Obiettivo · ' + escapeHtml(this.getSportDisplayName(sport, cfg)) + '</span></div>'
+        + '<div class="sub-choice">'
+        + prOpts.map(function(v) {
+            return '<div class="sub-pill ' + (prTgt === v ? 'selected' : '') + '" onclick="app.selectSportConfig(\'target\',' + v + ')" role="button" tabindex="0">' + v + ' ' + escapeHtml(prUnit) + '</div>';
+          }).join('')
+        + '</div>'
+        + '<label class="switch-row" style="margin-bottom:0;">'
+        + '<div><span class="switch-row-text">Richiedi 2 punti di scarto</span>'
+        + '<span class="switch-row-sub">Ai vantaggi bisogna vincere con 2 di vantaggio</span></div>'
+        + '<input type="checkbox" class="switch-input" ' + (prWb2 ? 'checked' : '') + ' onchange="app.toggleSportBoolConfig(\'winBy2\', this.checked)">'
+        + '</label>';
+    } else {
+      var allowD = cfg.allowDraws !== false;
+      html += '<div class="section-label"><span>Regole · ' + escapeHtml(this.getSportDisplayName(sport, cfg)) + '</span></div>'
+        + '<label class="switch-row" style="margin-bottom:0;">'
+        + '<div><span class="switch-row-text">Pareggi ammessi nei gironi</span>'
+        + '<span class="switch-row-sub">Classifica 3 pt vittoria · 1 pt pareggio (disattivo nei playoff KO)</span></div>'
+        + '<input type="checkbox" class="switch-input" ' + (allowD ? 'checked' : '') + ' onchange="app.toggleSportBoolConfig(\'allowDraws\', this.checked)">'
+        + '</label>';
+    }
+
+    box.innerHTML = html;
+  }
+
+  renderSetupInfoCard() {
+    var infoCard = document.getElementById('sportInfoCard');
+    if (!infoCard) return;
+    var sport = this.state.sport, cfg = this.state.sportConfig, active = this.state.isTournamentActive;
+    var mode = this.state.playMode || 'singles';
+    var fmt = this.state.tournamentFormat || 'round_robin';
+    var summary = this.getSportConfigSummary(sport, cfg);
+    var info = '<strong>' + this.sportLabelHtml(sport, '1rem', cfg) + '</strong>' + (summary ? ' (' + escapeHtml(summary) + ')' : '');
+    var titlePrefix = this.state.tournamentName ? '<strong>' + escapeHtml(this.state.tournamentName) + '</strong> · ' : '';
+    infoCard.innerHTML = '<div class="flex justify-between items-center gap-2" style="flex-wrap:wrap;"><span>' + titlePrefix + info + ' · <span class="text-secondary">' + this.formatLabel(fmt, mode) + '</span></span>'
+      + (active ? '<span class="badge">LIVE</span>' : '') + '</div>';
   }
 
   renderSetup() {
@@ -5148,7 +6094,7 @@ class App {
 
     var statusBadge = document.getElementById('setupStatusBadge');
     if (statusBadge) {
-      statusBadge.textContent = active ? 'Torneo Attivo' : (sport ? SPORT_META[sport].label : 'Configura');
+      statusBadge.textContent = active ? 'Torneo Attivo' : (sport ? this.getSportDisplayName(sport, cfg) : 'Configura');
     }
 
     var nameInput = document.getElementById('tournamentNameInput');
@@ -5156,34 +6102,34 @@ class App {
       nameInput.value = this.state.tournamentName || '';
     }
 
-    ['mini_tennis', 'ping_pong', 'beach_tennis'].forEach(function(s){
-      var card = document.getElementById('card-' + s);
-      if (card) card.classList.toggle('selected', sport === s);
-    });
+    var banner = document.getElementById('selectedSportBanner');
+    var pickerWrap = document.getElementById('sportPickerWrap');
+    var showPicker = !sport || this.sportPickerOpen;
+    if (pickerWrap) pickerWrap.classList.toggle('hidden', !!active || !showPicker);
+    if (banner) {
+      if (sport && !active && !showPicker) {
+        var meta = getSportMetaSafe(sport);
+        var disp = this.getSportDisplayName(sport, cfg);
+        banner.innerHTML = '<div class="flex items-center gap-3" style="min-width:0;flex:1;">'
+          + '<div class="sport-icon-wrap" style="width:42px;height:42px;border-radius:12px;background:var(--accent-soft);border:1px solid var(--accent-border);display:flex;align-items:center;justify-content:center;flex-shrink:0;">' + E(meta.icon, '1.45rem') + '</div>'
+          + '<div style="min-width:0;"><div style="font-weight:900;font-size:0.98rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escapeHtml(disp) + '</div>'
+          + '<div class="text-secondary" style="font-size:0.74rem;">' + escapeHtml(this.getSportConfigSummary(sport, cfg) || meta.shortSub || '') + '</div></div></div>'
+          + '<button type="button" class="btn-small btn-secondary" onclick="app.toggleSportPicker(true)">Cambia sport</button>';
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
 
-    document.getElementById('subChoiceMT').classList.toggle('hidden', sport !== 'mini_tennis' || active);
-    document.getElementById('subChoicePP').classList.toggle('hidden', sport !== 'ping_pong' || active);
-    document.getElementById('subChoiceBT').classList.toggle('hidden', sport !== 'beach_tennis' || active);
+    if (showPicker && !active) {
+      this.renderSportCatalog();
+    }
+    this.renderSportRulesCard();
 
-    document.getElementById('pill-mt7').classList.toggle('selected', !!(sport === 'mini_tennis' && cfg && cfg.miniTennisTarget === 7));
-    document.getElementById('pill-mt10').classList.toggle('selected', !!(sport === 'mini_tennis' && (!cfg || !cfg.miniTennisTarget || cfg.miniTennisTarget === 10)));
-    document.getElementById('pill-mt15').classList.toggle('selected', !!(sport === 'mini_tennis' && cfg && cfg.miniTennisTarget === 15));
-
-    document.getElementById('pill-11').classList.toggle('selected', !!(sport === 'ping_pong' && cfg && cfg.pingPongTarget === 11));
-    document.getElementById('pill-21').classList.toggle('selected', !!(sport === 'ping_pong' && cfg && cfg.pingPongTarget === 21));
-
-    document.getElementById('pill-1set').classList.toggle('selected', !!(sport === 'beach_tennis' && cfg && cfg.beachTennisSets === 1));
-    document.getElementById('pill-3set').classList.toggle('selected', !!(sport === 'beach_tennis' && cfg && cfg.beachTennisSets === 3));
-    document.getElementById('pill-3stb').classList.toggle('selected', !!(sport === 'beach_tennis' && cfg && cfg.beachTennisSets === '3_stb'));
-    document.getElementById('pill-bt4g').classList.toggle('selected', !!(sport === 'beach_tennis' && cfg && cfg.beachTennisGames === 4));
-    document.getElementById('pill-bt6g').classList.toggle('selected', !!(sport === 'beach_tennis' && (!cfg || !cfg.beachTennisGames || cfg.beachTennisGames === 6)));
-    var btNoAdChk = document.getElementById('btNoAd');
-    if (btNoAdChk) btNoAdChk.checked = !!(sport === 'beach_tennis' && cfg && cfg.beachTennisNoAd);
-
-    var sportReady = sport && (
-      sport === 'mini_tennis' ||
-      (sport === 'ping_pong' && cfg && cfg.pingPongTarget) ||
-      (sport === 'beach_tennis' && cfg && cfg.beachTennisSets)
+    var sportReady = Boolean(sport) && (
+      sport === 'mini_tennis'
+      || (sport === 'ping_pong' ? !!(cfg && cfg.pingPongTarget)
+          : (sport === 'beach_tennis' ? !!(cfg && cfg.beachTennisSets) : true))
     );
 
     document.getElementById('modeFormatSection').classList.toggle('hidden', !sportReady || active);
@@ -5211,27 +6157,15 @@ class App {
     var pHint = document.getElementById('playerHint');
     var counter = document.getElementById('rosterCounter');
     if (counter) counter.textContent = this.state.players.length + ' / 8';
-    if (pInput) pInput.placeholder = mode === 'doubles' ? 'Nome coppia (es. Marco & Luca)...' : 'Nome giocatore...';
+    if (pInput) pInput.placeholder = mode === 'doubles' ? 'Nome coppia / squadra...' : 'Nome giocatore o squadra...';
     if (pHint) {
       pHint.textContent = mode === 'americano'
         ? 'Aggiungi da 4 a 8 giocatori: i compagni ruotano a ogni turno!'
-        : (mode === 'doubles' ? 'Aggiungi da 3 a 8 coppie.' : 'Aggiungi da 3 a 8 giocatori.');
+        : (mode === 'doubles' ? 'Aggiungi da 3 a 8 coppie o squadre.' : 'Aggiungi da 3 a 8 giocatori o squadre.');
     }
 
     if (sportReady || active) {
-      var infoCard = document.getElementById('sportInfoCard');
-      if (infoCard) {
-        var info = '<strong>' + this.sportLabelHtml(sport) + '</strong>';
-        if (sport === 'mini_tennis' && cfg) info += ' (' + (cfg.miniTennisTarget || 10) + ' pt)';
-        if (sport === 'ping_pong' && cfg) info += ' (' + cfg.pingPongTarget + ' pt)';
-        if (sport === 'beach_tennis' && cfg) {
-          info += ' (' + (cfg.beachTennisSets === '3_stb' ? 'Bo3 + Super TB' : (cfg.beachTennisSets === 3 ? 'Bo3' : '1 Set'))
-            + ', ' + (cfg.beachTennisGames || 6) + 'g' + (cfg.beachTennisNoAd ? ', No-Ad' : '') + ')';
-        }
-        var titlePrefix = this.state.tournamentName ? '<strong>' + escapeHtml(this.state.tournamentName) + '</strong> · ' : '';
-        infoCard.innerHTML = '<div class="flex justify-between items-center gap-2" style="flex-wrap:wrap;"><span>' + titlePrefix + info + ' · <span class="text-secondary">' + this.formatLabel(fmt, mode) + '</span></span>'
-          + (active ? '<span class="badge">LIVE</span>' : '') + '</div>';
-      }
+      this.renderSetupInfoCard();
 
       var self = this;
       var list = document.getElementById('playersList');
@@ -5362,9 +6296,13 @@ class App {
     var m = this.state.matches.find(function(x){ return x.id === selectedId; });
     if (!m) return;
     var sport = m.sport || 'mini_tennis';
+    var eng = this._getMatchEngine(m);
     if (sport === 'ping_pong') this.renderMatchPP(m, container);
-    else if (sport === 'beach_tennis') this.renderMatchBT(m, container);
-    else this.renderMatchMT(m, container);
+    else if (eng === 'tennis_sets') this.renderMatchBT(m, container);
+    else if (eng === 'rally_sets') this.renderMatchRS(m, container);
+    else if (sport === 'mini_tennis') this.renderMatchMT(m, container);
+    else if (eng === 'points_race') this.renderMatchPR(m, container);
+    else this.renderMatchFS(m, container);
   }
 
   _renderScheduleOrBracket(container, selectedId) {
@@ -5610,8 +6548,156 @@ class App {
       + '</div></div>'
       + '</div>'
       + '<button class="btn-secondary btn-small w-full mb-2" onclick="app.updateScore(' + m.id + ',1,-1)" ' + (canUndo ? '' : 'disabled') + '>' + E('reset', '0.9rem') + ' Annulla ultimo punto (Undo completo)</button>'
-      + '<p class="sb-footer-note">Set a ' + gps + ' game (TB a 7 sul ' + gps + '-' + gps + ')' + (bt.noAd ? ' · No-Ad attivo' : '') + (bt.superTiebreakOnThird ? ' · 3° set STB 10' : '') + '</p>'
+      + '<p class="sb-footer-note">Set a ' + gps + ' game (TB a 7 sul ' + gps + '-' + gps + ')' + (bt.noAd ? ' · Punto d\'Oro (No-Ad)' : '') + (bt.superTiebreakOnThird ? ' · 3° set STB 10' : '') + '</p>'
       + (m.played ? '<button class="btn-secondary" onclick="app.reopenMatch(' + m.id + ')">Risultato: ' + s1 + ' set - ' + s2 + ' set (Riapri / Undo)</button>' : '')
+      + '</div></div>';
+  }
+
+  renderMatchRS(m, container) {
+    var rs = m.rsState || { sets: [], p1: 0, p2: 0, setsTarget: 2, maxSets: 3, pointsPerSet: 21, decisivePoints: 15, winBy2: true };
+    var s1 = m.score1 || 0, s2 = m.score2 || 0, dis = m.played ? 'disabled' : '';
+    var p1Esc = escapeHtml(m.player1), p2Esc = escapeHtml(m.player2);
+    var p1Short = escapeHtml(m.player1.split(' ')[0]);
+    var p2Short = escapeHtml(m.player2.split(' ')[0]);
+    var setTarget = this._getRallySetTarget(rs, s1, s2);
+    var canUndo = (Array.isArray(rs.undoStack) && rs.undoStack.length > 0) || (!m.played && ((rs.p1 || 0) > 0 || (rs.p2 || 0) > 0));
+    var setsChips = '';
+    if (rs.sets && rs.sets.length > 0) {
+      setsChips = '<div class="flex gap-2" style="flex-wrap:wrap;">' + rs.sets.map(function(s, i){
+        return '<span class="bt-set-chip">S' + (i + 1) + ': ' + s.p1 + '-' + s.p2 + '</span>';
+      }).join('') + '</div>';
+    }
+
+    container.innerHTML = '<div class="card scoreboard-card ' + (m.played ? '' : 'next-match') + '">'
+      + this._renderMatchActionBar(m, false)
+      + this._renderAlertStrip(m)
+      + '<div class="sb-arena">'
+      + '<div class="sb-players-grid">'
+      + '<div class="sb-side ' + (m.played && s1 > s2 ? 'winner' : '') + '">'
+      + getPlayerAvatarHtml(m.player1, '')
+      + '<div class="sb-name">' + p1Esc + '</div>'
+      + '<div class="sb-score-display ' + this._scorePopClass(m.id, 1) + '">' + (rs.p1 || 0) + '</div>'
+      + '<div class="sb-sub-stat">Set <strong>' + s1 + '</strong> / ' + rs.setsTarget + '</div>'
+      + '</div>'
+      + '<div class="sb-vs">VS</div>'
+      + '<div class="sb-side ' + (m.played && s2 > s1 ? 'winner' : '') + '">'
+      + getPlayerAvatarHtml(m.player2, '')
+      + '<div class="sb-name">' + p2Esc + '</div>'
+      + '<div class="sb-score-display ' + this._scorePopClass(m.id, 2) + '">' + (rs.p2 || 0) + '</div>'
+      + '<div class="sb-sub-stat">Set <strong>' + s2 + '</strong> / ' + rs.setsTarget + '</div>'
+      + '</div>'
+      + '</div>'
+      + (setsChips ? '<div class="bt-meta-bar"><span>Parziali Set</span>' + setsChips + '</div>' : '')
+      + '<div class="sb-controls-grid">'
+      + '<div><button class="sb-plus-btn" onclick="app.updateScore(' + m.id + ',1,1)" ' + dis + '>+1 ' + p1Short + '</button></div>'
+      + '<div><button class="sb-plus-btn" onclick="app.updateScore(' + m.id + ',2,1)" ' + dis + '>+1 ' + p2Short + '</button></div>'
+      + '</div>'
+      + '<button class="btn-secondary btn-small w-full mb-2" onclick="app.updateScore(' + m.id + ',1,-1)" ' + (canUndo ? '' : 'disabled') + '>' + E('reset', '0.9rem') + ' Annulla ultimo punto (Undo)</button>'
+      + '<p class="sb-footer-note">Set corrente ai ' + setTarget + ' punti' + (rs.winBy2 !== false ? ' (scarto di 2)' : '') + ' · Al meglio dei ' + (rs.maxSets || 3) + ' set</p>'
+      + (m.played ? '<button class="btn-secondary" onclick="app.reopenMatch(' + m.id + ')">Risultato: ' + s1 + ' set - ' + s2 + ' set (Riapri / Undo)</button>' : '')
+      + '</div></div>';
+  }
+
+  renderMatchPR(m, container) {
+    var pr = m.prState || { target: 10, winBy2: false, quickSteps: [1], unitLabel: 'Punti' };
+    var s1 = m.score1 || 0, s2 = m.score2 || 0;
+    var over = m.played || this.isPointsRaceWinningScore(s1, s2, pr.target || 10, !!pr.winBy2);
+    var dis = over ? 'disabled' : '';
+    var p1Esc = escapeHtml(m.player1), p2Esc = escapeHtml(m.player2);
+    var p1Short = escapeHtml(m.player1.split(' ')[0]);
+    var p2Short = escapeHtml(m.player2.split(' ')[0]);
+    var steps = (Array.isArray(pr.quickSteps) && pr.quickSteps.length > 0) ? pr.quickSteps : [1];
+    var unit = pr.unitLabel || 'Punti';
+
+    function buildBtns(side, shortName, curScore) {
+      if (steps.length > 1) {
+        return '<div class="quick-step-row">' + steps.map(function(st) {
+          return '<button onclick="app.updateScore(' + m.id + ',' + side + ',' + st + ')" ' + dis + '>+' + st + '</button>';
+        }).join('') + '</div>'
+        + '<div class="sb-mini-row"><button class="btn-secondary" style="flex:1;" onclick="app.updateScore(' + m.id + ',' + side + ',-1)" ' + (curScore === 0 ? 'disabled' : '') + '>-1 ' + shortName + '</button></div>';
+      }
+      return '<button class="sb-plus-btn" onclick="app.updateScore(' + m.id + ',' + side + ',1)" ' + dis + '>+1 ' + shortName + '</button>'
+        + '<div class="sb-mini-row"><button class="btn-secondary" style="flex:1;" onclick="app.updateScore(' + m.id + ',' + side + ',-1)" ' + (curScore === 0 ? 'disabled' : '') + '>-1</button></div>';
+    }
+
+    container.innerHTML = '<div class="card scoreboard-card ' + (m.played ? '' : 'next-match') + '">'
+      + this._renderMatchActionBar(m, false)
+      + this._renderAlertStrip(m)
+      + '<div class="sb-arena">'
+      + '<div class="sb-players-grid">'
+      + '<div class="sb-side ' + (m.played && s1 > s2 ? 'winner' : '') + '">'
+      + getPlayerAvatarHtml(m.player1, '')
+      + '<div class="sb-name">' + p1Esc + '</div>'
+      + '<input type="number" min="0" id="s1_' + m.id + '" class="score-input ' + this._scorePopClass(m.id, 1) + '" value="' + s1 + '" onchange="app.setScore(' + m.id + ',1,this.value)" aria-label="Punteggio ' + p1Esc + '">'
+      + '<div class="sb-sub-stat">' + escapeHtml(unit) + '</div>'
+      + '</div>'
+      + '<div class="sb-vs">VS</div>'
+      + '<div class="sb-side ' + (m.played && s2 > s1 ? 'winner' : '') + '">'
+      + getPlayerAvatarHtml(m.player2, '')
+      + '<div class="sb-name">' + p2Esc + '</div>'
+      + '<input type="number" min="0" id="s2_' + m.id + '" class="score-input ' + this._scorePopClass(m.id, 2) + '" value="' + s2 + '" onchange="app.setScore(' + m.id + ',2,this.value)" aria-label="Punteggio ' + p2Esc + '">'
+      + '<div class="sb-sub-stat">' + escapeHtml(unit) + '</div>'
+      + '</div>'
+      + '</div>'
+      + '<div class="sb-controls-grid">'
+      + '<div>' + buildBtns(1, p1Short, s1) + '</div>'
+      + '<div>' + buildBtns(2, p2Short, s2) + '</div>'
+      + '</div>'
+      + '<p class="sb-footer-note">Obiettivo: ' + (pr.target || 10) + ' ' + escapeHtml(unit) + (pr.winBy2 ? ' (scarto di 2)' : '') + '</p>'
+      + (m.walkover
+          ? '<button class="btn-secondary" onclick="app.reopenMatch(' + m.id + ')">Annulla Forfait (WO) / Riapri</button>'
+          : '<button class="' + (m.played ? 'btn-secondary' : '') + '" onclick="app.saveMatch(' + m.id + ')">' + (m.played ? 'Modifica / Risalva Risultato' : 'Salva Risultato') + '</button>')
+      + '</div></div>';
+  }
+
+  renderMatchFS(m, container) {
+    var fs = m.fsState || { allowDraws: true, quickSteps: [1], unitLabel: 'Punti' };
+    var s1 = m.score1 || 0, s2 = m.score2 || 0;
+    var dis = m.played ? 'disabled' : '';
+    var p1Esc = escapeHtml(m.player1), p2Esc = escapeHtml(m.player2);
+    var p1Short = escapeHtml(m.player1.split(' ')[0]);
+    var p2Short = escapeHtml(m.player2.split(' ')[0]);
+    var steps = (Array.isArray(fs.quickSteps) && fs.quickSteps.length > 0) ? fs.quickSteps : [1];
+    var unit = fs.unitLabel || 'Punti';
+    var allowDraws = !!fs.allowDraws && !m.isKnockout;
+
+    function buildBtns(side, shortName, curScore) {
+      if (steps.length > 1) {
+        return '<div class="quick-step-row">' + steps.map(function(st) {
+          return '<button onclick="app.updateScore(' + m.id + ',' + side + ',' + st + ')" ' + dis + '>+' + st + '</button>';
+        }).join('') + '</div>'
+        + '<div class="sb-mini-row"><button class="btn-secondary" style="flex:1;" onclick="app.updateScore(' + m.id + ',' + side + ',-1)" ' + (curScore === 0 ? 'disabled' : '') + '>-1 ' + shortName + '</button></div>';
+      }
+      return '<button class="sb-plus-btn" onclick="app.updateScore(' + m.id + ',' + side + ',1)" ' + dis + '>+1 ' + shortName + '</button>'
+        + '<div class="sb-mini-row"><button class="btn-secondary" style="flex:1;" onclick="app.updateScore(' + m.id + ',' + side + ',-1)" ' + (curScore === 0 ? 'disabled' : '') + '>-1</button></div>';
+    }
+
+    container.innerHTML = '<div class="card scoreboard-card ' + (m.played ? '' : 'next-match') + '">'
+      + this._renderMatchActionBar(m, false)
+      + '<div class="sb-arena">'
+      + '<div class="sb-players-grid">'
+      + '<div class="sb-side ' + (m.played && s1 > s2 ? 'winner' : '') + '">'
+      + getPlayerAvatarHtml(m.player1, '')
+      + '<div class="sb-name">' + p1Esc + '</div>'
+      + '<input type="number" min="0" id="s1_' + m.id + '" class="score-input ' + this._scorePopClass(m.id, 1) + '" value="' + s1 + '" onchange="app.setScore(' + m.id + ',1,this.value)" aria-label="Punteggio ' + p1Esc + '">'
+      + '<div class="sb-sub-stat">' + escapeHtml(unit) + '</div>'
+      + '</div>'
+      + '<div class="sb-vs">VS</div>'
+      + '<div class="sb-side ' + (m.played && s2 > s1 ? 'winner' : '') + '">'
+      + getPlayerAvatarHtml(m.player2, '')
+      + '<div class="sb-name">' + p2Esc + '</div>'
+      + '<input type="number" min="0" id="s2_' + m.id + '" class="score-input ' + this._scorePopClass(m.id, 2) + '" value="' + s2 + '" onchange="app.setScore(' + m.id + ',2,this.value)" aria-label="Punteggio ' + p2Esc + '">'
+      + '<div class="sb-sub-stat">' + escapeHtml(unit) + '</div>'
+      + '</div>'
+      + '</div>'
+      + '<div class="sb-controls-grid">'
+      + '<div>' + buildBtns(1, p1Short, s1) + '</div>'
+      + '<div>' + buildBtns(2, p2Short, s2) + '</div>'
+      + '</div>'
+      + '<p class="sb-footer-note">Punteggio libero (' + escapeHtml(unit) + ') · ' + (allowDraws ? 'Pareggio ammesso · Premi Salva al termine' : 'Serve un vincitore · Premi Salva al termine') + '</p>'
+      + (m.walkover
+          ? '<button class="btn-secondary" onclick="app.reopenMatch(' + m.id + ')">Annulla Forfait (WO) / Riapri</button>'
+          : '<button class="' + (m.played ? 'btn-secondary' : 'btn-success') + '" onclick="app.saveMatch(' + m.id + ')">' + (m.played ? 'Modifica / Risalva Risultato' : 'Salva Risultato Finale') + '</button>')
       + '</div></div>';
   }
 
@@ -5629,24 +6715,37 @@ class App {
       if (legend) legend.innerHTML = '';
       return;
     }
-    var isBT = this.state.sport === 'beach_tennis';
-    var hFor = isBT ? 'GF' : 'PF';
-    var hAg = isBT ? 'GS' : 'PS';
-    var hDiff = isBT ? 'DG' : 'DP';
+    var eng = getEffectiveSportEngine(this.state.sport, this.state.sportConfig);
+    var isTennis = eng === 'tennis_sets';
+    var usesDraws = this._usesDrawStandings(this.state.matches);
+    var hFor = isTennis ? 'GF' : 'PF';
+    var hAg = isTennis ? 'GS' : 'PS';
+    var hDiff = isTennis ? 'DG' : 'DP';
     if (legend) {
-      legend.innerHTML = '<strong>Criteri classifica:</strong> 1. Vittorie, 2. Scontro Diretto (parità a 2), 3. '
-        + (isBT ? 'Diff. Game (DG), 4. Game Fatti (GF)' : 'Diff. Punti (DP), 4. Punti Fatti (PF)')
+      legend.innerHTML = '<strong>Criteri classifica:</strong> '
+        + (usesDraws ? '1. Punti (3V / 1N / 0P), 2. Scontro Diretto, 3. ' : '1. Vittorie, 2. Scontro Diretto (parità a 2), 3. ')
+        + (isTennis ? 'Diff. Game (DG), 4. Game Fatti (GF)' : 'Diff. Punti (DP), 4. Punti Fatti (PF)')
         + ', 5. Alfabetico.<br><em>' + (this.state.playMode === 'americano' ? 'Modalità Americano: classifica individuale con compagni a rotazione.' : 'I "Bye" non contano come partite giocate.') + '</em>';
     }
     var s = this.getStandings();
-    container.innerHTML = '<div class="table-card"><div style="overflow-x:auto"><table><thead><tr><th>' + (this.state.playMode === 'doubles' ? 'Coppia' : 'Giocatore') + '</th><th>PG</th><th>V</th><th>' + hFor + '</th><th>' + hAg + '</th><th>' + hDiff + '</th></tr></thead><tbody>'
-      + s.map(function(p, i){
-          return '<tr><td><div class="flex items-center gap-2"><span class="tabular" style="min-width:18px;font-weight:900;">' + (i + 1) + '</span>' + getPlayerAvatarHtml(p.name, 'avatar-sm') + '<span>' + escapeHtml(p.name) + '</span></div></td><td>' + p.played + '</td><td><strong>' + p.wins + '</strong></td>'
-            + '<td>' + p.pointsFor + '</td><td>' + p.pointsAgainst + '</td>'
-            + '<td style="font-weight:800;color:' + (p.diff > 0 ? 'var(--success-color)' : (p.diff < 0 ? 'var(--danger-color)' : 'inherit')) + '">'
-            + (p.diff > 0 ? '+' : '') + p.diff + '</td></tr>';
-        }).join('')
-      + '</tbody></table></div></div>';
+    if (usesDraws) {
+      container.innerHTML = '<div class="table-card"><div style="overflow-x:auto"><table><thead><tr><th>' + (this.state.playMode === 'doubles' ? 'Squadra' : 'Giocatore') + '</th><th>PG</th><th>Pts</th><th>V</th><th>N</th><th>P</th><th>' + hDiff + '</th></tr></thead><tbody>'
+        + s.map(function(p, i){
+            return '<tr><td><div class="flex items-center gap-2"><span class="tabular" style="min-width:18px;font-weight:900;">' + (i + 1) + '</span>' + getPlayerAvatarHtml(p.name, 'avatar-sm') + '<span>' + escapeHtml(p.name) + '</span></div></td><td>' + p.played + '</td><td><strong>' + p.leaguePoints + '</strong></td><td>' + p.wins + '</td><td>' + p.draws + '</td><td>' + p.losses + '</td>'
+              + '<td style="font-weight:800;color:' + (p.diff > 0 ? 'var(--success-color)' : (p.diff < 0 ? 'var(--danger-color)' : 'inherit')) + '">'
+              + (p.diff > 0 ? '+' : '') + p.diff + '</td></tr>';
+          }).join('')
+        + '</tbody></table></div></div>';
+    } else {
+      container.innerHTML = '<div class="table-card"><div style="overflow-x:auto"><table><thead><tr><th>' + (this.state.playMode === 'doubles' ? 'Coppia' : 'Giocatore') + '</th><th>PG</th><th>V</th><th>' + hFor + '</th><th>' + hAg + '</th><th>' + hDiff + '</th></tr></thead><tbody>'
+        + s.map(function(p, i){
+            return '<tr><td><div class="flex items-center gap-2"><span class="tabular" style="min-width:18px;font-weight:900;">' + (i + 1) + '</span>' + getPlayerAvatarHtml(p.name, 'avatar-sm') + '<span>' + escapeHtml(p.name) + '</span></div></td><td>' + p.played + '</td><td><strong>' + p.wins + '</strong></td>'
+              + '<td>' + p.pointsFor + '</td><td>' + p.pointsAgainst + '</td>'
+              + '<td style="font-weight:800;color:' + (p.diff > 0 ? 'var(--success-color)' : (p.diff < 0 ? 'var(--danger-color)' : 'inherit')) + '">'
+              + (p.diff > 0 ? '+' : '') + p.diff + '</td></tr>';
+          }).join('')
+        + '</tbody></table></div></div>';
+    }
   }
 
   _getFilteredData() {
@@ -5660,7 +6759,34 @@ class App {
     return { histFiltered: histFiltered, activeMatchesFiltered: activeMatchesFiltered, activeMatchesSport: activeMatchesSport };
   }
 
+  renderHistorySportFilters() {
+    var box = document.getElementById('historySportFilters');
+    if (!box) return;
+    var seen = {};
+    var sports = [];
+    if (this.state.isTournamentActive && this.state.sport) {
+      seen[this.state.sport] = true;
+      sports.push(this.state.sport);
+    }
+    (this.state.history || []).forEach(function(h) {
+      var sp = h.sport || 'mini_tennis';
+      if (!seen[sp]) { seen[sp] = true; sports.push(sp); }
+    });
+    if (this.chartSport !== 'all' && !seen[this.chartSport]) {
+      this.chartSport = 'all';
+    }
+    var self = this;
+    var html = '<button class="filter-pill ' + (this.chartSport === 'all' ? 'active' : '') + '" id="fpAll" onclick="app.setChartSport(\'all\')">Tutti</button>';
+    sports.forEach(function(sp) {
+      var meta = getSportMetaSafe(sp);
+      html += '<button class="filter-pill ' + (self.chartSport === sp ? 'active' : '') + '" onclick="app.setChartSport(\'' + escapeHtml(sp) + '\')">'
+        + E(meta.icon, '0.92rem') + ' ' + escapeHtml(meta.label) + '</button>';
+    });
+    box.innerHTML = html;
+  }
+
   renderHistory() {
+    this.renderHistorySportFilters();
     this.renderCharts();
     var eloContainer = document.getElementById('eloContainer');
     var statsContainer = document.getElementById('statsContainer');
@@ -5747,8 +6873,8 @@ class App {
     } else {
       histContainer.innerHTML = hist.slice().sort(function(a, b){ return b.id - a.id; }).map(function(t){
         var w = t.standings && t.standings[0];
-        var sportMeta = SPORT_META[t.sport || 'mini_tennis'] || SPORT_META.mini_tennis;
-        var sportTag = t.sport ? '<span class="sport-tag">' + self.sportLabelHtml(t.sport, '0.84rem') + '</span>' : '';
+        var sportMeta = getSportMetaSafe(t.sport || 'mini_tennis');
+        var sportTag = t.sport ? '<span class="sport-tag">' + self.sportLabelHtml(t.sport, '0.84rem', t.sportConfig) + '</span>' : '';
         var isOpen = !!self.expandedHistoryIds[t.id];
         var podium = '';
         if (t.standings && t.standings.length > 1) {
@@ -5763,7 +6889,9 @@ class App {
           var mRows = (t.matches || []).map(function(m){
             var btSets = (m.btState && m.btState.sets && m.btState.sets.length)
               ? ' [' + m.btState.sets.map(function(s){ return s.inSuperTiebreak ? ('STB ' + s.tb1 + '-' + s.tb2) : (s.g1 + '-' + s.g2); }).join(', ') + ']'
-              : '';
+              : ((m.rsState && m.rsState.sets && m.rsState.sets.length)
+                  ? ' [' + m.rsState.sets.map(function(s){ return s.p1 + '-' + s.p2; }).join(', ') + ']'
+                  : '');
             return '<div class="archive-match-row"><span>' + escapeHtml(m.player1) + ' vs ' + escapeHtml(m.player2) + '</span><span><strong>' + m.score1 + '-' + m.score2 + '</strong>' + btSets + (m.walkover ? ' WO' : '') + '</span></div>';
           }).join('');
           detailHtml = '<div class="archive-detail">'
@@ -5804,12 +6932,7 @@ class App {
   setChartSelection(s) { this.chartSelection = s; this.renderCharts(); }
   setChartSelection2(s) { this.chartSelection2 = s; this.renderCharts(); }
   setChartSport(sport) {
-    this.chartSport = sport;
-    var map = { 'all': 'fpAll', 'mini_tennis': 'fpMT', 'ping_pong': 'fpPP', 'beach_tennis': 'fpBT' };
-    Object.keys(map).forEach(function(k){
-      var el = document.getElementById(map[k]);
-      if (el) el.classList.toggle('active', k === sport);
-    });
+    this.chartSport = sport || 'all';
     this.renderHistory();
   }
 

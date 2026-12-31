@@ -16,7 +16,14 @@ assert(html.includes('viewport-fit=cover'), 'Must include viewport-fit=cover for
 assert(html.includes('safe-area-inset-top'), 'Must use safe-area-inset CSS');
 assert(html.includes('tbody tr:first-child td'), 'Must highlight leader row with tbody tr:first-child td');
 assert(html.includes('logo-racket-frame'), 'Logo racket frame must adapt in high-contrast mode');
-assert(sw.includes('tornei-v9'), 'SW cache must be tornei-v9');
+assert(sw.includes('tornei-v10'), 'SW cache must be tornei-v10');
+assert(html.includes('js/sports-catalog.js'), 'Must load js/sports-catalog.js');
+assert(html.includes('id="sportSearchInput"'), 'Must include sport search bar');
+assert(html.includes('id="authConsentCheck"'), 'Must include registration legal/age consent checkbox');
+assert(fs.existsSync(path.join(root, 'privacy.html')), 'Must provide public privacy.html');
+assert(fs.existsSync(path.join(root, 'terms.html')), 'Must provide public terms.html');
+assert(fs.existsSync(path.join(root, 'delete-account.html')), 'Must provide public delete-account.html');
+assert(fs.existsSync(path.join(root, 'ios/App/App/PrivacyInfo.xcprivacy')), 'Must provide iOS PrivacyInfo.xcprivacy');
 assert(html.includes('id="view-team" class="container view"'), 'Team view must be visible by default');
 assert(html.includes('id="view-setup" class="container view hidden"'), 'Setup view must be hidden by default');
 assert(html.includes('class="nav-item active" onclick="app.switchTab(\'team\')" id="tab-team"'), 'Team tab must be active by default');
@@ -123,6 +130,13 @@ const sandbox = {
   document: {
     visibilityState: 'visible',
     addEventListener: () => {},
+    documentElement: {
+      style: {
+        vars: {},
+        setProperty(k, v) { this.vars[k] = v; },
+        removeProperty(k) { delete this.vars[k]; }
+      }
+    },
     body: {
       attrs: {},
       setAttribute(k, v) { this.attrs[k] = String(v); },
@@ -152,6 +166,8 @@ sandbox.window = {
 };
 
 vm.createContext(sandbox);
+const catalogCode = fs.readFileSync(path.join(root, 'js', 'sports-catalog.js'), 'utf8');
+vm.runInContext(catalogCode, sandbox);
 vm.runInContext(scriptCode, sandbox);
 const app = sandbox.app;
 
@@ -481,13 +497,169 @@ assert(!getEl('teamContainer').innerHTML.includes('TEAM-7X4K9'), 'Lobby hides ac
 app.cloud.activeWorkspace = 't-1';
 app.renderTeam();
 
-// Simulate conflict resolution (local v1 vs server v2)
+let reportedRows = [];
+let deletedAccountCalled = false;
+mockSb.storage = {
+  from: () => ({
+    list: () => Promise.resolve({ data: [{ name: 'avatar.webp' }] }),
+    remove: () => Promise.resolve({ data: [], error: null })
+  })
+};
+const origRpc = mockSb.rpc;
+mockSb.rpc = (fn, args) => {
+  if (fn === 'delete_my_account') {
+    deletedAccountCalled = true;
+    return Promise.resolve({ data: { ok: true }, error: null });
+  }
+  return origRpc(fn, args);
+};
+const origFrom = mockSb.from;
+mockSb.from = (table) => {
+  const ch = origFrom(table);
+  ch.insert = (row) => {
+    if (table === 'content_reports') reportedRows.push(row);
+    return Promise.resolve({ data: [row], error: null });
+  };
+  return ch;
+};
+
+// Simulate conflict resolution (local v1 vs server v2) + PASS 9, 10, 11
 mockVersion = 2;
 app.cloud.flushSync(false).then(() => {
   assert.strictEqual(app.cloud.liveVersion, 2, 'CloudSync must adopt server version on conflict');
   assert.strictEqual(app.state.players.length, 3, 'CloudSync must reconcile server state on conflict');
   console.log('PASS 8: CloudSync Auth Gate, Multi-TEAM rendering, Avatars & Optimistic Conflict Resolution');
-  console.log('\nALL 8 V5 COMPREHENSIVE TEST SUITES PASSED!');
+
+  // ===== PASS 9: 37-Sport Catalog, Original SVGs, Search/Aliases, Categories & Adaptive Theme =====
+  const cat = sandbox.window.SPORTS_CATALOG;
+  const icons = sandbox.window.SPORT_SVG_ICONS;
+  assert(cat.length >= 36, 'Catalog must contain at least 36 sports + custom');
+  cat.forEach((s) => {
+    assert(icons[s.icon], `Missing SVG icon for sport ${s.id} (${s.icon})`);
+    assert(!/\b(FIFA|NBA|UEFA|Mario Kart|Tekken|Uno)\b/i.test(s.label), `Trademarked name found in visible label: ${s.label}`);
+  });
+  const sCalcetto = sandbox.window.TorneiSports.search('calcetto', 'all', []);
+  assert(sCalcetto.some(s => s.id === 'calcio_5'), 'Search "calcetto" must find calcio_5');
+  const sBiliardino = sandbox.window.TorneiSports.search('biliardino', 'all', []);
+  assert(sBiliardino.some(s => s.id === 'calciobalilla'), 'Search "biliardino" must find calciobalilla');
+  const sBriscola = sandbox.window.TorneiSports.search('briscola', 'all', []);
+  assert(sBriscola.some(s => s.id === 'carte'), 'Search "briscola" must find carte');
+  const sVolley = sandbox.window.TorneiSports.search('volley', 'all', []);
+  assert(sVolley.some(s => s.id === 'pallavolo') && sVolley.some(s => s.id === 'beach_volley'), 'Search "volley" must find Pallavolo & Beach Volley');
+
+  app.state = app.defaultState();
+  app.setSportCategory('racchetta');
+  assert(getEl('sportCatalogGrid').innerHTML.includes('Padel'), 'Racchetta category renders Padel');
+  app.setSportSearch('padel');
+  assert(getEl('sportCatalogGrid').innerHTML.includes('card-padel'), 'Live search renders Padel card');
+  app.selectSport('padel');
+  assert.strictEqual(sandbox.document.documentElement.style.vars['--accent'], '#38BDF8', 'Dynamic adaptive theme sets Padel accent');
+  assert(app.getRecentSportsList().includes('padel'), 'Recent sports records Padel');
+  console.log('PASS 9: 37-Sport Catalog, Original SVGs, Live Search/Aliases, Categories & Adaptive Theme');
+
+  // ===== PASS 10: All 4 Scoring Engines (rally_sets, points_race, score_free + Draws/3-1-0/ELO 0.5, tennis_sets Padel, Custom) =====
+  // 10a. Rally Sets (Pallavolo Bo3: 25 pt + decisive 15 pt + Undo)
+  app.state = app.defaultState();
+  app.selectSport('pallavolo');
+  ['Rossi', 'Verdi', 'Blu'].forEach(n => app.addPlayerName(n));
+  app.generateTournament();
+  getEl('dialogConfirm').onclick();
+  const vmMatch = app.state.matches[0];
+  assert.strictEqual(vmMatch.engine, 'rally_sets');
+  // Set 1: Rossi wins 25-23
+  for (let i = 0; i < 23; i++) { app.updateScore(vmMatch.id, 1, 1); app.updateScore(vmMatch.id, 2, 1); }
+  app.updateScore(vmMatch.id, 1, 1);
+  assert(app.getMatchSituationAlert(vmMatch).text.includes('Set Point'), 'Rally sets detects Set Point');
+  app.updateScore(vmMatch.id, 1, 1);
+  assert.strictEqual(vmMatch.score1, 1, 'Rossi wins set 1 (25-23)');
+  assert.strictEqual(vmMatch.rsState.sets[0].p1, 25);
+  // Undo crossing set boundary!
+  app.updateScore(vmMatch.id, 1, -1);
+  assert.strictEqual(vmMatch.score1, 0, 'Undo reverts set win');
+  assert.strictEqual(vmMatch.rsState.p1, 24);
+  app.updateScore(vmMatch.id, 1, 1); // re-win set 1
+  // Set 2: Verdi wins 25-10
+  for (let i = 0; i < 10; i++) app.updateScore(vmMatch.id, 1, 1);
+  for (let i = 0; i < 25; i++) app.updateScore(vmMatch.id, 2, 1);
+  assert.strictEqual(vmMatch.score1, 1);
+  assert.strictEqual(vmMatch.score2, 1);
+  // Decisive Set 3: target 15!
+  assert.strictEqual(app._getRallySetTarget(vmMatch.rsState, 1, 1), 15, 'Decisive set uses 15 pts');
+  for (let i = 0; i < 15; i++) app.updateScore(vmMatch.id, 1, 1);
+  assert.strictEqual(vmMatch.played, true, 'Pallavolo match finishes on decisive 3rd set');
+  assert.strictEqual(vmMatch.score1, 2);
+
+  // 10b. Points Race without winBy2 (Calciobalilla target 5)
+  app.state = app.defaultState();
+  app.selectSport('calciobalilla');
+  app.selectSportConfig('target', 5);
+  ['A', 'B', 'C'].forEach(n => app.addPlayerName(n));
+  app.generateTournament();
+  getEl('dialogConfirm').onclick();
+  const cbM = app.state.matches[0];
+  for (let i = 0; i < 4; i++) { app.updateScore(cbM.id, 1, 1); app.updateScore(cbM.id, 2, 1); }
+  app.updateScore(cbM.id, 1, 1); // 5-4 wins immediately because winBy2=false
+  assert.strictEqual(cbM.played, true, 'Calciobalilla 5-4 finishes immediately when winBy2=false');
+
+  // 10c. Score Free with Draws, 3-1-0 Standings & ELO 0.5 + Knockout draw block
+  app.state = app.defaultState();
+  app.selectSport('calcio_5');
+  ['Inter', 'Milan', 'Juve'].forEach(n => app.addPlayerName(n));
+  app.generateTournament();
+  getEl('dialogConfirm').onclick();
+  const c1 = app.state.matches[0]; // Inter vs Juve (round robin)
+  app.updateScore(c1.id, 1, 2);
+  app.updateScore(c1.id, 2, 2);
+  app.saveMatch(c1.id);
+  assert.strictEqual(c1.played, true, 'Calcio a 5 allows 2-2 draw in group stage');
+  const stC = app.getStandings();
+  assert.strictEqual(stC.find(x => x.name === c1.player1).draws, 1, 'Draw counted in standings');
+  assert.strictEqual(stC.find(x => x.name === c1.player1).leaguePoints, 1, 'Draw awards 1 league point');
+  const eloC = app.computeEloAndInsights([c1]);
+  assert.strictEqual(eloC.ranking.length, 2, 'ELO processes drawn matches (s=0.5)');
+  // Knockout must reject draw
+  app.state = app.defaultState();
+  app.selectSport('calcio_5');
+  app.selectTournamentFormat('knockout');
+  ['S1', 'S2', 'S3', 'S4'].forEach(n => app.addPlayerName(n));
+  app.generateTournament();
+  getEl('dialogConfirm').onclick();
+  const koM = app.state.matches[0];
+  app.updateScore(koM.id, 1, 1);
+  app.updateScore(koM.id, 2, 1);
+  app.saveMatch(koM.id);
+  assert.strictEqual(koM.played, false, 'Knockout match must reject draw');
+
+  // 10d. Custom Sport
+  app.state = app.defaultState();
+  app.selectSport('custom');
+  app.setCustomSportName('Curling Club');
+  app.selectCustomEngine('points_race');
+  assert.strictEqual(app.getSportDisplayName('custom', app.state.sportConfig), 'Curling Club');
+  assert(app.sportLabelHtml('custom', '1rem', app.state.sportConfig).includes('Curling Club'));
+  console.log('PASS 10: All 4 Scoring Engines (Rally Sets, Points Race, Score Free + Draws/ELO 0.5, Custom Sport)');
+
+  // ===== PASS 11: Store Compliance (Consent, Legal Modal, UGC Report & Account Deletion) =====
+  app.switchAuthMode('signup');
+  assert(!getEl('authConsentWrap').classList.contains('hidden'), 'Consent checkbox visible in signup mode');
+  getEl('authConsentCheck').checked = false;
+  let toastBefore = toasts.length;
+  app.submitAuthForm({ preventDefault: () => {} });
+  assert(toasts.length > toastBefore && toasts[toasts.length - 1].msg.includes('Privacy'), 'Signup blocked without legal/age consent');
+  app.openLegalModal('privacy');
+  assert(getEl('modalFormContent').innerHTML.includes('GDPR'), 'Privacy modal displays GDPR notice');
+  app.openLegalModal('terms');
+  assert(getEl('modalFormContent').innerHTML.includes('Tolleranza zero'), 'Terms modal displays UGC zero-tolerance clause');
+
+  return app.cloud.reportContent('t-1', 'TEAM Circolo', 'offensive_name', 'Test segnalazione').then(() => {
+    assert.strictEqual(reportedRows.length, 1, 'UGC report inserted into content_reports');
+    return app.cloud.deleteAccount();
+  }).then(() => {
+    assert.strictEqual(deletedAccountCalled, true, 'deleteAccount invokes delete_my_account RPC');
+    assert.strictEqual(app.cloud.user, null, 'deleteAccount clears local authenticated user');
+    console.log('PASS 11: Store Compliance (Consent/Age Gate, Legal Modals, UGC Report & Account Deletion)');
+    console.log('\nALL 11 V6 COMPREHENSIVE TEST SUITES PASSED!');
+  });
 }).catch((err) => {
   console.error(err);
   process.exit(1);

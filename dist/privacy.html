@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Informativa Privacy — TORNEI</title>
+  <style>
+    :root { --bg:#090B0F; --card:#141923; --text:#F8FAFC; --muted:#94A3B8; --accent:#C8FF00; --border:rgba(255,255,255,0.1); }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.65; padding:24px 16px 60px; }
+    main { max-width:760px; margin:0 auto; background:var(--card); border:1px solid var(--border); border-radius:20px; padding:28px 24px; }
+    h1 { margin-top:0; font-size:1.7rem; letter-spacing:-0.02em; }
+    h2 { font-size:1.12rem; margin:24px 0 8px; color:var(--accent); }
+    p, li { color:#CBD5E1; font-size:0.95rem; }
+    ul { padding-left:20px; }
+    a { color:var(--accent); }
+    .notice { background:rgba(200,255,0,0.08); border:1px solid rgba(200,255,0,0.28); border-radius:12px; padding:12px 14px; font-size:0.86rem; color:var(--text); margin:14px 0; }
+    .nav { margin-bottom:20px; font-size:0.88rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="nav"><a href="./">&larr; Torna all'app TORNEI</a> &middot; <a href="terms.html">Termini di Servizio</a> &middot; <a href="delete-account.html">Elimina Account</a></div>
+    <h1>Informativa sulla Privacy (GDPR)</h1>
+    <p><strong>Ultimo aggiornamento:</strong> Dicembre 2026</p>
+
+    <div class="notice">
+      <strong>Nota per la pubblicazione sugli Store:</strong> prima di inviare l'app su Google Play Store o Apple App Store, sostituisci i segnaposto <code>[INSERISCI ...]</code> qui sotto con i tuoi recapiti reali di Titolare del trattamento.
+    </div>
+
+    <h2>1. Titolare del Trattamento</h2>
+    <p>Il Titolare del trattamento dei dati personali raccolti tramite l'applicazione <strong>TORNEI</strong> è:<br>
+    <strong>[INSERISCI NOME E COGNOME O RAGIONE SOCIALE]</strong><br>
+    Email di contatto privacy: <strong>[INSERISCI EMAIL SUPPORTO/PRIVACY]</strong></p>
+
+    <h2>2. Categorie di Dati Raccolti</h2>
+    <ul>
+      <li><strong>Dati di account:</strong> indirizzo email, password (cifrata tramite Supabase Auth, mai salvata in chiaro), identificativo univoco utente (UUID).</li>
+      <li><strong>Profilo e TEAM:</strong> nickname scelto dall'utente, eventuale immagine profilo o immagine TEAM caricata volontariamente, appartenenza ai TEAM e inviti.</li>
+      <li><strong>Dati sportivi:</strong> nomi dei tornei, partecipanti inseriti nei tabelloni, punteggi, classifiche, statistiche ELO e storico partite.</li>
+      <li><strong>Segnalazioni UGC:</strong> eventuali segnalazioni inviate volontariamente per moderare contenuti inappropriati.</li>
+    </ul>
+    <p>TORNEI <strong>non</strong> raccoglie dati di geolocalizzazione GPS, rubrica telefonica, dati sanitari, dati bancari né identificatori pubblicitari (IDFA / GAID) per profilazione o pubblicità.</p>
+
+    <h2>3. Finalità e Base Giuridica</h2>
+    <p>I dati sono trattati esclusivamente per fornire le funzionalità richieste dall'utente (creazione account, gestione TEAM, sincronizzazione live dei tornei tra i partecipanti, prevenzione abusi e sicurezza del servizio), ai sensi dell'<strong>Art. 6, par. 1, lett. b)</strong> (esecuzione del contratto) e <strong>lett. f)</strong> (legittimo interesse alla sicurezza) del Regolamento UE 2016/679 (GDPR).</p>
+
+    <h2>4. Infrastruttura, Sub-responsabili e Conservazione</h2>
+    <ul>
+      <li><strong>Supabase Inc.</strong> (autenticazione, database PostgreSQL, Realtime, Storage avatar): progetto ospitato nell'Unione Europea (regione <strong>eu-west-1, Irlanda</strong>), con trasmissione cifrata TLS/HTTPS e isolamento tramite Row-Level Security (RLS).</li>
+      <li><strong>Vercel Inc.</strong> (hosting file statici web/PWA).</li>
+    </ul>
+    <p>I dati sono conservati finché l'account rimane attivo. Alla cancellazione dell'account, i dati personali associati sono eliminati definitivamente dai database attivi (salvo eventuali backup di sicurezza ciclici con sovrascrittura automatica).</p>
+
+    <h2>5. Età Minima (Art. 8 GDPR &amp; D.Lgs. 101/2018)</h2>
+    <p>Il servizio non è rivolto a minori di 13 anni. In Italia la registrazione autonoma è consentita a partire dai <strong>14 anni</strong> (o età minima digitale prevista nel proprio Paese UE), oppure con il consenso esplicito di chi esercita la responsabilità genitoriale.</p>
+
+    <h2>6. Diritti dell'Interessato e Cancellazione Account</h2>
+    <p>Ai sensi degli artt. 15–22 del GDPR hai diritto di accedere ai tuoi dati, rettificarli, esportarli in formato portabile JSON (funzione integrata nell'app), opporti al trattamento o richiederne la cancellazione definitiva.</p>
+    <p>Puoi eliminare immediatamente e in autonomia il tuo account direttamente dentro l'app (<em>Strumenti &rarr; Elimina Account Definitivamente</em>) oppure seguendo le istruzioni nella pagina dedicata: <a href="delete-account.html">Eliminazione Account TORNEI</a>.</p>
+    <p>Hai inoltre diritto di proporre reclamo al <strong>Garante per la Protezione dei Dati Personali</strong> (<a href="https://www.garanteprivacy.it" target="_blank" rel="noopener">www.garanteprivacy.it</a>).</p>
+  </main>
+</body>
+</html>

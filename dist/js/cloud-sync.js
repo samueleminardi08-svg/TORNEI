@@ -962,5 +962,78 @@
       });
   };
 
+  // ===== STORE COMPLIANCE: UGC REPORT & SELF-SERVICE ACCOUNT DELETION =====
+  CloudSync.prototype.reportContent = function(teamId, targetName, reason, details) {
+    if (!this.sb || !this.user) return Promise.reject(new Error('Non autenticato'));
+    var validReasons = ['offensive_name', 'inappropriate_avatar', 'harassment', 'spam', 'other'];
+    var cleanReason = validReasons.indexOf(reason) !== -1 ? reason : 'other';
+    return this.sb
+      .from('content_reports')
+      .insert({
+        reporter_id: this.user.id,
+        team_id: teamId || null,
+        target_name: String(targetName || '').slice(0, 80),
+        reason: cleanReason,
+        details: String(details || '').slice(0, 500)
+      })
+      .then(function(res) {
+        if (res.error) throw res.error;
+        return { ok: true };
+      });
+  };
+
+  CloudSync.prototype.deleteAccount = function() {
+    var self = this;
+    if (!this.sb || !this.user) return Promise.reject(new Error('Non autenticato'));
+    var uid = this.user.id;
+
+    // 1. Best-effort removal of user's avatar files from Storage before deleting auth record
+    var removeAvatars = (this.sb.storage && this.sb.storage.from)
+      ? this.sb.storage.from('avatars').list('users/' + uid).then(function(res) {
+          var files = (res && Array.isArray(res.data)) ? res.data : [];
+          if (!files.length) return;
+          var paths = files.map(function(f) { return 'users/' + uid + '/' + f.name; });
+          return self.sb.storage.from('avatars').remove(paths);
+        }).catch(function() {})
+      : Promise.resolve();
+
+    // 2. Permanently erase user & owned personal/solo data via SECURITY DEFINER RPC
+    return removeAvatars.then(function() {
+      return self.sb.rpc('delete_my_account');
+    }).then(function(res) {
+      if (res && res.error) throw res.error;
+      // 3. Clear local state, realtime channels, and revoke local session
+      if (typeof self._teardownChannels === 'function') self._teardownChannels();
+      if (self.syncTimer) { clearTimeout(self.syncTimer); self.syncTimer = null; }
+      try {
+        if (typeof localStorage !== 'undefined') {
+          var toRemove = [];
+          for (var i = 0; i < localStorage.length; i++) {
+            var k = localStorage.key(i);
+            if (k && (k.indexOf(CACHE_PREFIX) === 0 || k === ACTIVE_WS_KEY || k === 'tornei_supabase_auth')) {
+              toRemove.push(k);
+            }
+          }
+          toRemove.forEach(function(k) { localStorage.removeItem(k); });
+        }
+      } catch(e) {}
+      self.session = null;
+      self.user = null;
+      self.profile = null;
+      self.teams = [];
+      self.pendingInvites = [];
+      self.activeWorkspace = 'personal';
+      self.pendingSync = false;
+      self._initialized = false;
+      var signOutReq = (self.sb.auth && self.sb.auth.signOut)
+        ? self.sb.auth.signOut({ scope: 'local' }).catch(function() {})
+        : Promise.resolve();
+      return signOutReq.then(function() {
+        self.app.onAuthChanged(false);
+        return { ok: true };
+      });
+    });
+  };
+
   global.CloudSync = CloudSync;
 })(typeof window !== 'undefined' ? window : globalThis);

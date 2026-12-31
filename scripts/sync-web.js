@@ -14,11 +14,15 @@ if (fs.existsSync(supabaseUmdSrc)) {
 
 const files = [
   'index.html',
+  'privacy.html',
+  'terms.html',
+  'delete-account.html',
   'sw.js',
   'manifest.json',
   'icon.png',
   'icon-192.png',
   'vendor/supabase.js',
+  'js/sports-catalog.js',
   'js/supabase-config.js',
   'js/cloud-sync.js'
 ];
