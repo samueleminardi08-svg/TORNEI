@@ -16,7 +16,9 @@ assert(html.includes('viewport-fit=cover'), 'Must include viewport-fit=cover for
 assert(html.includes('safe-area-inset-top'), 'Must use safe-area-inset CSS');
 assert(html.includes('tbody tr:first-child td'), 'Must highlight leader row with tbody tr:first-child td');
 assert(html.includes('logo-racket-frame'), 'Logo racket frame must adapt in high-contrast mode');
-assert(sw.includes('tornei-v21'), 'SW cache must be tornei-v21');
+assert(sw.includes('tornei-v22'), 'SW cache must be tornei-v22');
+assert(/\.legal-link-btn\s*\{[^}]*box-shadow:\s*none\s*!important/.test(html), 'legal-link-btn must reset box-shadow to prevent overlapping contours');
+assert(html.includes('.legal-footer-links') && html.includes('_openMemberMenu(') && html.includes('member-actions-btn'), 'Legal footer pill styles and organized member actions menu missing');
 assert(sw.includes('js/sport-advanced.js') && sw.includes('js/bracket-engine.js'), 'SW must precache sport-advanced.js and bracket-engine.js');
 assert(html.includes('js/sport-advanced.js') && html.includes('js/bracket-engine.js'), 'index.html must load sport-advanced.js and bracket-engine.js');
 assert(!html.includes('0 4px 20px rgba(var(--accent-rgb), 0.34)'), 'Active .lg-thumb must not emit neon glow halo');
@@ -543,6 +545,8 @@ assert(getEl('teamContainer').innerHTML.includes('TEAM Circolo'), 'Active TEAM v
 assert(getEl('teamContainer').innerHTML.includes('TEAM-7X4K9'), 'Active TEAM view displays invite code');
 assert(app.teamInviteMenuOpen === false && getEl('teamContainer').innerHTML.includes('id="teamInviteDropdown" class="lg-dd-panel" aria-hidden="true"'), 'TEAM invite code and direct invite form must be hidden initially in dropdown');
 assert(getEl('teamContainer').innerHTML.includes('id="teamInviteToggleBtn"'), 'TEAM invite dropdown toggle must render alongside Edit button');
+assert(getEl('teamContainer').innerHTML.includes('member-actions-btn') && getEl('teamContainer').innerHTML.includes('app._openMemberMenu(this)'), 'Active TEAM member row uses organized Actions menu button');
+assert(!getEl('teamContainer').innerHTML.includes("app.handleRemoveMember('"), 'Member row no longer renders cramped inline remove button');
 app.toggleTeamInviteMenu(true);
 assert.strictEqual(app.teamInviteMenuOpen, true, 'toggleTeamInviteMenu(true) opens TEAM invite dropdown');
 app.toggleTeamInviteMenu(false);

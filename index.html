@@ -798,6 +798,60 @@
       flex-shrink: 0;
       color: var(--accent);
     }
+    .lg-menu-divider {
+      height: 1px;
+      margin: 5px 8px;
+      background: var(--border);
+    }
+    .lg-menu-action-opt {
+      justify-content: flex-start;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 11px;
+      min-height: 44px;
+    }
+    .lg-menu-opt-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--glass-surface);
+      border: 1px solid var(--glass-border-subtle);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .lg-menu-opt-body {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+      flex: 1;
+    }
+    .lg-menu-opt-title {
+      font-size: 0.85rem;
+      font-weight: 800;
+      line-height: 1.25;
+      color: inherit;
+    }
+    .lg-menu-opt-desc {
+      font-size: 0.7rem;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--text-secondary);
+    }
+    .lg-select-option.danger {
+      color: var(--danger-color);
+    }
+    .lg-select-option.danger .lg-menu-opt-icon {
+      background: rgba(255, 69, 58, 0.12);
+      border-color: rgba(255, 69, 58, 0.28);
+      color: var(--danger-color);
+    }
+    .lg-select-option.danger:hover:not(:disabled) {
+      background: rgba(255, 69, 58, 0.12);
+    }
     .add-player-form {
       display: flex;
       gap: 8px;
@@ -850,7 +904,12 @@
       background: var(--glass-surface);
       color: var(--text-secondary);
       border: 1px solid var(--glass-border);
-      box-shadow: inset 0 1px 0 var(--glass-rim);
+      box-shadow: none;
+      line-height: 1.25;
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--glass-surface-strong);
+      color: var(--text-primary);
     }
     .btn-danger {
       background: linear-gradient(155deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.04) 50%, rgba(0, 0, 0, 0.08) 100%), rgba(255, 69, 58, 0.82);
@@ -871,8 +930,9 @@
       box-shadow: 0 6px 20px rgba(34, 197, 94, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.50);
     }
     .btn-small {
-      padding: 8px 13px;
+      padding: 8px 14px;
       font-size: 0.82rem;
+      line-height: 1.25;
       width: auto;
       border-radius: 999px;
       min-height: 36px;
@@ -1112,12 +1172,47 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 9px 10px;
+      gap: 10px;
+      padding: 10px 12px;
+      min-height: 54px;
       border-radius: var(--radius-md);
       background: var(--bg-input);
       border: 1px solid var(--border);
-      margin-bottom: 7px;
+      margin-bottom: 8px;
+    }
+    .role-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      margin-top: 3px;
+      border-radius: 999px;
+      font-size: 0.67rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      line-height: 1.3;
+      color: var(--text-secondary);
+      background: var(--glass-surface);
+      border: 1px solid var(--glass-border-subtle);
+    }
+    .role-badge.admin {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+    }
+    .member-actions-btn {
+      flex-shrink: 0;
+      min-height: 34px;
+      padding: 6px 12px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      line-height: 1.2;
+      gap: 5px;
+      box-shadow: none;
+    }
+    .member-actions-btn.open {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
     }
     .invite-card {
       padding: 12px;
@@ -1348,14 +1443,69 @@
     .legal-link-btn {
       background: transparent !important;
       border: none !important;
-      padding: 0 !important;
+      border-radius: 6px !important;
+      box-shadow: none !important;
+      overflow: visible;
+      isolation: auto;
+      padding: 1px 3px !important;
       min-height: auto !important;
+      line-height: 1.4;
       color: var(--accent);
       text-decoration: underline;
+      text-underline-offset: 2px;
+      text-decoration-thickness: 1px;
       font-size: inherit;
       font-weight: 700;
+      letter-spacing: 0.01em;
       display: inline;
       width: auto;
+      vertical-align: baseline;
+    }
+    .legal-link-btn:active { transform: none; }
+    .legal-link-btn:hover { opacity: 0.86; }
+    .legal-link-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .legal-footer-links {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+    .legal-footer-links .legal-link-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 30px !important;
+      padding: 5px 13px !important;
+      border-radius: 999px !important;
+      border: 1px solid var(--glass-border) !important;
+      background: var(--glass-surface) !important;
+      box-shadow: none !important;
+      color: var(--text-secondary);
+      text-decoration: none;
+      line-height: 1.25;
+      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+    .legal-footer-links .legal-link-btn:hover {
+      opacity: 1;
+      background: var(--glass-surface-strong) !important;
+      border-color: var(--border-strong) !important;
+      color: var(--text-primary);
+    }
+    .legal-footer-links .legal-link-btn.legal-link-danger {
+      color: var(--danger-color);
+      border-color: rgba(255, 69, 58, 0.30) !important;
+      background: rgba(255, 69, 58, 0.07) !important;
+    }
+    .legal-footer-links .legal-link-btn.legal-link-danger:hover {
+      background: rgba(255, 69, 58, 0.14) !important;
+      border-color: rgba(255, 69, 58, 0.45) !important;
+      color: var(--danger-color);
     }
     .legal-doc-body {
       max-height: 58vh;
@@ -3139,6 +3289,50 @@
     body.high-contrast .lg-select-option.selected .lg-select-check {
       color: #FFFFFF !important;
     }
+    body.high-contrast .lg-menu-divider {
+      background: #000000 !important;
+    }
+    body.high-contrast .lg-select-option.danger,
+    body.high-contrast .lg-select-option.danger .lg-menu-opt-icon {
+      color: #B00020 !important;
+      border-color: #B00020 !important;
+      background: #FFFFFF !important;
+    }
+    body.high-contrast .legal-link-btn {
+      border: none !important;
+      background: transparent !important;
+      color: #000000 !important;
+      box-shadow: none !important;
+      text-decoration: underline;
+    }
+    body.high-contrast .legal-footer-links .legal-link-btn {
+      border: 2px solid #000000 !important;
+      background: #FFFFFF !important;
+      color: #000000 !important;
+      text-decoration: none;
+    }
+    body.high-contrast .legal-footer-links .legal-link-btn.legal-link-danger {
+      border-color: #B00020 !important;
+      color: #B00020 !important;
+    }
+    body.high-contrast .role-badge {
+      background: #FFFFFF;
+      color: #000000;
+      border: 1.5px solid #000000;
+    }
+    body.high-contrast .role-badge.admin {
+      background: #000000;
+      color: #FFFFFF;
+    }
+    body.high-contrast .member-actions-btn {
+      background: #FFFFFF;
+      color: #000000;
+      border: 2px solid #000000;
+    }
+    body.high-contrast .member-actions-btn.open {
+      background: #000000;
+      color: #FFFFFF;
+    }
     body.high-contrast .brk-node,
     body.high-contrast .brk-champ-box,
     body.high-contrast .brk-viewport,
@@ -3509,10 +3703,9 @@
       <button type="button" id="btnAuthRecoveryCode" class="btn-ghost btn-small" style="padding:5px 10px;font-size:0.76rem;" onclick="app.openRecoveryCodeModal()">Hai già un codice?</button>
       <button type="button" class="btn-ghost btn-small hidden" id="btnResendConfirm" style="padding:5px 10px;font-size:0.76rem;" onclick="app.handleResendConfirmation()">Rinvia email</button>
     </div>
-    <div class="text-center mt-3" style="font-size:0.72rem;color:var(--text-muted);">
-      <button type="button" id="authLegalPrivacyBtn" class="legal-link-btn" style="color:var(--text-secondary);" onclick="app.openLegalModal('privacy')">Privacy Policy</button>
-      &nbsp;&middot;&nbsp;
-      <button type="button" id="authLegalTermsBtn" class="legal-link-btn" style="color:var(--text-secondary);" onclick="app.openLegalModal('terms')">Termini di Servizio</button>
+    <div class="legal-footer-links mt-3">
+      <button type="button" id="authLegalPrivacyBtn" class="legal-link-btn" onclick="app.openLegalModal('privacy')">Privacy Policy</button>
+      <button type="button" id="authLegalTermsBtn" class="legal-link-btn" onclick="app.openLegalModal('terms')">Termini di Servizio</button>
     </div>
   </div>
 </div>
@@ -3833,7 +4026,11 @@ function E(name, size) {
     code: '<polyline points="16 18 22 12 16 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><polyline points="8 6 2 12 8 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
     search: '<circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.1"/><path d="M20 20l-3.8-3.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
     shield: '<path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9.5 12.2l1.8 1.8 3.5-3.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
-    doc: '<path d="M6 3h9l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M15 3v4h4M9 12h6M9 16h6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>'
+    doc: '<path d="M6 3h9l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M15 3v4h4M9 12h6M9 16h6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>',
+    more: '<circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/>',
+    crown: '<path d="M3 18h18l-1.5-9.5-4.5 3.5L12 6l-3 6-4.5-3.5L3 18z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+    user_minus: '<circle cx="9" cy="8" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 19.5a6.5 6.5 0 0 1 13 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="16.5" y1="11.5" x2="22" y2="11.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>',
+    ban: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><line x1="5.7" y1="5.7" x2="18.3" y2="18.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
   };
   var body = icons[name] || (typeof window !== 'undefined' && window.SPORT_SVG_ICONS && window.SPORT_SVG_ICONS[name]);
   if (!body) return '';
@@ -4522,6 +4719,117 @@ class App {
     this._activeSelectEl = null;
     this._activeSelectTrigger = null;
     return true;
+  }
+
+  _openMemberMenu(trigger) {
+    if (!trigger) return;
+    if (this._activeSelectTrigger === trigger && this._activeSelectMenu) {
+      this._closeActiveSelectMenu();
+      return;
+    }
+    this._closeActiveSelectMenu();
+    if (typeof document === 'undefined' || !document.body) return;
+    var self = this;
+    var teamId = trigger.dataset.teamId || '';
+    var userId = trigger.dataset.userId || '';
+    var name = trigger.dataset.name || '';
+    var isMemberAdmin = trigger.dataset.isMemberAdmin === '1';
+    var isViewerAdmin = trigger.dataset.isViewerAdmin === '1';
+
+    var menu = document.createElement('div');
+    menu.className = 'lg-select-menu';
+    menu.setAttribute('role', 'menu');
+    menu.setAttribute('aria-label', name);
+
+    function addGroupLabel(text) {
+      var grp = document.createElement('div');
+      grp.className = 'lg-select-group-label';
+      grp.textContent = text;
+      menu.appendChild(grp);
+    }
+
+    function addAction(iconName, title, desc, isDanger, onClickFn) {
+      var item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'lg-select-option lg-menu-action-opt' + (isDanger ? ' danger' : '');
+      item.setAttribute('role', 'menuitem');
+      item.innerHTML = '<span class="lg-menu-opt-icon">' + E(iconName, '1rem') + '</span>'
+        + '<span class="lg-menu-opt-body">'
+        + '<span class="lg-menu-opt-title">' + escapeHtml(title) + '</span>'
+        + (desc ? '<span class="lg-menu-opt-desc">' + escapeHtml(desc) + '</span>' : '')
+        + '</span>';
+      item.addEventListener('click', function(ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        self._closeActiveSelectMenu();
+        onClickFn();
+      });
+      menu.appendChild(item);
+    }
+
+    if (isViewerAdmin) {
+      addGroupLabel(T('team_menu_group_manage'));
+      addAction(
+        'crown',
+        isMemberAdmin ? T('team_remove_admin') : T('team_make_admin'),
+        isMemberAdmin ? T('team_remove_admin_desc') : T('team_make_admin_desc'),
+        false,
+        function() { self.handleToggleAdmin(teamId, userId, !isMemberAdmin); }
+      );
+      addAction(
+        'user_minus',
+        T('team_remove_member'),
+        T('team_remove_member_desc'),
+        true,
+        function() { self.handleRemoveMember(teamId, userId, name); }
+      );
+      var divider = document.createElement('div');
+      divider.className = 'lg-menu-divider';
+      menu.appendChild(divider);
+    }
+
+    addGroupLabel(T('team_menu_group_safety'));
+    addAction(
+      'flag',
+      T('team_report_user_full'),
+      T('team_report_user_desc'),
+      false,
+      function() { self.openReportTeamModal(teamId, name, userId); }
+    );
+    addAction(
+      'ban',
+      T('team_block_user_full'),
+      T('team_block_user_desc'),
+      true,
+      function() { self.handleBlockUser(userId, name); }
+    );
+
+    document.body.appendChild(menu);
+    var rect = trigger.getBoundingClientRect();
+    var vw = window.innerWidth || 375;
+    var vh = window.innerHeight || 812;
+    var menuW = Math.min(256, vw - 16);
+    var left = Math.min(Math.max(8, rect.right - menuW), vw - menuW - 8);
+    menu.style.width = menuW + 'px';
+    menu.style.left = left + 'px';
+
+    var menuH = Math.min(menu.scrollHeight || 220, Math.min(340, Math.round(vh * 0.5)));
+    var spaceBelow = vh - rect.bottom - 12;
+    var spaceAbove = rect.top - 12;
+    if (spaceBelow < menuH && spaceAbove > spaceBelow) {
+      menu.classList.add('flip-up');
+      menu.style.top = Math.max(8, rect.top - Math.min(menuH, spaceAbove) - 6) + 'px';
+      menu.style.maxHeight = Math.max(120, Math.min(340, spaceAbove - 6)) + 'px';
+    } else {
+      menu.style.top = (rect.bottom + 6) + 'px';
+      menu.style.maxHeight = Math.max(120, Math.min(340, spaceBelow)) + 'px';
+    }
+
+    trigger.classList.add('open');
+    trigger.setAttribute('aria-expanded', 'true');
+    this._activeSelectMenu = menu;
+    this._activeSelectEl = null;
+    this._activeSelectTrigger = trigger;
   }
 
   toggleTeamInviteMenu(force) {
@@ -5216,7 +5524,7 @@ class App {
           var shortId = String(b.blocked_id || '').slice(0, 8);
           return '<div class="member-row">'
             + '<div style="font-size:0.84rem;font-weight:700;">' + escapeHtml(T('team_blocked_user_label')) + ' <span class="text-secondary" style="font-weight:500;">#' + escapeHtml(shortId) + '</span></div>'
-            + '<button type="button" class="btn-small btn-secondary" style="min-height:28px;padding:3px 10px;font-size:0.74rem;" data-uid="' + escapeHtml(b.blocked_id) + '" onclick="app.handleUnblockUser(this.dataset.uid)">' + escapeHtml(T('team_unblock_btn')) + '</button>'
+            + '<button type="button" class="btn-small btn-secondary" style="min-height:32px;padding:5px 12px;font-size:0.75rem;" data-uid="' + escapeHtml(b.blocked_id) + '" onclick="app.handleUnblockUser(this.dataset.uid)">' + escapeHtml(T('team_unblock_btn')) + '</button>'
             + '</div>';
         }).join('');
     this.openModalForm(
@@ -8203,10 +8511,9 @@ class App {
         + '<h3 class="mb-2">' + escapeHtml(T('team_guest_title')) + '</h3>'
         + '<p class="text-secondary mb-3" style="font-size:0.86rem;">' + escapeHtml(T('team_guest_desc')) + '</p>'
         + '<button type="button" onclick="app.openAuthFromGuest()">' + escapeHtml(T('team_guest_cta')) + '</button>'
-        + '<div class="text-center mt-3" style="font-size:0.74rem;color:var(--text-muted);">'
-        + '<button type="button" class="legal-link-btn" style="color:var(--text-secondary);" onclick="app.openLegalModal(\'privacy\')">' + escapeHtml(T('privacy_short')) + '</button>'
-        + ' &middot; '
-        + '<button type="button" class="legal-link-btn" style="color:var(--text-secondary);" onclick="app.openLegalModal(\'terms\')">' + escapeHtml(T('terms_short')) + '</button>'
+        + '<div class="legal-footer-links mt-3">'
+        + '<button type="button" class="legal-link-btn" onclick="app.openLegalModal(\'privacy\')">' + escapeHtml(T('privacy_short')) + '</button>'
+        + '<button type="button" class="legal-link-btn" onclick="app.openLegalModal(\'terms\')">' + escapeHtml(T('terms_short')) + '</button>'
         + '</div></div>';
       this._setHtmlIfChanged(cont, guestHtml);
       return;
@@ -8244,8 +8551,8 @@ class App {
           + '</div>'
           + (inv.inviter_id
               ? '<div class="flex justify-end gap-2 mt-2">'
-                + '<button type="button" class="btn-ghost btn-small" style="min-height:24px;padding:2px 8px;font-size:0.68rem;" data-team-id="' + escapeHtml(inv.team_id || '') + '" data-name="' + escapeHtml(inv.inviter_name) + '" data-uid="' + escapeHtml(inv.inviter_id) + '" onclick="app.openReportTeamModal(this.dataset.teamId, this.dataset.name, this.dataset.uid)">' + escapeHtml(T('team_report_user_btn')) + '</button>'
-                + '<button type="button" class="btn-ghost btn-small" style="min-height:24px;padding:2px 8px;font-size:0.68rem;color:var(--danger-color);" data-name="' + escapeHtml(inv.inviter_name) + '" data-uid="' + escapeHtml(inv.inviter_id) + '" onclick="app.handleBlockUser(this.dataset.uid, this.dataset.name)">' + escapeHtml(T('team_block_btn')) + '</button>'
+                + '<button type="button" class="btn-ghost btn-small" style="min-height:30px;padding:5px 12px;font-size:0.72rem;" data-team-id="' + escapeHtml(inv.team_id || '') + '" data-name="' + escapeHtml(inv.inviter_name) + '" data-uid="' + escapeHtml(inv.inviter_id) + '" onclick="app.openReportTeamModal(this.dataset.teamId, this.dataset.name, this.dataset.uid)">' + E('flag', '0.8rem') + ' ' + escapeHtml(T('team_report_user_btn')) + '</button>'
+                + '<button type="button" class="btn-ghost btn-small" style="min-height:30px;padding:5px 12px;font-size:0.72rem;color:var(--danger-color);border-color:rgba(255,69,58,0.32);" data-name="' + escapeHtml(inv.inviter_name) + '" data-uid="' + escapeHtml(inv.inviter_id) + '" onclick="app.handleBlockUser(this.dataset.uid, this.dataset.name)">' + E('ban', '0.8rem') + ' ' + escapeHtml(T('team_block_btn')) + '</button>'
                 + '</div>'
               : '')
           + '</div>';
@@ -8275,7 +8582,7 @@ class App {
       html += '<div id="teamInviteDropdown" class="lg-dd-panel' + (invOpen ? ' open' : '') + '" aria-hidden="' + (invOpen ? 'false' : 'true') + '">'
         + '<div class="lg-dd-panel-inner"><div class="lg-dd-surface">'
         + '<div class="section-label"><span>' + escapeHtml(T('team_invite_code')) + '</span>'
-        + (isAdmin ? '<button type="button" class="btn-ghost btn-small" style="min-height:24px;padding:2px 8px;font-size:0.7rem;" onclick="app.handleRegenerateCode(\'' + activeTeam.id + '\')">' + escapeHtml(T('team_regenerate')) + '</button>' : '')
+        + (isAdmin ? '<button type="button" class="btn-ghost btn-small" style="min-height:30px;padding:5px 12px;font-size:0.72rem;" onclick="app.handleRegenerateCode(\'' + activeTeam.id + '\')">' + escapeHtml(T('team_regenerate')) + '</button>' : '')
         + '</div>'
         + '<div class="invite-code-box">'
         + '<span class="invite-code-text">' + escapeHtml(activeTeam.invite_code) + '</span>'
@@ -8300,22 +8607,26 @@ class App {
         var shownAv = isBlocked ? null : m.avatar_url;
         var rightBtns = '';
         if (isBlocked) {
-          rightBtns = '<button type="button" class="btn-small btn-secondary" style="min-height:28px;padding:3px 8px;font-size:0.7rem;" data-uid="' + escapeHtml(m.user_id) + '" onclick="app.handleUnblockUser(this.dataset.uid)">' + escapeHtml(T('team_unblock_btn')) + '</button>';
+          rightBtns = '<button type="button" class="btn-small btn-secondary" style="min-height:32px;padding:5px 12px;font-size:0.74rem;flex-shrink:0;" data-uid="' + escapeHtml(m.user_id) + '" onclick="app.handleUnblockUser(this.dataset.uid)">' + escapeHtml(T('team_unblock_btn')) + '</button>';
         } else if (!isMe) {
-          rightBtns = '<div class="flex gap-2" style="flex-wrap:wrap;justify-content:flex-end;">';
-          if (isAdmin) {
-            rightBtns += '<button class="btn-small btn-secondary" style="min-height:28px;padding:3px 8px;font-size:0.7rem;" onclick="app.handleToggleAdmin(\'' + activeTeam.id + '\', \'' + m.user_id + '\', ' + (m.role !== 'admin') + ')">' + escapeHtml(m.role === 'admin' ? T('team_remove_admin') : T('team_make_admin')) + '</button>'
-              + '<button class="btn-small btn-danger-soft" style="min-height:28px;padding:3px 8px;font-size:0.7rem;" data-name="' + escapeHtml(m.display_name) + '" onclick="app.handleRemoveMember(\'' + activeTeam.id + '\', \'' + m.user_id + '\', this.dataset.name)">&times;</button>';
-          }
-          rightBtns += '<button type="button" class="btn-ghost btn-small" style="min-height:26px;padding:2px 7px;font-size:0.68rem;" data-team-id="' + escapeHtml(activeTeam.id) + '" data-name="' + escapeHtml(m.display_name) + '" data-uid="' + escapeHtml(m.user_id) + '" onclick="app.openReportTeamModal(this.dataset.teamId, this.dataset.name, this.dataset.uid)" title="' + escapeHtml(T('team_report_user_btn')) + '">' + E('flag', '0.78rem') + '</button>'
-            + '<button type="button" class="btn-ghost btn-small" style="min-height:26px;padding:2px 7px;font-size:0.68rem;color:var(--danger-color);" data-name="' + escapeHtml(m.display_name) + '" data-uid="' + escapeHtml(m.user_id) + '" onclick="app.handleBlockUser(this.dataset.uid, this.dataset.name)">' + escapeHtml(T('team_block_btn')) + '</button>'
-            + '</div>';
+          var menuLabel = isAdmin ? T('team_member_manage') : T('team_member_actions');
+          rightBtns = '<button type="button" class="btn-small btn-secondary member-actions-btn"'
+            + ' aria-haspopup="menu" aria-expanded="false"'
+            + ' aria-label="' + escapeHtml(menuLabel + ' ' + m.display_name) + '"'
+            + ' data-team-id="' + escapeHtml(activeTeam.id) + '"'
+            + ' data-user-id="' + escapeHtml(m.user_id) + '"'
+            + ' data-name="' + escapeHtml(m.display_name) + '"'
+            + ' data-is-member-admin="' + (m.role === 'admin' ? '1' : '0') + '"'
+            + ' data-is-viewer-admin="' + (isAdmin ? '1' : '0') + '"'
+            + ' onclick="app._openMemberMenu(this)">'
+            + E('more', '0.95rem') + '<span>' + escapeHtml(menuLabel) + '</span>'
+            + '</button>';
         }
         return '<div class="member-row">'
           + '<div class="flex items-center gap-2" style="min-width:0;flex:1;">'
           + getPlayerAvatarHtml(shownName, 'avatar-sm', shownAv)
-          + '<div style="min-width:0;"><div style="font-weight:800;font-size:0.88rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escapeHtml(shownName) + (isMe ? ' ' + escapeHtml(T('team_you')) : '') + '</div>'
-          + '<div class="text-secondary" style="font-size:0.7rem;font-weight:700;">' + escapeHtml(m.role === 'admin' ? T('team_role_admin') : T('team_role_member')) + '</div></div>'
+          + '<div style="min-width:0;"><div style="font-weight:800;font-size:0.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escapeHtml(shownName) + (isMe ? ' ' + escapeHtml(T('team_you')) : '') + '</div>'
+          + '<span class="role-badge' + (m.role === 'admin' ? ' admin' : '') + '">' + escapeHtml(m.role === 'admin' ? T('team_role_admin') : T('team_role_member')) + '</span></div>'
           + '</div>' + rightBtns + '</div>';
       }).join('');
 
@@ -8325,7 +8636,7 @@ class App {
         + (isAdmin ? '<button class="btn-small btn-danger-soft" style="flex:1;" data-name="' + escapeHtml(activeTeam.name) + '" onclick="app.handleDeleteTeam(\'' + activeTeam.id + '\', this.dataset.name)">' + escapeHtml(T('team_delete')) + '</button>' : '')
         + '</div>'
         + '<div class="text-center" style="margin-top:20px;">'
-        + '<button type="button" class="btn-ghost btn-small" style="font-size:0.74rem;padding:4px 10px;min-height:28px;" data-team-id="' + activeTeam.id + '" data-team-name="' + escapeHtml(activeTeam.name) + '" onclick="app.openReportTeamModal(this.dataset.teamId, this.dataset.teamName)">' + E('flag', '0.82rem') + ' ' + escapeHtml(T('team_report_btn')) + '</button>'
+        + '<button type="button" class="btn-ghost btn-small" style="font-size:0.74rem;padding:6px 14px;min-height:32px;" data-team-id="' + activeTeam.id + '" data-team-name="' + escapeHtml(activeTeam.name) + '" onclick="app.openReportTeamModal(this.dataset.teamId, this.dataset.teamName)">' + E('flag', '0.82rem') + ' ' + escapeHtml(T('team_report_btn')) + '</button>'
         + '</div></div>';
 
       this._setHtmlIfChanged(cont, html);
@@ -8378,12 +8689,10 @@ class App {
         + '</div></div>';
     }
 
-    html += '<div class="text-center mt-2" style="font-size:0.74rem;color:var(--text-muted);">'
-      + '<button type="button" class="legal-link-btn" style="color:var(--text-secondary);" onclick="app.openLegalModal(\'privacy\')">' + escapeHtml(T('privacy_short')) + '</button>'
-      + ' &middot; '
-      + '<button type="button" class="legal-link-btn" style="color:var(--text-secondary);" onclick="app.openLegalModal(\'terms\')">' + escapeHtml(T('terms_short')) + '</button>'
-      + ' &middot; '
-      + '<button type="button" class="legal-link-btn" style="color:var(--danger-color);" onclick="app.openDeleteAccountModal()">' + escapeHtml(T('delete_acc_short')) + '</button>'
+    html += '<div class="legal-footer-links mt-2">'
+      + '<button type="button" class="legal-link-btn" onclick="app.openLegalModal(\'privacy\')">' + escapeHtml(T('privacy_short')) + '</button>'
+      + '<button type="button" class="legal-link-btn" onclick="app.openLegalModal(\'terms\')">' + escapeHtml(T('terms_short')) + '</button>'
+      + '<button type="button" class="legal-link-btn legal-link-danger" onclick="app.openDeleteAccountModal()">' + escapeHtml(T('delete_acc_short')) + '</button>'
       + '</div>';
 
     this._setHtmlIfChanged(cont, html);
