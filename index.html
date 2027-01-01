@@ -1320,6 +1320,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 10px;
       padding: 12px 14px;
       margin-bottom: 12px;
@@ -9849,11 +9850,11 @@ class App {
           if (titleNode) titleNode.textContent = disp;
           if (subNode) subNode.textContent = sumTxt;
         } else {
-          banner.innerHTML = '<div class="flex items-center gap-3" style="min-width:0;flex:1;">'
+          banner.innerHTML = '<div class="flex items-center gap-3" style="min-width:0;flex:1 1 170px;">'
             + '<div class="sport-icon-wrap" style="width:42px;height:42px;border-radius:12px;background:var(--accent-soft);border:1px solid var(--accent-border);display:flex;align-items:center;justify-content:center;flex-shrink:0;">' + E(meta.icon, '1.45rem') + '</div>'
-            + '<div style="min-width:0;"><div id="selectedSportBannerTitle" style="font-weight:900;font-size:0.98rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escapeHtml(disp) + '</div>'
-            + '<div id="selectedSportBannerSub" class="text-secondary" style="font-size:0.74rem;">' + escapeHtml(sumTxt) + '</div></div></div>'
-            + '<div class="flex gap-2" style="flex-shrink:0;">'
+            + '<div style="min-width:0;"><div id="selectedSportBannerTitle" style="font-weight:900;font-size:0.98rem;line-height:1.2;">' + escapeHtml(disp) + '</div>'
+            + '<div id="selectedSportBannerSub" class="text-secondary" style="font-size:0.74rem;line-height:1.25;">' + escapeHtml(sumTxt) + '</div></div></div>'
+            + '<div class="flex gap-2" style="flex-shrink:0;flex-wrap:wrap;margin-left:auto;">'
             + '<button type="button" class="btn-small btn-secondary" onclick="app.openSportRulesModal()" title="' + escapeHtml(T('rules_modal_title')) + '">' + E('book', '0.92rem') + ' ' + escapeHtml(T('rules_btn_short')) + '</button>'
             + '<button type="button" class="btn-small btn-secondary" onclick="app.toggleSportPicker(true)">' + escapeHtml(T('setup_change_sport')) + '</button>'
             + '</div>';
