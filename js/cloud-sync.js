@@ -10,6 +10,7 @@
   var LEGAL_VERSION = '2026-12-v2';
   var LEGACY_KEY = 'minitennis_data';
   var AUTH_REDIRECT_URL = 'https://tornei-sm.vercel.app/';
+  var AUTH_RECOVERY_REDIRECT_URL = 'https://tornei-sm.vercel.app/?recovery=1';
 
   function safeGet(k) {
     try { return localStorage.getItem(k); } catch(e) { return null; }
@@ -55,7 +56,36 @@
     this._userChannel = null;
     this._applyingRemote = false;
     this._initialized = false;
+    var initParams = (this.cloud && this.cloud.initialAuthParams) || {};
+    this._pendingPasswordRecovery = !!(initParams.isRecovery && !initParams.error && !initParams.errorCode);
+    this._initialAuthParams = initParams;
   }
+
+  CloudSync.prototype._cleanAuthUrl = function() {
+    if (typeof window === 'undefined' || !window.history || typeof window.history.replaceState !== 'function' || !window.location) return;
+    try {
+      if (window.location.hash || window.location.search) {
+        window.history.replaceState({}, (typeof document !== 'undefined' && document.title) ? document.title : 'TORNEI', window.location.pathname || '/');
+      }
+    } catch (e) {}
+  };
+
+  CloudSync.prototype._triggerRecoveryModalIfPending = function() {
+    if (!this._pendingPasswordRecovery || !this.user) return false;
+    this._pendingPasswordRecovery = false;
+    this.disableGuestMode();
+    this._cleanAuthUrl();
+    if (this.app && typeof this.app.openSetNewPasswordModal === 'function') {
+      this.app.openSetNewPasswordModal();
+    }
+    return true;
+  };
+
+  CloudSync.prototype.isWorkspaceAdmin = function() {
+    if (!this.activeWorkspace || this.activeWorkspace === 'personal') return true;
+    var team = this.getActiveTeam();
+    return !!(team && team.role === 'admin');
+  };
 
   CloudSync.prototype.isAvailable = function() {
     return !!this.sb;
@@ -145,10 +175,8 @@
       }
 
       if (event === 'PASSWORD_RECOVERY' && self.user) {
-        self.disableGuestMode();
-        if (self.app && typeof self.app.openSetNewPasswordModal === 'function') {
-          self.app.openSetNewPasswordModal();
-        }
+        self._pendingPasswordRecovery = true;
+        self._triggerRecoveryModalIfPending();
       }
 
       if (event === 'SIGNED_OUT' || !self.user) {
@@ -163,11 +191,55 @@
       } else if (nextUid && (nextUid !== prevUid || !self._initialized)) {
         self.disableGuestMode();
         self._initialized = true;
-        self._bootstrapSignedInUser();
+        self._bootstrapSignedInUser().then(function() {
+          self._triggerRecoveryModalIfPending();
+        });
+      } else if (self._pendingPasswordRecovery && self.user) {
+        self._triggerRecoveryModalIfPending();
       }
     });
 
-    return this.sb.auth.getSession().then(function(res) {
+    var initP = this._initialAuthParams || {};
+    var preAuthStep = Promise.resolve();
+    if (initP.error || initP.errorCode) {
+      this._pendingPasswordRecovery = false;
+      this._cleanAuthUrl();
+      if (this.app && typeof this.app.showAuthNotice === 'function') {
+        var expired = initP.errorCode === 'otp_expired' || /expired|invalid/i.test(String(initP.errorDescription || initP.error || ''));
+        var errMsg = expired
+          ? tMsg('auth_recovery_expired', 'Il link di recupero è scaduto o già utilizzato. Richiedine uno nuovo oppure inserisci il codice ricevuto via email.')
+          : String(initP.errorDescription || initP.error || tMsg('auth_err_generic', 'Errore di autenticazione.'));
+        this.app.showAuthNotice(errMsg, 'error', true);
+      }
+    } else if (initP.tokenHash && initP.type === 'recovery' && this.sb.auth && typeof this.sb.auth.verifyOtp === 'function') {
+      // Anti-prefetch direct recovery link (?token_hash=...&type=recovery)
+      preAuthStep = this.sb.auth.verifyOtp({
+        token_hash: initP.tokenHash,
+        type: 'recovery'
+      }).then(function(vRes) {
+        if (vRes && vRes.error) {
+          self._pendingPasswordRecovery = false;
+          self._cleanAuthUrl();
+          if (self.app && typeof self.app.showAuthNotice === 'function') {
+            self.app.showAuthNotice(tMsg('auth_recovery_expired', 'Il link di recupero è scaduto o già utilizzato. Richiedine uno nuovo.'), 'error', true);
+          }
+        } else {
+          self._pendingPasswordRecovery = true;
+          self._cleanAuthUrl();
+        }
+      }).catch(function() {
+        self._pendingPasswordRecovery = false;
+      });
+    } else if (initP.code && this.sb.auth && typeof this.sb.auth.exchangeCodeForSession === 'function') {
+      preAuthStep = this.sb.auth.getSession().then(function(cur) {
+        if (cur && cur.data && cur.data.session) return;
+        return self.sb.auth.exchangeCodeForSession(initP.code).catch(function() {});
+      });
+    }
+
+    return preAuthStep.then(function() {
+      return self.sb.auth.getSession();
+    }).then(function(res) {
       var session = res && res.data ? res.data.session : null;
       self.session = session;
       self.user = session && session.user ? session.user : null;
@@ -176,10 +248,22 @@
       }
       if (self.user) {
         self.disableGuestMode();
-        self._initialized = true;
-        return self._bootstrapSignedInUser();
+        if (!self._initialized) {
+          self._initialized = true;
+          return self._bootstrapSignedInUser().then(function() {
+            self._triggerRecoveryModalIfPending();
+          });
+        }
+        self._triggerRecoveryModalIfPending();
       } else {
         self.app.onAuthChanged(false);
+        if (self._pendingPasswordRecovery) {
+          self._pendingPasswordRecovery = false;
+          self._cleanAuthUrl();
+          if (self.app && typeof self.app.showAuthNotice === 'function') {
+            self.app.showAuthNotice(tMsg('auth_recovery_expired', 'Il link di recupero è scaduto o aperto in un altro browser. Richiedine uno nuovo o usa il codice di recupero.'), 'error', true);
+          }
+        }
       }
     }).catch(function(err) {
       console.error('Auth init error', err);
@@ -265,9 +349,36 @@
   CloudSync.prototype.resetPassword = function(email) {
     if (!this.sb) return Promise.reject(new Error('Supabase non disponibile'));
     return this.sb.auth.resetPasswordForEmail(String(email || '').trim(), {
-      redirectTo: AUTH_REDIRECT_URL
+      redirectTo: AUTH_RECOVERY_REDIRECT_URL
     }).then(function(res) {
       if (res.error) throw res.error;
+      return res.data;
+    });
+  };
+
+  CloudSync.prototype.verifyRecoveryCode = function(email, token) {
+    var self = this;
+    if (!this.sb) return Promise.reject(new Error('Supabase non disponibile'));
+    var cleanEmail = String(email || '').trim();
+    var cleanToken = String(token || '').replace(/\s+/g, '');
+    if (!cleanEmail || cleanToken.length < 6) {
+      return Promise.reject(new Error(tMsg('auth_recovery_code_invalid', 'Inserisci email e codice di recupero valido.')));
+    }
+    this._pendingPasswordRecovery = true;
+    return this.sb.auth.verifyOtp({
+      email: cleanEmail,
+      token: cleanToken,
+      type: 'recovery'
+    }).then(function(res) {
+      if (res.error) {
+        self._pendingPasswordRecovery = false;
+        throw res.error;
+      }
+      if (res.data && res.data.session) {
+        self.session = res.data.session;
+        self.user = res.data.session.user || res.data.user || null;
+      }
+      self._triggerRecoveryModalIfPending();
       return res.data;
     });
   };
@@ -862,6 +973,7 @@
       tournamentName: state.tournamentName || '',
       playMode: state.playMode || 'singles',
       tournamentFormat: state.tournamentFormat || 'round_robin',
+      thirdPlaceMatch: !!state.thirdPlaceMatch,
       playoffsGenerated: !!state.playoffsGenerated,
       roundByes: state.roundByes || {},
       players: state.players || [],
@@ -994,6 +1106,85 @@
       self.app.showToast('Errore eliminazione torneo: ' + (err.message || ''), 'error');
       return false;
     });
+  };
+
+  CloudSync.prototype.clearWorkspaceMemory = function(clearKnown) {
+    var self = this;
+    if (this._saveTimer) {
+      clearTimeout(this._saveTimer);
+      this._saveTimer = null;
+    }
+
+    var wsId = this.activeWorkspace || 'personal';
+    var preservedKnown = clearKnown ? [] : (Array.isArray(this.app.state && this.app.state.knownPlayers) ? this.app.state.knownPlayers.slice() : []);
+    var cleanState = this.app.defaultState();
+    cleanState.knownPlayers = preservedKnown;
+    var emptyPayload = this._extractLivePayload(cleanState);
+
+    if (!this.sb || !this.isAuthenticated()) {
+      safeSet(this.getCacheKey(wsId), JSON.stringify(cleanState));
+      safeRemove(LEGACY_KEY);
+      return Promise.resolve({ ok: true, localOnly: true, cleanState: cleanState });
+    }
+
+    if (!wsId || wsId === 'personal') {
+      return this.sb.from('personal_state').upsert({
+        user_id: this.user.id,
+        state_json: emptyPayload,
+        history_json: [],
+        updated_at: new Date().toISOString()
+      }).then(function(res) {
+        if (res && res.error) throw res.error;
+        self.pendingSync = false;
+        safeSet(self.getCacheKey('personal'), JSON.stringify(cleanState));
+        safeRemove(LEGACY_KEY);
+        return { ok: true, workspace: 'personal', cleanState: cleanState };
+      });
+    }
+
+    // TEAM workspace: only Admins can permanently wipe shared TEAM archive + live state
+    if (!this.isWorkspaceAdmin()) {
+      return Promise.reject(new Error(tMsg('memory_clear_admin_only_msg', 'Solo un Admin del TEAM può azzerare la memoria condivisa del TEAM.')));
+    }
+
+    this._setRealtimeStatus('syncing');
+    return this.sb
+      .from('team_tournaments')
+      .delete()
+      .eq('team_id', wsId)
+      .then(function(delRes) {
+        if (delRes && delRes.error) throw delRes.error;
+        return self.sb.rpc('save_team_live_state', {
+          p_team_id: wsId,
+          p_state_json: emptyPayload,
+          p_expected_version: null
+        });
+      })
+      .then(function(liveRes) {
+        if (liveRes && liveRes.error) throw liveRes.error;
+        var data = (liveRes && liveRes.data) || {};
+        if (data.version) self.liveVersion = Number(data.version);
+        var team = self.getActiveTeam();
+        if (team) {
+          team.liveActive = false;
+          team.liveTournamentName = '';
+          if (Array.isArray(team.members) && !clearKnown) {
+            team.members.forEach(function(m) {
+              if (m.display_name && cleanState.knownPlayers.indexOf(m.display_name) === -1) {
+                cleanState.knownPlayers.push(m.display_name);
+              }
+            });
+          }
+        }
+        self.pendingSync = false;
+        self._setRealtimeStatus('live');
+        safeSet(self.getCacheKey(wsId), JSON.stringify(cleanState));
+        return { ok: true, workspace: wsId, cleanState: cleanState };
+      })
+      .catch(function(err) {
+        self._setRealtimeStatus('offline');
+        throw err;
+      });
   };
 
   // ===== 1-TAP LEGACY LOCAL DATA IMPORT =====

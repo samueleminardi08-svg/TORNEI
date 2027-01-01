@@ -3,6 +3,38 @@
   var SUPABASE_URL = 'https://bnbyqyaiggqivyugfqpr.supabase.co';
   var SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_UxpTpQLkEMkAc1oUXn63sA__rI66Av_';
 
+  // Capture auth/recovery URL params synchronously BEFORE supabase.createClient strips them
+  function readInitialAuthParams() {
+    var out = {
+      isRecovery: false,
+      type: null,
+      tokenHash: null,
+      code: null,
+      hasAccessToken: false,
+      error: null,
+      errorCode: null,
+      errorDescription: null
+    };
+    if (typeof window === 'undefined' || !window.location) return out;
+    try {
+      var search = new URLSearchParams(window.location.search || '');
+      var rawHash = String(window.location.hash || '').replace(/^#/, '');
+      var hash = new URLSearchParams(rawHash);
+      var pick = function(k) { return hash.get(k) || search.get(k) || null; };
+      out.type = pick('type');
+      out.tokenHash = pick('token_hash');
+      out.code = pick('code');
+      out.hasAccessToken = !!hash.get('access_token');
+      out.error = pick('error');
+      out.errorCode = pick('error_code');
+      out.errorDescription = pick('error_description');
+      out.isRecovery = out.type === 'recovery' || search.get('recovery') === '1' || hash.get('recovery') === '1';
+    } catch (e) {}
+    return out;
+  }
+
+  var initialAuthParams = readInitialAuthParams();
+
   var client = null;
   if (global.supabase && typeof global.supabase.createClient === 'function') {
     client = global.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
@@ -107,6 +139,7 @@
     url: SUPABASE_URL,
     key: SUPABASE_PUBLISHABLE_KEY,
     client: client,
+    initialAuthParams: initialAuthParams,
     compressAvatarFile: compressAvatarFile,
     uploadCompressedAvatar: uploadCompressedAvatar
   };

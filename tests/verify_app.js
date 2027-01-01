@@ -16,7 +16,12 @@ assert(html.includes('viewport-fit=cover'), 'Must include viewport-fit=cover for
 assert(html.includes('safe-area-inset-top'), 'Must use safe-area-inset CSS');
 assert(html.includes('tbody tr:first-child td'), 'Must highlight leader row with tbody tr:first-child td');
 assert(html.includes('logo-racket-frame'), 'Logo racket frame must adapt in high-contrast mode');
-assert(sw.includes('tornei-v20'), 'SW cache must be tornei-v20');
+assert(sw.includes('tornei-v21'), 'SW cache must be tornei-v21');
+assert(sw.includes('js/sport-advanced.js') && sw.includes('js/bracket-engine.js'), 'SW must precache sport-advanced.js and bracket-engine.js');
+assert(html.includes('js/sport-advanced.js') && html.includes('js/bracket-engine.js'), 'index.html must load sport-advanced.js and bracket-engine.js');
+assert(!html.includes('0 4px 20px rgba(var(--accent-rgb), 0.34)'), 'Active .lg-thumb must not emit neon glow halo');
+assert(!html.includes('0 6px 24px rgba(var(--accent-rgb), 0.46)'), 'Moving .lg-thumb must not emit neon glow halo');
+assert(!html.includes('0 4px 14px rgba(var(--accent-rgb), 0.28)'), 'Active category/filter pills must not emit neon glow halo');
 assert(sw.includes("url.pathname.startsWith('/js/')"), 'SW must use network-first for /js/ to prevent version skew');
 assert(html.includes('--radius-pill: 999px') && html.includes('_animatePlayerTransfer') && html.includes('.lg-flying-player'), 'Must include rounded category pills and FLIP player transfer animations');
 assert(html.includes('_lastSportThemeSig') && html.includes('data-roster-key') && html.includes('data-known-key'), 'Must cache sport theme & roster DOM to eliminate button flashing');
@@ -119,7 +124,7 @@ function makeEl(id) {
     getContext() {
       return {
         fillStyle: '', strokeStyle: '', lineWidth: 1, font: '',
-        fillRect() {}, fillText() {}, beginPath() {}, moveTo() {}, lineTo() {}, stroke() {}
+        fillRect() {}, strokeRect() {}, fillText() {}, beginPath() {}, moveTo() {}, lineTo() {}, stroke() {}
       };
     },
     toBlob(cb) { cb({ size: 1024, type: 'image/png' }); },
@@ -204,8 +209,12 @@ sandbox.window = {
 vm.createContext(sandbox);
 const i18nCode = fs.readFileSync(path.join(root, 'js', 'i18n.js'), 'utf8');
 const catalogCode = fs.readFileSync(path.join(root, 'js', 'sports-catalog.js'), 'utf8');
+const advCode = fs.readFileSync(path.join(root, 'js', 'sport-advanced.js'), 'utf8');
+const bracketCode = fs.readFileSync(path.join(root, 'js', 'bracket-engine.js'), 'utf8');
 vm.runInContext(i18nCode, sandbox);
 vm.runInContext(catalogCode, sandbox);
+vm.runInContext(advCode, sandbox);
+vm.runInContext(bracketCode, sandbox);
 vm.runInContext(scriptCode, sandbox);
 const app = sandbox.app;
 
@@ -864,7 +873,229 @@ app.cloud.flushSync(false).then(() => {
     assert(rulesCard.innerHTML !== originalHtmlRef, 'Switching sport rebuilds sportRulesCard cleanly');
 
     console.log('PASS 13: Liquid Glass Surfaces, Sliding Thumb & In-Place Rule DOM Preservation');
-    console.log('\nALL 13 V7.2 LIQUID GLASS TEST SUITES PASSED!');
+
+    // ===== PASS 14: V8 Clean Cloud Memory Wipe (Admin/Member/Personal) & Password Recovery Flow =====
+    let deletedTeamTournamentsId = null;
+    let personalUpsertPayload = null;
+    let otpCalls = [];
+    let resetCalls = [];
+
+    const mockSbV8 = {
+      auth: {
+        onAuthStateChange: () => {},
+        getSession: () => Promise.resolve({ data: { session: { user: { id: 'u-1', email: 'marco@test.it' } } } }),
+        resetPasswordForEmail: (email, opts) => {
+          resetCalls.push({ email, opts });
+          return Promise.resolve({ data: {}, error: null });
+        },
+        verifyOtp: (args) => {
+          otpCalls.push(args);
+          return Promise.resolve({ data: { session: { user: { id: 'u-1', email: args.email || 'marco@test.it' } }, user: { id: 'u-1' } }, error: null });
+        },
+        updateUser: () => Promise.resolve({ data: { user: { id: 'u-1' } }, error: null }),
+        signOut: () => Promise.resolve()
+      },
+      rpc: (fn, args) => {
+        rpcCalls.push({ fn, args });
+        if (fn === 'save_team_live_state') return Promise.resolve({ data: { ok: true, version: 9 }, error: null });
+        return Promise.resolve({ data: {}, error: null });
+      },
+      from: (table) => ({
+        delete: () => ({
+          eq: (col, val) => {
+            if (table === 'team_tournaments' && col === 'team_id') deletedTeamTournamentsId = val;
+            return Promise.resolve({ error: null });
+          }
+        }),
+        upsert: (payload) => {
+          if (table === 'personal_state') personalUpsertPayload = payload;
+          return Promise.resolve({ error: null });
+        }
+      }),
+      removeChannel: () => {}
+    };
+
+    sandbox.window.TorneiCloud = { client: mockSbV8, initialAuthParams: { isRecovery: true } };
+    app.cloud = new sandbox.window.CloudSync(app);
+    app.cloud.session = { user: { id: 'u-1', email: 'marco@test.it' } };
+    app.cloud.user = { id: 'u-1', email: 'marco@test.it' };
+    app.cloud.teams = [
+      { id: 't-admin', name: 'TEAM Admin', role: 'admin', members: [] },
+      { id: 't-member', name: 'TEAM Member', role: 'member', members: [] }
+    ];
+
+    // Recovery modal triggers cleanly on pending recovery & survives onAuthChanged
+    assert.strictEqual(app.cloud._triggerRecoveryModalIfPending(), true, 'Pending recovery opens new password modal');
+    assert.strictEqual(app._recoveryModalOpen, true, '_recoveryModalOpen flag set while recovery modal open');
+    app.onAuthChanged(false);
+    assert(!getEl('modalFormOverlay').classList.contains('hidden'), 'onAuthChanged must not dismiss active recovery modal');
+    app.closeModalForm();
+
+    // Forgot password shows inline notice in #authNoticeBox (works with toasts disabled!)
+    getEl('authEmail').value = 'marco@test.it';
+    return app.handleForgotPassword().then(() => {
+      assert.strictEqual(resetCalls.length, 1, 'resetPasswordForEmail called');
+      assert(resetCalls[0].opts.redirectTo.includes('https://tornei-sm.vercel.app/?recovery=1'), 'redirectTo targets canonical Vercel recovery URL');
+      assert(!getEl('authNoticeBox').classList.contains('hidden') && getEl('authNoticeBox').innerHTML.includes('marco@test.it'), 'Forgot password displays inline confirmation in #authNoticeBox');
+      return app.cloud.verifyRecoveryCode('marco@test.it', '12345678');
+    }).then(() => {
+      assert.strictEqual(otpCalls.length, 1, 'verifyRecoveryCode invokes Supabase verifyOtp(type: recovery)');
+      assert.strictEqual(otpCalls[0].type, 'recovery');
+      app.closeModalForm();
+
+      // Non-admin member cannot wipe shared TEAM history
+      app.cloud.activeWorkspace = 't-member';
+      return app.cloud.clearWorkspaceMemory(false).then(
+        () => { throw new Error('Non-admin must not clear TEAM cloud history'); },
+        (err) => { assert(err && /Admin/i.test(err.message), 'Non-admin TEAM wipe rejected with Admin message'); }
+      );
+    }).then(() => {
+      // Admin TEAM wipe deletes team_tournaments + flushes team_live_state immediately
+      app.cloud.activeWorkspace = 't-admin';
+      return app.cloud.clearWorkspaceMemory(false);
+    }).then(() => {
+      assert.strictEqual(deletedTeamTournamentsId, 't-admin', 'Admin clearWorkspaceMemory deletes team_tournaments for active team');
+      assert.strictEqual(app.cloud.liveVersion, 9, 'Admin clearWorkspaceMemory flushes team_live_state immediately');
+
+      // Personal workspace wipe upserts empty personal_state immediately + removes legacy key
+      storage['minitennis_data'] = '{"legacy":1}';
+      app.cloud.activeWorkspace = 'personal';
+      return app.cloud.clearWorkspaceMemory(true);
+    }).then(() => {
+      assert(personalUpsertPayload && Array.isArray(personalUpsertPayload.history_json) && personalUpsertPayload.history_json.length === 0, 'Personal clearWorkspaceMemory immediately upserts empty history_json');
+      assert(!('minitennis_data' in storage), 'Personal clearWorkspaceMemory removes legacy minitennis_data');
+      console.log('PASS 14: Clean Cloud Memory Wipe (Admin/Member/Personal) & Password Recovery Flow (Inline + OTP)');
+
+      // ===== PASS 15: Advanced Internal Match Stats (all 37 sports), Darts 501 & Team Periods =====
+      app.cloud = null; // back to pure offline testing
+      const adv = sandbox.window.TorneiAdvanced;
+      sandbox.window.SPORTS_CATALOG.forEach((s) => {
+        const defs = adv.getStatsForSport(s.id);
+        assert(Array.isArray(defs) && defs.length >= 3, `Sport ${s.id} must define >= 3 dedicated internal stats`);
+      });
+
+      // 15a. Biliardo internal stats (balls_potted, fouls) + history chips + global aggregation
+      app.state = app.defaultState();
+      app.selectSport('biliardo');
+      app.selectSportConfig('target', 1);
+      ['Samu', 'Cri', 'Cops'].forEach(n => app.addPlayerName(n));
+      app.generateTournament();
+      getEl('dialogConfirm').onclick();
+      const poolM = app.state.matches[0];
+      app.toggleAdvStatsDrawer(poolM.id);
+      assert(getEl('matchesContainer').innerHTML.includes('Palle in Buca'), 'Biliardo advanced drawer renders Palle in Buca');
+      app.adjustAdvStat(poolM.id, 1, 'balls_potted', 7);
+      app.adjustAdvStat(poolM.id, 2, 'fouls', 2);
+      app.updateScore(poolM.id, 1, 1); // wins 1-0 frame
+      assert.strictEqual(poolM.played, true);
+      app.renderHistory();
+      assert(!getEl('advGlobalStatsContainer').classList.contains('hidden') && getEl('advGlobalStatsContainer').innerHTML.includes('Palle in Buca'), 'Global advanced stats card aggregates Biliardo internal stats');
+
+      // 15b. Freccette 501 Countdown + Bust + Auto 180 & Checkout Max
+      app.state = app.defaultState();
+      app.selectSport('freccette');
+      app.selectSportConfig('target', 1);
+      app.selectSportConfig('dartsMode', '501');
+      ['D1', 'D2', 'D3'].forEach(n => app.addPlayerName(n));
+      app.generateTournament();
+      getEl('dialogConfirm').onclick();
+      const dM = app.state.matches[0];
+      assert(dM.dartsState && dM.dartsState.rem1 === 501, 'Darts 501 initializes remaining score at 501');
+      app.submitDartsVisit(dM.id, 1, 180); // 321 left, t180=1
+      assert.strictEqual(dM.dartsState.rem1, 321);
+      assert.strictEqual(dM.advStats.p1.t180, 1, 'Darts 180 auto-increments t180 stat');
+      app.submitDartsVisit(dM.id, 1, 180); // 141 left
+      app.submitDartsVisit(dM.id, 1, 150); // BUST -> stays 141
+      assert.strictEqual(dM.dartsState.rem1, 141, 'Darts overshoot triggers Bust keeping remaining score');
+      app.submitDartsVisit(dM.id, 1, 141); // Exact 0 -> Checkout!
+      assert.strictEqual(dM.played, true, 'Darts exact checkout wins leg and match');
+      assert.strictEqual(dM.advStats.p1.max_checkout, 141, 'Darts records max_checkout automatically');
+
+      // 15c. Basket 4 Quarters + Overtime Period Tracking
+      app.state = app.defaultState();
+      app.selectSport('basket');
+      ['B1', 'B2', 'B3'].forEach(n => app.addPlayerName(n));
+      app.generateTournament();
+      getEl('dialogConfirm').onclick();
+      const bkM = app.state.matches[0];
+      assert(bkM.periodState && bkM.periodState.periods.length === 4, 'Basket defaults to 4 quarters');
+      app.updateScore(bkM.id, 1, 3); // Q1: 3-0
+      app.selectMatchPeriod(bkM.id, 1); // Q2
+      app.updateScore(bkM.id, 2, 2); // Q2: 0-2 -> Total 3-2
+      assert.strictEqual(bkM.score1, 3);
+      assert.strictEqual(bkM.score2, 2);
+      app.addMatchExtraPeriod(bkM.id);
+      assert.strictEqual(bkM.periodState.periods.length, 5, 'Extra OT period appended cleanly');
+      console.log('PASS 15: Advanced Internal Match Stats (37 sports), Darts 501/301 Countdown & Basket/Soccer Period Splits');
+
+      // ===== PASS 16: Symmetric Random Bracket (4/8/16/32), Shuffle, 3rd Place, Live Views & PNG =====
+      app.state = app.defaultState();
+      app.selectSport('mini_tennis');
+      app.selectSportConfig('miniTennisTarget', 7);
+      app.selectTournamentFormat('random_knockout');
+      app.toggleThirdPlaceMatch(true);
+      assert.strictEqual(app.getMaxParticipants(), 32, 'Random bracket unlocks up to 32 participants');
+      for (let i = 1; i <= 10; i++) app.addPlayerName('G' + i);
+      app.shuffleRandomBracket();
+      assert(!getEl('bracketPreviewWrap').classList.contains('hidden'), 'Random bracket preview card visible in Setup');
+      app.generateTournament();
+      getEl('dialogConfirm').onclick();
+
+      const brkMatches = app.state.matches;
+      const finalM = brkMatches.find(m => m.stage === 'F' && !m.isThirdPlace);
+      const thirdM = brkMatches.find(m => m.isThirdPlace || m.stage === '3P');
+      assert(finalM && finalM.bracketSize === 16, '10-player bracket builds symmetric 16-slot tree');
+      assert(thirdM, 'Optional 3rd/4th place match generated');
+      assert(brkMatches.some(m => m.bracketSide === 'L') && brkMatches.some(m => m.bracketSide === 'R'), 'Bracket splits matches symmetrically into Left and Right wings');
+      assert(!brkMatches.some(m => m.player1 === 'BYE' && m.player2 === 'BYE'), 'Balanced seeding prevents BYE vs BYE collisions');
+
+      // Play entire 10-player bracket including 3rd place match
+      for (let step = 0; step < 25; step++) {
+        const nextM = app.state.matches.find(x => !x.played && !x.isByeAuto && x.player1 !== 'TBD' && x.player2 !== 'TBD');
+        if (!nextM) break;
+        for (let pt = 0; pt < 7; pt++) app.updateScore(nextM.id, 1, 1);
+      }
+      assert.strictEqual(app.isTournamentFinished(), true, '10-player random bracket + 3rd place completes cleanly');
+      assert.strictEqual(thirdM.played, true, '3rd/4th place match completed');
+      const finalStandings = app.getStandings();
+      assert.strictEqual(finalStandings[0].name, finalM.player1, 'Bracket champion ranked #1');
+      assert.strictEqual(finalStandings[2].name, thirdM.player1, '3rd-place winner ranked #3');
+
+      // Live symmetric bracket visible in BOTH Matches and Standings + Fullscreen + PNG export
+      app.setMatchesViewMode('list');
+      assert(getEl('matchesContainer').innerHTML.includes('brk-stage') && getEl('matchesContainer').innerHTML.includes('brk-svg'), 'Matches renders symmetric SVG connector bracket');
+      app.renderStandings();
+      assert(!getEl('standingsBracketContainer').classList.contains('hidden') && getEl('standingsBracketContainer').innerHTML.includes('brk-stage'), 'Standings renders live symmetric bracket');
+      app.openBracketFullscreen(null);
+      assert(!getEl('bracketFullscreenOverlay').classList.contains('hidden'), 'Fullscreen bracket opens');
+      assert.strictEqual(app.handleBackButton(false), true, 'Back button closes fullscreen bracket');
+      assert(getEl('bracketFullscreenOverlay').classList.contains('hidden'), 'Fullscreen bracket hidden after Back');
+      lastDownloaded = null;
+      app.shareBracketCard(null);
+      assert(lastDownloaded && lastDownloaded.download.startsWith('tabellone_'), 'Bracket PNG export triggers download');
+
+      // Archive and verify bracket renders in History
+      app.resetData();
+      getEl('dialogConfirm').onclick();
+      const archBrk = app.state.history[app.state.history.length - 1];
+      app.toggleHistoryExpand(archBrk.id);
+      assert(getEl('historyContainer').innerHTML.includes('brk-stage'), 'Expanded archived bracket renders full symmetric bracket in History');
+
+      // 32-player full bracket stress test
+      app.state = app.defaultState();
+      app.selectSport('mini_tennis');
+      app.selectTournamentFormat('random_knockout');
+      for (let i = 1; i <= 32; i++) app.addPlayerName('P' + i);
+      assert.strictEqual(app.state.players.length, 32, 'Supports full 32 participants');
+      app.generateTournament();
+      getEl('dialogConfirm').onclick();
+      assert.strictEqual(app.state.matches.length, 31, '32-player bracket generates exactly 31 matches (16+8+4+2+1)');
+      const layout32 = sandbox.window.TorneiBracket.computeSymmetricLayout(app.state.matches);
+      assert(layout32 && layout32.nodes.length === 31 && layout32.lines.length === 30, '32-player symmetric layout computes all 31 nodes & 30 orthogonal connectors');
+
+      console.log('PASS 16: Symmetric Random Bracket (4/8/16/32), Shuffle, 3rd Place, Live Views, Fullscreen & PNG Export');
+      console.log('\nALL 16 V8 TEST SUITES PASSED!');
+    });
   });
 }).catch((err) => {
   console.error(err);

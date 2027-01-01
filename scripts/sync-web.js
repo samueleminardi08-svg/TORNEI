@@ -24,6 +24,8 @@ const files = [
   'vendor/supabase.js',
   'js/i18n.js',
   'js/sports-catalog.js',
+  'js/sport-advanced.js',
+  'js/bracket-engine.js',
   'js/supabase-config.js',
   'js/cloud-sync.js'
 ];
