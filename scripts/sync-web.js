@@ -25,6 +25,7 @@ const files = [
   'js/i18n.js',
   'js/sports-catalog.js',
   'js/sport-advanced.js',
+  'js/sport-rules.js',
   'js/bracket-engine.js',
   'js/supabase-config.js',
   'js/cloud-sync.js'

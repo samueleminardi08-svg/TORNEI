@@ -1,7 +1,7 @@
 /* =============================================================================
- * TORNEI Multi-Sport — Advanced Sport Rules, Pro Scoring & Internal Match Stats
- * Dedicated internal stats for all 37 sports + Darts 501/301 Countdown +
- * Period/Half/Quarter split tracking for Team Sports (100% Offline-Ready, IT/EN)
+ * TORNEI Multi-Sport — Advanced Sport Rules, Real-Impact Scoring & Custom Actions
+ * Congruent Real-Impact Scoring for all 37 Sports + Custom Tournament Actions +
+ * Darts 501/301 Countdown + Period/Half/Quarter Split Tracking (Offline IT/EN)
  * ============================================================================= */
 (function(global) {
   'use strict';
@@ -14,249 +14,299 @@
     return isEn() ? (item.labelEn || item.label) : item.label;
   }
 
-  // Dedicated internal match statistics for every single sport in SPORTS_CATALOG
+  function act(key, label, labelEn, scoreDelta, target, opts) {
+    opts = opts || {};
+    var delta = Number(scoreDelta) || 0;
+    var tgt = target || (delta !== 0 ? 'self' : 'none');
+    return {
+      key: key,
+      label: label,
+      labelEn: labelEn || label,
+      scoreDelta: delta,
+      target: tgt,
+      isScoring: tgt !== 'none' && delta !== 0,
+      isFoul: !!opts.isFoul,
+      mode: opts.mode || 'sum',
+      custom: !!opts.custom
+    };
+  }
+
+  // Congruent real-impact actions + pure stats for every single sport in SPORTS_CATALOG
   var SPORT_STAT_DEFS = {
     mini_tennis: [
-      { key: 'aces', label: 'Ace', labelEn: 'Aces' },
-      { key: 'winners', label: 'Vincenti', labelEn: 'Winners' },
-      { key: 'errors', label: 'Errori', labelEn: 'Errors' },
-      { key: 'minibreaks', label: 'Mini-Break', labelEn: 'Mini-Breaks' }
+      act('aces', 'Ace', 'Ace', 1, 'self'),
+      act('winners', 'Vincente', 'Winner', 1, 'self'),
+      act('errors', 'Errore / Out', 'Error / Out', 1, 'opponent'),
+      act('fouls_adv', 'Fallo', 'Foul', 1, 'opponent', { isFoul: true }),
+      act('minibreaks', 'Mini-Break', 'Mini-Break', 0, 'none')
     ],
     tennis: [
-      { key: 'aces', label: 'Ace', labelEn: 'Aces' },
-      { key: 'double_faults', label: 'Doppi Falli', labelEn: 'Double Faults' },
-      { key: 'winners', label: 'Vincenti', labelEn: 'Winners' },
-      { key: 'unforced', label: 'Errori Gratuiti', labelEn: 'Unforced Errors' },
-      { key: 'breaks', label: 'Break', labelEn: 'Breaks' }
+      act('aces', 'Ace', 'Ace', 1, 'self'),
+      act('winners', 'Vincente', 'Winner', 1, 'self'),
+      act('double_faults', 'Doppio Fallo', 'Double Fault', 1, 'opponent', { isFoul: true }),
+      act('unforced', 'Errore Gratuito', 'Unforced Error', 1, 'opponent'),
+      act('breaks', 'Break', 'Break', 0, 'none')
     ],
     padel: [
-      { key: 'smashes', label: 'Smash / Bandeja', labelEn: 'Smash / Bandeja' },
-      { key: 'glass_out', label: 'Uscite Vetro', labelEn: 'Glass Plays' },
-      { key: 'winners', label: 'Vincenti', labelEn: 'Winners' },
-      { key: 'errors', label: 'Errori', labelEn: 'Errors' },
-      { key: 'breaks', label: 'Break', labelEn: 'Breaks' }
+      act('smashes', 'Smash / Bandeja', 'Smash / Bandeja', 1, 'self'),
+      act('winners', 'Vincente', 'Winner', 1, 'self'),
+      act('glass_out', 'Uscita di Vetro', 'Glass Winner', 1, 'self'),
+      act('errors', 'Errore / Griglia', 'Error / Fence', 1, 'opponent'),
+      act('breaks', 'Break', 'Break', 0, 'none')
     ],
     beach_tennis: [
-      { key: 'aces', label: 'Ace', labelEn: 'Aces' },
-      { key: 'smashes', label: 'Smash', labelEn: 'Smashes' },
-      { key: 'winners', label: 'Vincenti', labelEn: 'Winners' },
-      { key: 'errors', label: 'Errori', labelEn: 'Errors' },
-      { key: 'breaks', label: 'Break', labelEn: 'Breaks' }
+      act('aces', 'Ace', 'Ace', 1, 'self'),
+      act('smashes', 'Smash', 'Smash', 1, 'self'),
+      act('winners', 'Vincente', 'Winner', 1, 'self'),
+      act('errors', 'Errore / Rete', 'Error / Net', 1, 'opponent'),
+      act('breaks', 'Break', 'Break', 0, 'none')
     ],
     ping_pong: [
-      { key: 'service_aces', label: 'Servizi Vincenti', labelEn: 'Service Aces' },
-      { key: 'smashes', label: 'Topspin / Smash', labelEn: 'Topspin / Smash' },
-      { key: 'edges', label: 'Reti / Spigoli', labelEn: 'Net / Edge' },
-      { key: 'errors', label: 'Errori', labelEn: 'Errors' }
+      act('service_aces', 'Servizio Ace', 'Service Ace', 1, 'self'),
+      act('smashes', 'Topspin / Smash', 'Topspin / Smash', 1, 'self'),
+      act('edges', 'Spigolo / Rete', 'Edge / Net In', 1, 'self'),
+      act('errors', 'Errore', 'Error', 1, 'opponent')
     ],
     badminton: [
-      { key: 'smashes', label: 'Smash', labelEn: 'Smashes' },
-      { key: 'drops', label: 'Smorzate / Drop', labelEn: 'Drop Shots' },
-      { key: 'service_aces', label: 'Servizi Vincenti', labelEn: 'Service Aces' },
-      { key: 'errors', label: 'Errori', labelEn: 'Errors' }
+      act('smashes', 'Smash', 'Smash', 1, 'self'),
+      act('drops', 'Smorzata / Drop', 'Drop Shot', 1, 'self'),
+      act('service_aces', 'Servizio Ace', 'Service Ace', 1, 'self'),
+      act('errors', 'Errore / Out', 'Error / Out', 1, 'opponent')
     ],
     squash: [
-      { key: 'nicks', label: 'Nick / Vincenti', labelEn: 'Nicks / Winners' },
-      { key: 'drops', label: 'Drop Shot', labelEn: 'Drop Shots' },
-      { key: 'lets', label: 'Let / Stroke', labelEn: 'Let / Stroke' },
-      { key: 'errors', label: 'Errori', labelEn: 'Errors' }
+      act('nicks', 'Nick / Vincente', 'Nick / Winner', 1, 'self'),
+      act('drops', 'Drop Shot', 'Drop Shot', 1, 'self'),
+      act('strokes', 'Stroke (+1)', 'Stroke (+1)', 1, 'self'),
+      act('errors', 'Tin / Out', 'Tin / Out', 1, 'opponent'),
+      act('lets', 'Let', 'Let', 0, 'none')
     ],
     pickleball: [
-      { key: 'winners', label: 'Vincenti', labelEn: 'Winners' },
-      { key: 'dinks', label: 'Dink / Volée', labelEn: 'Dinks / Volleys' },
-      { key: 'kitchen_faults', label: 'Falli Kitchen', labelEn: 'Kitchen Faults' },
-      { key: 'errors', label: 'Errori', labelEn: 'Errors' }
+      act('winners', 'Vincente', 'Winner', 1, 'self'),
+      act('dinks', 'Dink / Volée', 'Dink / Volley', 1, 'self'),
+      act('kitchen_faults', 'Fallo Kitchen', 'Kitchen Fault', 1, 'opponent', { isFoul: true }),
+      act('errors', 'Errore', 'Error', 1, 'opponent')
     ],
 
     calcio_5: [
-      { key: 'shots_on', label: 'Tiri in Porta', labelEn: 'Shots on Target' },
-      { key: 'saves', label: 'Parate', labelEn: 'Saves' },
-      { key: 'yellow_cards', label: 'Ammonizioni', labelEn: 'Yellow Cards' },
-      { key: 'red_cards', label: 'Espulsioni', labelEn: 'Red Cards' },
-      { key: 'fouls', label: 'Falli', labelEn: 'Fouls' }
+      act('goals_open', 'Gol Azione', 'Open Play Goal', 1, 'self'),
+      act('goals_pen', 'Gol Rigore / Lib.', 'Penalty / 10m Goal', 1, 'self'),
+      act('own_goals', 'Autogol', 'Own Goal', 1, 'opponent'),
+      act('shots_on', 'Tiri in Porta', 'Shots on Target', 0, 'none'),
+      act('saves', 'Parate', 'Saves', 0, 'none'),
+      act('yellow_cards', 'Ammonizioni', 'Yellow Cards', 0, 'none'),
+      act('fouls', 'Falli', 'Fouls', 0, 'none')
     ],
     calcio_7: [
-      { key: 'shots_on', label: 'Tiri in Porta', labelEn: 'Shots on Target' },
-      { key: 'saves', label: 'Parate', labelEn: 'Saves' },
-      { key: 'yellow_cards', label: 'Ammonizioni', labelEn: 'Yellow Cards' },
-      { key: 'red_cards', label: 'Espulsioni', labelEn: 'Red Cards' },
-      { key: 'fouls', label: 'Falli', labelEn: 'Fouls' }
+      act('goals_open', 'Gol Azione', 'Open Play Goal', 1, 'self'),
+      act('goals_pen', 'Gol Rigore / Pun.', 'Penalty / Free Kick', 1, 'self'),
+      act('own_goals', 'Autogol', 'Own Goal', 1, 'opponent'),
+      act('shots_on', 'Tiri in Porta', 'Shots on Target', 0, 'none'),
+      act('saves', 'Parate', 'Saves', 0, 'none'),
+      act('yellow_cards', 'Ammonizioni', 'Yellow Cards', 0, 'none'),
+      act('fouls', 'Falli', 'Fouls', 0, 'none')
     ],
     calcio_11: [
-      { key: 'shots_on', label: 'Tiri in Porta', labelEn: 'Shots on Target' },
-      { key: 'saves', label: 'Parate', labelEn: 'Saves' },
-      { key: 'corners', label: 'Calci d\'Angolo', labelEn: 'Corners' },
-      { key: 'yellow_cards', label: 'Ammonizioni', labelEn: 'Yellow Cards' },
-      { key: 'red_cards', label: 'Espulsioni', labelEn: 'Red Cards' },
-      { key: 'fouls', label: 'Falli', labelEn: 'Fouls' }
+      act('goals_open', 'Gol Azione', 'Open Play Goal', 1, 'self'),
+      act('goals_pen', 'Gol su Rigore', 'Penalty Goal', 1, 'self'),
+      act('goals_fk', 'Gol su Punizione', 'Free Kick Goal', 1, 'self'),
+      act('own_goals', 'Autogol', 'Own Goal', 1, 'opponent'),
+      act('shots_on', 'Tiri in Porta', 'Shots on Target', 0, 'none'),
+      act('saves', 'Parate', 'Saves', 0, 'none'),
+      act('corners', 'Angoli', 'Corners', 0, 'none'),
+      act('yellow_cards', 'Ammonizioni', 'Yellow Cards', 0, 'none'),
+      act('red_cards', 'Espulsioni', 'Red Cards', 0, 'none')
     ],
     basket: [
-      { key: 'threes', label: 'Triple (3pt)', labelEn: '3-Pointers' },
-      { key: 'rebounds', label: 'Rimbalzi', labelEn: 'Rebounds' },
-      { key: 'assists', label: 'Assist', labelEn: 'Assists' },
-      { key: 'fouls', label: 'Falli', labelEn: 'Fouls' },
-      { key: 'timeouts', label: 'Timeout', labelEn: 'Timeouts' }
+      act('free_throws', 'Tiro Libero', 'Free Throw', 1, 'self'),
+      act('twos', 'Canestro 2pt', '2-Pt Basket', 2, 'self'),
+      act('threes', 'Tripla 3pt', '3-Pointer', 3, 'self'),
+      act('rebounds', 'Rimbalzi', 'Rebounds', 0, 'none'),
+      act('assists', 'Assist', 'Assists', 0, 'none'),
+      act('fouls', 'Falli', 'Fouls', 0, 'none'),
+      act('timeouts', 'Timeout', 'Timeouts', 0, 'none')
     ],
     basket_3v3: [
-      { key: 'arcs', label: 'Tiri da 2 (Arco)', labelEn: '2-Pt Arc Shots' },
-      { key: 'rebounds', label: 'Rimbalzi', labelEn: 'Rebounds' },
-      { key: 'blocks', label: 'Stoppate', labelEn: 'Blocks' },
-      { key: 'fouls', label: 'Falli', labelEn: 'Fouls' }
+      act('ones', 'Canestro (+1)', '1-Pt Basket', 1, 'self'),
+      act('arcs', 'Tiro Arco (+2)', '2-Pt Arc Shot', 2, 'self'),
+      act('rebounds', 'Rimbalzi', 'Rebounds', 0, 'none'),
+      act('blocks', 'Stoppate', 'Blocks', 0, 'none'),
+      act('fouls', 'Falli', 'Fouls', 0, 'none')
     ],
     pallamano: [
-      { key: 'saves', label: 'Parate', labelEn: 'Saves' },
-      { key: 'penalties_7m', label: 'Rigori 7m', labelEn: '7m Penalties' },
-      { key: 'exclusions', label: 'Esclusioni 2m', labelEn: '2m Suspensions' },
-      { key: 'fouls', label: 'Falli', labelEn: 'Fouls' }
+      act('goals_open', 'Gol Azione', 'Goal', 1, 'self'),
+      act('penalties_7m', 'Gol Rigore 7m', '7m Penalty Goal', 1, 'self'),
+      act('saves', 'Parate', 'Saves', 0, 'none'),
+      act('exclusions', 'Esclusioni 2m', '2m Suspensions', 0, 'none'),
+      act('fouls', 'Falli', 'Fouls', 0, 'none')
     ],
     rugby: [
-      { key: 'tries', label: 'Mete', labelEn: 'Tries' },
-      { key: 'conversions', label: 'Trasformazioni', labelEn: 'Conversions' },
-      { key: 'tackles', label: 'Placcaggi', labelEn: 'Tackles' },
-      { key: 'penalties', label: 'Falli / Punizioni', labelEn: 'Penalties' },
-      { key: 'cards', label: 'Cartellini', labelEn: 'Cards' }
+      act('tries', 'Meta', 'Try', 5, 'self'),
+      act('conversions', 'Trasformazione', 'Conversion', 2, 'self'),
+      act('kicks', 'Piazzato / Drop', 'Penalty / Drop', 3, 'self'),
+      act('tackles', 'Placcaggi', 'Tackles', 0, 'none'),
+      act('penalties', 'Falli', 'Penalties', 0, 'none'),
+      act('cards', 'Cartellini', 'Cards', 0, 'none')
     ],
 
     pallavolo: [
-      { key: 'aces', label: 'Ace', labelEn: 'Aces' },
-      { key: 'blocks', label: 'Muri', labelEn: 'Blocks' },
-      { key: 'kills', label: 'Attacchi Vincenti', labelEn: 'Kills' },
-      { key: 'errors', label: 'Errori', labelEn: 'Errors' },
-      { key: 'timeouts', label: 'Timeout', labelEn: 'Timeouts' }
+      act('kills', 'Attacco / Punto', 'Kill / Point', 1, 'self'),
+      act('aces', 'Ace', 'Ace', 1, 'self'),
+      act('blocks', 'Muro Punto', 'Kill Block', 1, 'self'),
+      act('errors', 'Errore / Invasione', 'Error / Net Fault', 1, 'opponent'),
+      act('timeouts', 'Timeout', 'Timeouts', 0, 'none')
     ],
     beach_volley: [
-      { key: 'aces', label: 'Ace', labelEn: 'Aces' },
-      { key: 'blocks', label: 'Muri', labelEn: 'Blocks' },
-      { key: 'kills', label: 'Attacchi Vincenti', labelEn: 'Kills' },
-      { key: 'errors', label: 'Errori', labelEn: 'Errors' },
-      { key: 'timeouts', label: 'Timeout', labelEn: 'Timeouts' }
+      act('kills', 'Attacco / Pokey', 'Kill / Pokey', 1, 'self'),
+      act('aces', 'Ace', 'Ace', 1, 'self'),
+      act('blocks', 'Muro Punto', 'Kill Block', 1, 'self'),
+      act('errors', 'Errore / Dink', 'Error / Fault', 1, 'opponent'),
+      act('timeouts', 'Timeout', 'Timeouts', 0, 'none')
     ],
     footvolley: [
-      { key: 'aces', label: 'Servizi Vincenti', labelEn: 'Service Aces' },
-      { key: 'attacks', label: 'Attacchi Vincenti', labelEn: 'Winning Attacks' },
-      { key: 'saves', label: 'Difese', labelEn: 'Saves' },
-      { key: 'errors', label: 'Errori', labelEn: 'Errors' }
+      act('attacks', 'Attacco / Shark', 'Attack / Shark', 1, 'self'),
+      act('aces', 'Servizio Ace', 'Service Ace', 1, 'self'),
+      act('errors', 'Errore / Fallo', 'Error / Fault', 1, 'opponent'),
+      act('saves', 'Difese', 'Saves', 0, 'none')
     ],
     calcio_tavolo_curvo: [
-      { key: 'aces', label: 'Servizi Vincenti', labelEn: 'Service Aces' },
-      { key: 'smashes', label: 'Schiacciate', labelEn: 'Smashes' },
-      { key: 'edges', label: 'Spigoli', labelEn: 'Edge Balls' },
-      { key: 'errors', label: 'Errori', labelEn: 'Errors' }
+      act('smashes', 'Schiacciata', 'Smash', 1, 'self'),
+      act('aces', 'Servizio Ace', 'Service Ace', 1, 'self'),
+      act('errors', 'Errore', 'Error', 1, 'opponent'),
+      act('edges', 'Spigoli (Edge)', 'Edge Balls', 0, 'none')
     ],
     racchettoni: [
-      { key: 'smashes', label: 'Schiacciate', labelEn: 'Smashes' },
-      { key: 'rallies', label: 'Scambi Lunghi', labelEn: 'Long Rallies' },
-      { key: 'errors', label: 'Errori', labelEn: 'Errors' },
-      { key: 'faults', label: 'Falli', labelEn: 'Faults' }
+      act('smashes', 'Schiacciata', 'Smash', 1, 'self'),
+      act('rallies', 'Punto Scambio', 'Rally Point', 1, 'self'),
+      act('errors', 'Errore / Out', 'Error / Out', 1, 'opponent'),
+      act('faults', 'Falli', 'Faults', 0, 'none')
     ],
 
     calciobalilla: [
-      { key: 'saves', label: 'Parate', labelEn: 'Saves' },
-      { key: 'volley_goals', label: 'Gol al Volo', labelEn: 'Volley Goals' },
-      { key: 'own_goals', label: 'Autogol', labelEn: 'Own Goals' },
-      { key: 'fouls', label: 'Girelli / Falli', labelEn: 'Spins / Fouls' }
+      act('goals', 'Gol Regolare', 'Goal', 1, 'self'),
+      act('volley_goals', 'Gol al Volo', 'Volley Goal', 1, 'self'),
+      act('own_goals', 'Autogol', 'Own Goal', 1, 'opponent'),
+      act('saves', 'Parate', 'Saves', 0, 'none'),
+      act('fouls', 'Girelli / Falli', 'Spins / Fouls', 0, 'none')
     ],
     freccette: [
-      { key: 't180', label: '180s', labelEn: '180s' },
-      { key: 'ton_plus', label: '100+ (Ton)', labelEn: '100+ (Tons)' },
-      { key: 'max_checkout', label: 'Checkout Max', labelEn: 'High Checkout', mode: 'max' },
-      { key: 'bullseye', label: 'Bullseye', labelEn: 'Bullseyes' }
+      act('t180', '180s', '180s', 0, 'none'),
+      act('ton_plus', '100+ (Ton)', '100+ (Tons)', 0, 'none'),
+      act('max_checkout', 'Checkout Max', 'High Checkout', 0, 'none', { mode: 'max' }),
+      act('bullseye', 'Bullseye', 'Bullseyes', 0, 'none')
     ],
     biliardo: [
-      { key: 'balls_potted', label: 'Palle in Buca', labelEn: 'Balls Potted' },
-      { key: 'fouls', label: 'Falli', labelEn: 'Fouls' },
-      { key: 'runouts', label: 'Chiusure / Serie', labelEn: 'Run-Outs' },
-      { key: 'missed_shots', label: 'Tiri a Vuoto', labelEn: 'Missed Shots' }
+      act('frame_win', 'Frame / Chiusura', 'Frame / Run-Out', 1, 'self'),
+      act('runouts', 'Serie Chiusa', 'Run-Out', 1, 'self'),
+      act('eight_foul_opp', 'Fallo su 8 (Avv.)', '8-Ball Foul (Opp.)', 1, 'opponent'),
+      act('balls_potted', 'Palle in Buca', 'Balls Potted', 0, 'none'),
+      act('fouls', 'Falli', 'Fouls', 0, 'none'),
+      act('missed_shots', 'Tiri a Vuoto', 'Missed Shots', 0, 'none')
     ],
     bocce: [
-      { key: 'bocciate', label: 'Bocciate', labelEn: 'Raffa / Hits' },
-      { key: 'accosti', label: 'Accosti Punto', labelEn: 'Point Draws' },
-      { key: 'pallino', label: 'Pallini Colpiti', labelEn: 'Pallino Hits' },
-      { key: 'fouls', label: 'Falli', labelEn: 'Fouls' }
+      act('accosti', 'Punto Accosto', 'Point Draw', 1, 'self'),
+      act('bocciate', 'Punto Bocciata', 'Hit Point', 1, 'self'),
+      act('bonus2', 'Mano Doppia (+2)', 'Double Point (+2)', 2, 'self'),
+      act('pallino', 'Pallini Colpiti', 'Pallino Hits', 0, 'none'),
+      act('fouls', 'Falli', 'Fouls', 0, 'none')
     ],
     bowling: [
-      { key: 'strikes', label: 'Strike', labelEn: 'Strikes' },
-      { key: 'spares', label: 'Spare', labelEn: 'Spares' },
-      { key: 'splits', label: 'Split', labelEn: 'Splits' },
-      { key: 'gutters', label: 'Gutter / Falli', labelEn: 'Gutters / Fouls' }
+      act('strikes', 'Strike (+10)', 'Strike (+10)', 10, 'self'),
+      act('spares', 'Spare (+10)', 'Spare (+10)', 10, 'self'),
+      act('pins', 'Birilli (+1)', 'Pins (+1)', 1, 'self'),
+      act('splits', 'Split', 'Splits', 0, 'none'),
+      act('gutters', 'Gutter / Falli', 'Gutters / Fouls', 0, 'none')
     ],
     air_hockey: [
-      { key: 'saves', label: 'Parate', labelEn: 'Saves' },
-      { key: 'bank_goals', label: 'Gol di Sponda', labelEn: 'Bank Goals' },
-      { key: 'own_goals', label: 'Autogol', labelEn: 'Own Goals' },
-      { key: 'fouls', label: 'Falli', labelEn: 'Fouls' }
+      act('goals', 'Gol Diretto', 'Direct Goal', 1, 'self'),
+      act('bank_goals', 'Gol di Sponda', 'Bank Goal', 1, 'self'),
+      act('own_goals', 'Autogol', 'Own Goal', 1, 'opponent'),
+      act('saves', 'Parate', 'Saves', 0, 'none'),
+      act('fouls', 'Falli', 'Fouls', 0, 'none')
     ],
     cornhole: [
-      { key: 'in_hole', label: 'In Buca (3pt)', labelEn: 'In Hole (3pt)' },
-      { key: 'on_board', label: 'Sul Tavolo (1pt)', labelEn: 'On Board (1pt)' },
-      { key: 'airmail', label: 'Airmail', labelEn: 'Airmails' },
-      { key: 'fouls', label: 'Falli Linea', labelEn: 'Line Fouls' }
+      act('in_hole', 'In Buca (+3)', 'In Hole (+3)', 3, 'self'),
+      act('airmail', 'Airmail (+3)', 'Airmail (+3)', 3, 'self'),
+      act('on_board', 'Sul Tavolo (+1)', 'On Board (+1)', 1, 'self'),
+      act('fouls', 'Falli Linea', 'Line Fouls', 0, 'none')
     ],
 
     scacchi: [
-      { key: 'captures', label: 'Pezzi Catturati', labelEn: 'Pieces Captured' },
-      { key: 'checks', label: 'Scacchi', labelEn: 'Checks' },
-      { key: 'blunders', label: 'Errori / Blunder', labelEn: 'Blunders' },
-      { key: 'moves', label: 'Mosse', labelEn: 'Moves' }
+      act('win_pt', 'Vittoria / Punto', 'Win / Point', 1, 'self'),
+      act('captures', 'Pezzi Catturati', 'Pieces Captured', 0, 'none'),
+      act('checks', 'Scacchi', 'Checks', 0, 'none'),
+      act('blunders', 'Blunder', 'Blunders', 0, 'none')
     ],
     dama: [
-      { key: 'captures', label: 'Pedine Mangiate', labelEn: 'Captures' },
-      { key: 'kings', label: 'Dame Fatte', labelEn: 'Kings Crowned' },
-      { key: 'multi_jumps', label: 'Prese Multiple', labelEn: 'Multi-Jumps' },
-      { key: 'errors', label: 'Errori', labelEn: 'Errors' }
+      act('win_pt', 'Vittoria / Punto', 'Win / Point', 1, 'self'),
+      act('captures', 'Pedine Mangiate', 'Captures', 0, 'none'),
+      act('kings', 'Dame Fatte', 'Kings Crowned', 0, 'none'),
+      act('multi_jumps', 'Prese Multiple', 'Multi-Jumps', 0, 'none')
     ],
     carte: [
-      { key: 'hands_won', label: 'Mani / Scope', labelEn: 'Tricks / Hands' },
-      { key: 'bonuses', label: 'Bonus / Cappotti', labelEn: 'Bonuses' },
-      { key: 'penalties', label: 'Penalità', labelEn: 'Penalties' }
+      act('hands_won', 'Mano / Punto (+1)', 'Hand / Trick (+1)', 1, 'self'),
+      act('bonuses', 'Bonus / Scopa (+5)', 'Bonus (+5)', 5, 'self'),
+      act('penalties', 'Penalità (-1)', 'Penalty (-1)', -1, 'self')
     ],
     giochi_tavolo: [
-      { key: 'bonus_pts', label: 'Punti Bonus', labelEn: 'Bonus Points' },
-      { key: 'objectives', label: 'Obiettivi', labelEn: 'Objectives' },
-      { key: 'penalties', label: 'Penalità', labelEn: 'Penalties' }
+      act('points_plus', 'Punto (+1)', 'Point (+1)', 1, 'self'),
+      act('bonus_pts', 'Bonus Obiettivo (+3)', 'Objective Bonus (+3)', 3, 'self'),
+      act('penalties', 'Penalità (-1)', 'Penalty (-1)', -1, 'self')
     ],
     calcio_tavolo: [
-      { key: 'shots_on', label: 'Tiri in Porta', labelEn: 'Shots on Target' },
-      { key: 'saves', label: 'Parate', labelEn: 'Saves' },
-      { key: 'corners', label: 'Angoli', labelEn: 'Corners' },
-      { key: 'fouls', label: 'Falli', labelEn: 'Fouls' }
+      act('goals', 'Gol', 'Goal', 1, 'self'),
+      act('shots_on', 'Tiri in Porta', 'Shots on Target', 0, 'none'),
+      act('saves', 'Parate', 'Saves', 0, 'none'),
+      act('fouls', 'Falli Schicchera', 'Flick Fouls', 0, 'none')
     ],
 
     esports_calcio: [
-      { key: 'shots_on', label: 'Tiri in Porta', labelEn: 'Shots on Target' },
-      { key: 'saves', label: 'Parate', labelEn: 'Saves' },
-      { key: 'yellow_cards', label: 'Ammonizioni', labelEn: 'Yellow Cards' },
-      { key: 'red_cards', label: 'Espulsioni', labelEn: 'Red Cards' },
-      { key: 'fouls', label: 'Falli', labelEn: 'Fouls' }
+      act('goals_open', 'Gol Azione', 'Goal', 1, 'self'),
+      act('goals_pen', 'Gol Rigore / Pun.', 'Penalty / FK', 1, 'self'),
+      act('own_goals', 'Autogol', 'Own Goal', 1, 'opponent'),
+      act('shots_on', 'Tiri in Porta', 'Shots on Target', 0, 'none'),
+      act('saves', 'Parate', 'Saves', 0, 'none'),
+      act('yellow_cards', 'Ammonizioni', 'Yellow Cards', 0, 'none')
     ],
     esports_racing: [
-      { key: 'best_laps', label: 'Giri Veloci', labelEn: 'Fastest Laps' },
-      { key: 'overtakes', label: 'Sorpassi', labelEn: 'Overtakes' },
-      { key: 'penalties', label: 'Penalità / Incidenti', labelEn: 'Penalties / Crashes' }
+      act('race_win', 'Vittoria / Punto (+1)', 'Race Point (+1)', 1, 'self'),
+      act('best_laps', 'Giro Veloce (+2)', 'Fastest Lap (+2)', 2, 'self'),
+      act('penalties', 'Penalità Taglio (-1)', 'Track Penalty (-1)', -1, 'self'),
+      act('overtakes', 'Sorpassi', 'Overtakes', 0, 'none')
     ],
     esports_fighting: [
-      { key: 'perfects', label: 'Perfect Round', labelEn: 'Perfect Rounds' },
-      { key: 'combos', label: 'Super / Combo', labelEn: 'Supers / Combos' },
-      { key: 'ko_finishes', label: 'KO Speciali', labelEn: 'Special KOs' }
+      act('round_win', 'Round Vinto', 'Round Won', 1, 'self'),
+      act('ko_finishes', 'KO Speciale (+1)', 'Special KO (+1)', 1, 'self'),
+      act('perfects', 'Perfect Round', 'Perfect Rounds', 0, 'none'),
+      act('combos', 'Super / Combo', 'Supers / Combos', 0, 'none')
     ],
     esports_fps: [
-      { key: 'kills', label: 'Kill', labelEn: 'Kills' },
-      { key: 'assists', label: 'Assist', labelEn: 'Assists' },
-      { key: 'headshots', label: 'Headshot', labelEn: 'Headshots' },
-      { key: 'deaths', label: 'Morti', labelEn: 'Deaths' }
+      act('round_win', 'Round Vinto', 'Round Won', 1, 'self'),
+      act('kills', 'Kill', 'Kills', 0, 'none'),
+      act('headshots', 'Headshot', 'Headshots', 0, 'none'),
+      act('assists', 'Assist', 'Assists', 0, 'none'),
+      act('deaths', 'Morti', 'Deaths', 0, 'none')
     ],
 
     custom: [
-      { key: 'actions', label: 'Azioni +', labelEn: 'Key Plays' },
-      { key: 'bonuses', label: 'Bonus', labelEn: 'Bonuses' },
-      { key: 'errors', label: 'Errori', labelEn: 'Errors' },
-      { key: 'fouls', label: 'Falli', labelEn: 'Fouls' }
+      act('actions', 'Punto Azione (+1)', 'Key Play (+1)', 1, 'self'),
+      act('bonuses', 'Bonus (+2)', 'Bonus (+2)', 2, 'self'),
+      act('errors', 'Errore / Fallo (+1 Avv.)', 'Error (+1 Opp.)', 1, 'opponent'),
+      act('notes_stat', 'Evento / Stat', 'Match Event', 0, 'none')
     ]
   };
 
   // Legacy aliases
   SPORT_STAT_DEFS.subbuteo = SPORT_STAT_DEFS.calcio_tavolo;
   SPORT_STAT_DEFS.teqball = SPORT_STAT_DEFS.calcio_tavolo_curvo;
+
+  // Free-point mode actions for Darts when countdown (501/301) is disabled
+  var DARTS_FREE_DEFS = [
+    act('point1', 'Punto (+1)', 'Point (+1)', 1, 'self'),
+    act('bull50', 'Bullseye (+50)', 'Bullseye (+50)', 50, 'self'),
+    act('t20_60', 'Triplo 20 (+60)', 'Treble 20 (+60)', 60, 'self'),
+    act('t180', '180s', '180s', 0, 'none'),
+    act('ton_plus', '100+ (Ton)', '100+ (Tons)', 0, 'none')
+  ];
 
   // Period-split presets for team/timed sports
   var PERIOD_SPORTS = {
@@ -270,17 +320,75 @@
     basket_3v3: { defaultMode: 'none', modes: ['none', 'halves'], extraLabel: 'OT', extraLabelEn: 'OT' }
   };
 
-  function getStatsForSport(sportId) {
-    var list = SPORT_STAT_DEFS[sportId] || SPORT_STAT_DEFS.custom;
-    return list.map(function(s) {
+  function normalizeCustomAdvActions(list) {
+    if (!Array.isArray(list)) return [];
+    var seen = {};
+    var out = [];
+    list.forEach(function(item) {
+      if (!item || typeof item !== 'object') return;
+      var label = String(item.label || '').trim().slice(0, 32);
+      if (!label) return;
+      var rawKey = String(item.key || ('custom_' + label.toLowerCase().replace(/[^a-z0-9]+/g, '_'))).slice(0, 40);
+      if (!rawKey || seen[rawKey]) return;
+      seen[rawKey] = true;
+      var tgt = item.target === 'opponent' ? 'opponent' : (item.target === 'none' ? 'none' : 'self');
+      var delta = tgt === 'none' ? 0 : (parseInt(item.scoreDelta, 10) || 0);
+      if (tgt !== 'none' && delta === 0) tgt = 'none';
+      out.push(act(rawKey, label, item.labelEn || label, delta, tgt, { custom: true }));
+    });
+    return out;
+  }
+
+  function getStatsForSport(sportId, sportConfig) {
+    var list;
+    if (sportId === 'freccette' && sportConfig && sportConfig.dartsMode === 'free') {
+      list = DARTS_FREE_DEFS;
+    } else {
+      list = SPORT_STAT_DEFS[sportId] || SPORT_STAT_DEFS.custom;
+    }
+    var out = list.map(function(s) {
       return {
         key: s.key,
         label: lbl(s),
         labelIt: s.label,
         labelEn: s.labelEn || s.label,
-        mode: s.mode || 'sum'
+        scoreDelta: s.scoreDelta || 0,
+        target: s.target || 'none',
+        isScoring: !!s.isScoring,
+        isFoul: !!s.isFoul,
+        mode: s.mode || 'sum',
+        custom: !!s.custom
       };
     });
+    if (sportConfig && Array.isArray(sportConfig.customAdvActions)) {
+      var seen = {};
+      out.forEach(function(d) { seen[d.key] = true; });
+      normalizeCustomAdvActions(sportConfig.customAdvActions).forEach(function(c) {
+        if (!seen[c.key]) {
+          seen[c.key] = true;
+          out.push(c);
+        }
+      });
+    }
+    return out;
+  }
+
+  function getCombinedStatsForSport(sportId, sportConfig) {
+    var all = getStatsForSport(sportId, sportConfig);
+    return {
+      scoring: all.filter(function(d) { return d.isScoring; }),
+      events: all.filter(function(d) { return !d.isScoring; }),
+      all: all
+    };
+  }
+
+  function formatActionBadge(def) {
+    if (!def || !def.isScoring || !def.scoreDelta) return '';
+    var d = def.scoreDelta;
+    if (def.target === 'opponent') {
+      return '+' + Math.abs(d) + (isEn() ? ' opp.' : ' avv.');
+    }
+    return (d > 0 ? '+' : '') + d;
   }
 
   function getPeriodMeta(sportId) {
@@ -458,7 +566,7 @@
 
   // ===== INTERNAL MATCH STATS HELPERS =====
   function ensureMatchStats(match) {
-    if (!match) return { p1: {}, p2: {} };
+    if (!match) return { p1: {}, p2: {}, labels: {} };
     if (!match.advStats || typeof match.advStats !== 'object') {
       match.advStats = { p1: {}, p2: {} };
     }
@@ -467,11 +575,15 @@
     return match.advStats;
   }
 
-  function adjustMatchStat(match, playerIndex, key, delta) {
+  function adjustMatchStat(match, playerIndex, key, delta, label) {
     var st = ensureMatchStats(match);
     var side = playerIndex === 1 ? st.p1 : st.p2;
     var next = Math.max(0, (parseInt(side[key], 10) || 0) + delta);
     side[key] = next;
+    if (label) {
+      if (!st.labels || typeof st.labels !== 'object') st.labels = {};
+      st.labels[key] = String(label);
+    }
     return next;
   }
 
@@ -497,25 +609,44 @@
     return total;
   }
 
-  function getMatchStatChips(match) {
+  function getMatchStatChips(match, sportConfig) {
     if (!match || !match.advStats) return [];
-    var defs = getStatsForSport(match.sport || 'custom');
+    var cfg = sportConfig || match.sportConfig || null;
+    var defs = getStatsForSport(match.sport || 'custom', cfg);
+    var seen = {};
+    var defMap = {};
+    defs.forEach(function(d) { defMap[d.key] = d; });
     var p1 = match.advStats.p1 || {};
     var p2 = match.advStats.p2 || {};
+    var labelsMap = match.advStats.labels || {};
     var out = [];
+
     defs.forEach(function(d) {
+      seen[d.key] = true;
       var v1 = parseInt(p1[d.key], 10) || 0;
       var v2 = parseInt(p2[d.key], 10) || 0;
       if (v1 > 0 || v2 > 0) {
-        out.push({ key: d.key, label: d.label, v1: v1, v2: v2, mode: d.mode });
+        out.push({ key: d.key, label: d.label, v1: v1, v2: v2, mode: d.mode, isScoring: !!d.isScoring, scoreDelta: d.scoreDelta || 0, target: d.target || 'none' });
+      }
+    });
+
+    // Include any custom keys recorded in this match even if sportConfig was altered later
+    Object.keys(p1).concat(Object.keys(p2)).forEach(function(k) {
+      if (seen[k]) return;
+      seen[k] = true;
+      var v1 = parseInt(p1[k], 10) || 0;
+      var v2 = parseInt(p2[k], 10) || 0;
+      if (v1 > 0 || v2 > 0) {
+        var fallLbl = labelsMap[k] || String(k).replace(/^custom_/, '').replace(/_/g, ' ');
+        out.push({ key: k, label: fallLbl, v1: v1, v2: v2, mode: 'sum', isScoring: false, scoreDelta: 0, target: 'none' });
       }
     });
     return out;
   }
 
-  function aggregateAdvancedStats(matches, sportId) {
+  function aggregateAdvancedStats(matches, sportId, sportConfig) {
     var players = {};
-    var defs = sportId && sportId !== 'all' ? getStatsForSport(sportId) : null;
+    var defs = sportId && sportId !== 'all' ? getStatsForSport(sportId, sportConfig) : null;
     var defMap = {};
     if (defs) {
       defs.forEach(function(d) { defMap[d.key] = d; });
@@ -523,11 +654,12 @@
     var usedKeys = {};
 
     (matches || []).forEach(function(m) {
-      if (!m || !m.played || !m.advStats) return;
+      if (!m || !m.played || m.isByeAuto || !m.advStats) return;
       if (sportId && sportId !== 'all' && (m.sport || 'mini_tennis') !== sportId) return;
-      var mDefs = getStatsForSport(m.sport || 'custom');
+      var mDefs = getStatsForSport(m.sport || 'custom', m.sportConfig || sportConfig);
       var mDefMap = {};
       mDefs.forEach(function(d) { mDefMap[d.key] = d; });
+      var labelsMap = m.advStats.labels || {};
 
       var t1 = (m.isAmericano && Array.isArray(m.team1)) ? m.team1 : [m.player1];
       var t2 = (m.isAmericano && Array.isArray(m.team2)) ? m.team2 : [m.player2];
@@ -537,7 +669,12 @@
         Object.keys(bag).forEach(function(k) {
           var val = parseInt(bag[k], 10) || 0;
           if (val <= 0) return;
-          var def = defMap[k] || mDefMap[k] || { key: k, label: k, mode: 'sum' };
+          var def = defMap[k] || mDefMap[k] || {
+            key: k,
+            label: labelsMap[k] || String(k).replace(/^custom_/, '').replace(/_/g, ' '),
+            mode: 'sum',
+            isScoring: false
+          };
           usedKeys[k] = def;
           names.forEach(function(nm) {
             if (!nm || nm === 'BYE' || nm === 'TBD') return;
@@ -568,6 +705,9 @@
     SPORT_STAT_DEFS: SPORT_STAT_DEFS,
     PERIOD_SPORTS: PERIOD_SPORTS,
     getStatsForSport: getStatsForSport,
+    getCombinedStatsForSport: getCombinedStatsForSport,
+    normalizeCustomAdvActions: normalizeCustomAdvActions,
+    formatActionBadge: formatActionBadge,
     getPeriodMeta: getPeriodMeta,
     buildInitialPeriodState: buildInitialPeriodState,
     ensurePeriodState: ensurePeriodState,

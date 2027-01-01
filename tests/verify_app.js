@@ -16,11 +16,14 @@ assert(html.includes('viewport-fit=cover'), 'Must include viewport-fit=cover for
 assert(html.includes('safe-area-inset-top'), 'Must use safe-area-inset CSS');
 assert(html.includes('tbody tr:first-child td'), 'Must highlight leader row with tbody tr:first-child td');
 assert(html.includes('logo-racket-frame'), 'Logo racket frame must adapt in high-contrast mode');
-assert(sw.includes('tornei-v22'), 'SW cache must be tornei-v22');
+assert(sw.includes('tornei-v23'), 'SW cache must be tornei-v23');
 assert(/\.legal-link-btn\s*\{[^}]*box-shadow:\s*none\s*!important/.test(html), 'legal-link-btn must reset box-shadow to prevent overlapping contours');
 assert(html.includes('.legal-footer-links') && html.includes('_openMemberMenu(') && html.includes('member-actions-btn'), 'Legal footer pill styles and organized member actions menu missing');
-assert(sw.includes('js/sport-advanced.js') && sw.includes('js/bracket-engine.js'), 'SW must precache sport-advanced.js and bracket-engine.js');
-assert(html.includes('js/sport-advanced.js') && html.includes('js/bracket-engine.js'), 'index.html must load sport-advanced.js and bracket-engine.js');
+assert(sw.includes('js/sport-advanced.js') && sw.includes('js/sport-rules.js') && sw.includes('js/bracket-engine.js'), 'SW must precache sport-advanced.js, sport-rules.js and bracket-engine.js');
+assert(html.includes('js/sport-advanced.js') && html.includes('js/sport-rules.js') && html.includes('js/bracket-engine.js'), 'index.html must load sport-advanced.js, sport-rules.js and bracket-engine.js');
+assert(html.includes('id="tab-charts"') && !html.includes('id="tab-standings"') && !html.includes('id="view-standings"'), 'Bottom nav must replace Classifica with Grafici');
+assert(html.includes('id="btnViewStandings"') && html.includes('id="btnToggleAuthPassword"') && html.includes('Termina e Archivia Il Torneo'), 'Live Classifica switcher inside Matches, password eye toggle, and Termina e Archivia Il Torneo must exist');
+assert(!html.includes('id="statsContainer"') && !html.includes('id="advGlobalStatsContainer"'), 'Streamlined Storico must remove global stats tables');
 assert(!html.includes('0 4px 20px rgba(var(--accent-rgb), 0.34)'), 'Active .lg-thumb must not emit neon glow halo');
 assert(!html.includes('0 6px 24px rgba(var(--accent-rgb), 0.46)'), 'Moving .lg-thumb must not emit neon glow halo');
 assert(!html.includes('0 4px 14px rgba(var(--accent-rgb), 0.28)'), 'Active category/filter pills must not emit neon glow halo');
@@ -212,10 +215,12 @@ vm.createContext(sandbox);
 const i18nCode = fs.readFileSync(path.join(root, 'js', 'i18n.js'), 'utf8');
 const catalogCode = fs.readFileSync(path.join(root, 'js', 'sports-catalog.js'), 'utf8');
 const advCode = fs.readFileSync(path.join(root, 'js', 'sport-advanced.js'), 'utf8');
+const rulesCode = fs.readFileSync(path.join(root, 'js', 'sport-rules.js'), 'utf8');
 const bracketCode = fs.readFileSync(path.join(root, 'js', 'bracket-engine.js'), 'utf8');
 vm.runInContext(i18nCode, sandbox);
 vm.runInContext(catalogCode, sandbox);
 vm.runInContext(advCode, sandbox);
+vm.runInContext(rulesCode, sandbox);
 vm.runInContext(bracketCode, sandbox);
 vm.runInContext(scriptCode, sandbox);
 const app = sandbox.app;
@@ -644,7 +649,7 @@ app.cloud.flushSync(false).then(() => {
   app.setSportSearch('padel');
   assert(getEl('sportCatalogGrid').innerHTML.includes('card-padel'), 'Live search renders Padel card');
   app.selectSport('padel');
-  assert.strictEqual(sandbox.document.documentElement.style.vars['--accent'], '#38BDF8', 'Dynamic adaptive theme sets Padel accent');
+  assert.strictEqual(sandbox.document.documentElement.style.vars['--accent'], '#2B9ED8', 'Dynamic adaptive theme sets Padel accent');
   assert(app.getRecentSportsList().includes('padel'), 'Recent sports records Padel');
   console.log('PASS 9: 37-Sport Catalog, Original SVGs, Live Search/Aliases, Categories & Adaptive Theme');
 
@@ -759,7 +764,8 @@ app.cloud.flushSync(false).then(() => {
   app.setLanguage('en');
   assert.strictEqual(sandbox.window.TorneiI18n.getLang(), 'en', 'Language switches to English');
   assert.strictEqual(app.getSportDisplayName('ping_pong'), 'Table Tennis', 'Table Tennis localized in English');
-  assert.strictEqual(getEl('navLblStandings').textContent, 'Standings', 'Bottom nav translated to English');
+  assert.strictEqual(getEl('navLblCharts').textContent, 'Charts', 'Bottom nav Grafici translated to English');
+  assert.strictEqual(getEl('btnViewStandings').textContent, 'Standings', 'Standings switcher in Matches translated to English');
   app.setLanguage('it');
   assert.strictEqual(sandbox.window.TorneiI18n.getLang(), 'it', 'Language switches back to Italian');
   assert.strictEqual(app.getSportDisplayName('ping_pong'), 'Tennistavolo', 'Tennistavolo localized in Italian');
@@ -803,17 +809,21 @@ app.cloud.flushSync(false).then(() => {
     assert.strictEqual(app.activeTab, 'setup', 'Guest home tab must be setup');
     assert.strictEqual(app.handleBackButton(false), false, 'At guest root with no overlays, back returns false to allow exit');
 
-    // Tab history navigation + directional animation classes
+    // Tab history navigation + directional animation classes (Setup -> Matches -> History -> Charts)
     app.switchTab('matches');
     assert(getEl('view-matches').classList.contains('view-enter-forward'), 'Forward tab switch applies view-enter-forward');
     app.switchTab('standings');
-    assert(getEl('view-standings').classList.contains('view-enter-forward'), 'Standings switch applies view-enter-forward');
+    assert.strictEqual(app.activeTab, 'matches', 'Legacy standings tab redirects cleanly to Matches');
+    assert.strictEqual(app.matchesViewMode, 'standings', 'Legacy standings tab opens inline Standings panel');
+    app.setMatchesViewMode('single');
     app.switchTab('history');
     assert(getEl('view-history').classList.contains('view-enter-forward'), 'History switch applies view-enter-forward');
-    assert.strictEqual(app.handleBackButton(false), true, 'Back pops history -> standings');
-    assert.strictEqual(app.activeTab, 'standings');
-    assert(getEl('view-standings').classList.contains('view-enter-back'), 'Back navigation applies view-enter-back');
-    assert.strictEqual(app.handleBackButton(false), true, 'Back pops standings -> matches');
+    app.switchTab('charts');
+    assert(getEl('view-charts').classList.contains('view-enter-forward'), 'Charts switch applies view-enter-forward');
+    assert.strictEqual(app.handleBackButton(false), true, 'Back pops charts -> history');
+    assert.strictEqual(app.activeTab, 'history');
+    assert(getEl('view-history').classList.contains('view-enter-back'), 'Back navigation applies view-enter-back');
+    assert.strictEqual(app.handleBackButton(false), true, 'Back pops history -> matches');
     assert.strictEqual(app.activeTab, 'matches');
     assert.strictEqual(app.handleBackButton(false), true, 'Back pops matches -> setup');
     assert.strictEqual(app.activeTab, 'setup');
@@ -993,7 +1003,9 @@ app.cloud.flushSync(false).then(() => {
       app.updateScore(poolM.id, 1, 1); // wins 1-0 frame
       assert.strictEqual(poolM.played, true);
       app.renderHistory();
-      assert(!getEl('advGlobalStatsContainer').classList.contains('hidden') && getEl('advGlobalStatsContainer').innerHTML.includes('Palle in Buca'), 'Global advanced stats card aggregates Biliardo internal stats');
+      assert(getEl('eloContainer').innerHTML.includes('btnHistoryGuide'), 'Streamlined Storico includes ? guide button in ELO card');
+      app.openChartsSport('biliardo');
+      assert(getEl('chartsHubContainer').innerHTML.includes('Palle in Buca'), 'Grafici Level 3 aggregates Biliardo internal stats');
 
       // 15b. Freccette 501 Countdown + Bust + Auto 180 & Checkout Max
       app.state = app.defaultState();
@@ -1098,7 +1110,183 @@ app.cloud.flushSync(false).then(() => {
       assert(layout32 && layout32.nodes.length === 31 && layout32.lines.length === 30, '32-player symmetric layout computes all 31 nodes & 30 orthogonal connectors');
 
       console.log('PASS 16: Symmetric Random Bracket (4/8/16/32), Shuffle, 3rd Place, Live Views, Fullscreen & PNG Export');
-      console.log('\nALL 16 V8 TEST SUITES PASSED!');
+
+      // ===== PASS 17: Discard Active Tournament, Termina e Archivia Il Torneo, Eye Toggle & History Guide =====
+      app.state = app.defaultState();
+      app.selectSport('mini_tennis');
+      ['A', 'B', 'C'].forEach(n => app.addPlayerName(n));
+      app.generateTournament();
+      getEl('dialogConfirm').onclick();
+      app.updateScore(app.state.matches[0].id, 1, 5);
+      app.renderMatches();
+      assert(getEl('tournamentActionsBar').innerHTML.includes('Termina e Archivia Il Torneo'), 'Matches bar displays Termina e Archivia Il Torneo');
+      assert(getEl('tournamentActionsBar').innerHTML.includes('Elimina Torneo'), 'Matches bar displays Elimina Torneo');
+
+      // Discard active tournament WITHOUT archiving
+      app.discardActiveTournament();
+      getEl('dialogConfirm').onclick();
+      assert.strictEqual(app.state.isTournamentActive, false, 'discardActiveTournament ends active tournament');
+      assert.strictEqual(app.state.matches.length, 0, 'discardActiveTournament clears active matches');
+      assert.strictEqual(app.state.history.length, 0, 'discardActiveTournament does NOT archive into history');
+
+      // Password eye toggle
+      const pwInp = getEl('authPassword');
+      const pwBtn = getEl('btnToggleAuthPassword');
+      pwInp.type = 'password';
+      app.togglePasswordVisibility('authPassword', pwBtn);
+      assert.strictEqual(pwInp.type, 'text', 'Eye toggle switches password -> text');
+      assert.strictEqual(pwBtn.getAttribute('aria-pressed'), 'true', 'Eye toggle sets aria-pressed=true');
+      app.togglePasswordVisibility('authPassword', pwBtn);
+      assert.strictEqual(pwInp.type, 'password', 'Second click switches text -> password');
+      assert.strictEqual(pwBtn.getAttribute('aria-pressed'), 'false', 'Eye toggle resets aria-pressed=false');
+
+      // History ? guide modal
+      app.openHistoryGuideModal();
+      const guideHtml = getEl('modalFormContent').innerHTML;
+      assert(guideHtml.includes('ELO') && guideHtml.includes('Win%') && guideHtml.includes('Striscia'), 'History ? guide explains ELO, Win%, and Streaks');
+      app.closeModalForm();
+      console.log('PASS 17: Discard Tournament, Termina e Archivia Il Torneo, Eye Toggle & History ? Guide');
+
+      // ===== PASS 18: Real-Impact Advanced Scoring + Custom Tournament Actions + Atomic Undo =====
+      // 18a. Basket real-impact actions (pt3 -> +3, foul_draw -> opponent +1, assist -> stat only) + Undo
+      app.state = app.defaultState();
+      app.selectSport('basket');
+      app.toggleAdvancedScoringMode(true);
+      app.openCustomAdvActionModal();
+      getEl('customAdvLabel').value = 'Schiacciata Bonus';
+      getEl('customAdvEffect').value = 'self_pos';
+      getEl('customAdvPoints').value = '2';
+      app.submitCustomAdvAction({ preventDefault() {} });
+      ['Lakers', 'Celtics', 'Bulls'].forEach(n => app.addPlayerName(n));
+      app.generateTournament();
+      getEl('dialogConfirm').onclick();
+
+      const bkAdvM = app.state.matches[0];
+      assert(getEl('matchesContainer').innerHTML.includes('Tripla 3pt') && getEl('matchesContainer').innerHTML.includes('Schiacciata Bonus'), 'Advanced scoreboard shows sport scoring actions & custom action');
+      app.applyAdvancedAction(bkAdvM.id, 1, 'threes');
+      assert.strictEqual(bkAdvM.score1, 3, 'Basket Tripla 3pt awards real +3 points to score1');
+      assert.strictEqual(bkAdvM.periodState.periods[0].p1, 3, 'Basket Tripla 3pt updates Q1 period score');
+      assert.strictEqual(bkAdvM.advStats.p1.threes, 1, 'Basket Tripla 3pt increments threes stat');
+
+      const customDef = app.state.sportConfig.customAdvActions[0];
+      app.applyAdvancedAction(bkAdvM.id, 1, customDef.key);
+      assert.strictEqual(bkAdvM.score1, 5, 'Custom action Schiacciata Bonus (+2) updates real score to 5');
+      assert.strictEqual(bkAdvM.advStats.p1[customDef.key], 1, 'Custom action stat incremented');
+      assert.strictEqual(bkAdvM.advStats.labels[customDef.key], 'Schiacciata Bonus', 'Custom action label preserved in match');
+
+      app.applyAdvancedAction(bkAdvM.id, 1, 'assists');
+      assert.strictEqual(bkAdvM.score1, 5, 'Pure stat Assist does not change score');
+      assert.strictEqual(bkAdvM.advStats.p1.assists, 1, 'Pure stat Assist increments counter');
+
+      assert.strictEqual(app.undoLastAdvancedAction(bkAdvM.id), true, 'Atomic undo succeeds after pure stat');
+      assert.strictEqual(bkAdvM.advStats.p1.assists || 0, 0, 'Atomic undo reverts assist');
+      assert.strictEqual(app.undoLastAdvancedAction(bkAdvM.id), true, 'Atomic undo reverts custom action');
+      assert.strictEqual(bkAdvM.score1, 3, 'Score reverted to 3 after undoing +2 custom action');
+      assert.strictEqual(bkAdvM.advStats.p1[customDef.key] || 0, 0, 'Custom action count reverted cleanly');
+      app.saveMatch(bkAdvM.id);
+
+      // Archive basket tournament to test Grafici persistence with custom actions
+      app.resetData();
+      getEl('dialogConfirm').onclick();
+      assert.strictEqual(app.state.history.length, 1, 'Archived Basket tournament into history');
+
+      // 18b. Tennis set-engine real-impact Ace & Double Fault
+      app.state = app.defaultState();
+      app.selectSport('tennis');
+      app.toggleAdvancedScoringMode(true);
+      ['Sinner', 'Alcaraz', 'Zverev'].forEach(n => app.addPlayerName(n));
+      app.generateTournament();
+      getEl('dialogConfirm').onclick();
+      const tnM = app.state.matches[0];
+      app.applyAdvancedAction(tnM.id, 1, 'aces');
+      assert.strictEqual(tnM.btState.points1, 1, 'Tennis Ace awards real point (15-0)');
+      assert.strictEqual(tnM.advStats.p1.aces, 1, 'Tennis Ace records aces stat');
+      app.applyAdvancedAction(tnM.id, 1, 'double_faults');
+      assert.strictEqual(tnM.btState.points2, 1, 'Tennis Double Fault awards real point to opponent (15-15)');
+      assert.strictEqual(tnM.foul1, 1, 'Tennis Double Fault increments foul1');
+      assert.strictEqual(tnM.advStats.p1.double_faults, 1, 'Tennis Double Fault records double_faults stat');
+
+      console.log('PASS 18: Real-Impact Advanced Scoring, Custom Tournament Actions & Atomic Undo');
+
+      // ===== PASS 19: Official Sport Rules + Smart Search & 3-Level Grafici Hub =====
+      const rulesMod = sandbox.window.TorneiRules;
+      assert(rulesMod && typeof rulesMod.searchRules === 'function', 'TorneiRules loaded cleanly');
+      sandbox.window.SPORTS_CATALOG.forEach((s) => {
+        const r = rulesMod.getRuleForSport(s.id);
+        assert(r && r.summary && r.scoring && r.fouls && r.body, `Official rulebook complete for ${s.id}`);
+      });
+      const tbHits = rulesMod.searchRules('tie-break', 'tennis');
+      assert(tbHits.length > 0 && tbHits[0].sportId === 'tennis' && tbHits[0].snippetHtml.includes('<mark'), 'Smart search ranks tennis tie-break top with highlighted snippet');
+      const offHits = rulesMod.searchRules('fuorigioco');
+      assert(offHits.some(h => h.sportId === 'calcetto' || h.sportId === 'calcio_7'), 'Smart search resolves fuorigioco via soccer rules/aliases');
+      app.openSportRulesModal('tennis');
+      assert(getEl('rulesModalBody').innerHTML.includes('ITF'), 'Rules modal renders ITF official summary');
+      app.closeModalForm();
+
+      // Merge Basket history from PASS 18 into charts hub (also simulate cloud authed teams for Level 1 -> Level 2 -> Level 3)
+      const histItem = sandbox.window.JSON ? null : null;
+      // Inject a clean history backup item alongside an empty team summary to test all 3 drilldown levels
+      app.cloud = {
+        isAuthenticated: () => true,
+        isGuestMode: () => false,
+        loadAllWorkspacesAnalyticsSummary: () => Promise.resolve([
+          {
+            wsId: 't-graf', name: 'TEAM Basket', avatarUrl: null, isPersonal: false,
+            history: app.state.history.length ? app.state.history : [],
+            activeMatches: [], activeSport: null, activeSportConfig: null,
+            isTournamentActive: false, sportsCount: 1, tournamentsCount: 1, matchesCount: 1, hasData: true
+          },
+          {
+            wsId: 't-empty', name: 'TEAM Vuoto', avatarUrl: null, isPersonal: false,
+            history: [], activeMatches: [], activeSport: null, activeSportConfig: null,
+            isTournamentActive: false, sportsCount: 0, tournamentsCount: 0, matchesCount: 0, hasData: false
+          },
+          {
+            wsId: 'personal', name: 'Spazio Personale', avatarUrl: null, isPersonal: true,
+            history: [], activeMatches: [], activeSport: null, activeSportConfig: null,
+            isTournamentActive: false, sportsCount: 0, tournamentsCount: 0, matchesCount: 0, hasData: false
+          }
+        ])
+      };
+      // Seed archived basket match into t-graf
+      const bkArchive = {
+        id: 777, date: '01/01/2027', name: 'Cup Basket', sport: 'basket',
+        sportConfig: { advancedScoring: true, customAdvActions: [{ key: 'custom_dunk', label: 'Schiacciata Bonus', scoreDelta: 2, target: 'self', isScoring: true, isFoul: false }] },
+        matchesCount: 1,
+        standings: [{ name: 'Lakers', played: 1, wins: 1, losses: 0, pointsFor: 3, pointsAgainst: 0, diff: 3 }],
+        matches: [{ id: 1, round: 1, sport: 'basket', player1: 'Lakers', player2: 'Celtics', score1: 3, score2: 0, played: true, advStats: { p1: { threes: 1, custom_dunk: 1 }, p2: {}, labels: { custom_dunk: 'Schiacciata Bonus' } } }]
+      };
+      app._chartsSummaries = [
+        { wsId: 't-graf', name: 'TEAM Basket', avatarUrl: null, isPersonal: false, history: [bkArchive], activeMatches: [], activeSport: null, activeSportConfig: null, isTournamentActive: false, sportsCount: 1, tournamentsCount: 1, matchesCount: 1, hasData: true },
+        { wsId: 't-empty', name: 'TEAM Vuoto', avatarUrl: null, isPersonal: false, history: [], activeMatches: [], activeSport: null, activeSportConfig: null, isTournamentActive: false, sportsCount: 0, tournamentsCount: 0, matchesCount: 0, hasData: false },
+        { wsId: 'personal', name: 'Spazio Personale', avatarUrl: null, isPersonal: true, history: [], activeMatches: [], activeSport: null, activeSportConfig: null, isTournamentActive: false, sportsCount: 0, tournamentsCount: 0, matchesCount: 0, hasData: false }
+      ];
+      app.chartsNav = { wsId: null, sportId: null, view: 'overview', player: null, player2: null, matchKey: null };
+      app.renderChartsHub(false);
+      const l1Html = getEl('chartsHubContainer').innerHTML;
+      assert(l1Html.includes('TEAM Basket') && l1Html.includes('TEAM Vuoto') && !l1Html.includes('Spazio Personale'), 'Grafici Level 1 shows TEAMs and hides empty Personal Space');
+
+      app.openChartsWorkspace('t-graf');
+      const l2Html = getEl('chartsHubContainer').innerHTML;
+      assert(l2Html.includes('Basket') && !l2Html.includes('Scacchi'), 'Grafici Level 2 shows ONLY sports with saved data');
+
+      app.openChartsSport('basket');
+      const l3Overview = getEl('chartsHubContainer').innerHTML;
+      assert(l3Overview.includes('Schiacciata Bonus') && l3Overview.includes('Tripla 3pt'), 'Grafici Level 3 Overview shows Advanced + Custom stats');
+      app.setChartsHubView('player');
+      assert(getEl('chartsHubContainer').innerHTML.includes('Schiacciata Bonus'), 'Grafici Level 3 Player shows player advanced stats');
+      app.setChartsHubView('h2h');
+      assert(getEl('chartsHubContainer').innerHTML.includes('h2h-bar-row'), 'Grafici Level 3 H2H renders opposing bars + advanced comparison');
+      app.setChartsHubView('matches');
+      assert(getEl('chartsHubContainer').innerHTML.includes('Lakers'), 'Grafici Level 3 Matches renders individual match breakdown');
+
+      app.chartsBack();
+      assert.strictEqual(app.chartsNav.sportId, null, 'chartsBack steps Level 3 -> Level 2');
+      app.chartsBack();
+      assert.strictEqual(app.chartsNav.wsId, null, 'chartsBack steps Level 2 -> Level 1');
+
+      console.log('PASS 19: Official Sport Rules + Smart Search (37 sports) & 3-Level Grafici Hub (Advanced + Custom)');
+      console.log('\nALL 19 V9 TEST SUITES PASSED!');
     });
   });
 }).catch((err) => {

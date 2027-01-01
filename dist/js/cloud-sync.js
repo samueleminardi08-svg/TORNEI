@@ -56,6 +56,7 @@
     this._userChannel = null;
     this._applyingRemote = false;
     this._initialized = false;
+    this._analyticsCache = {};
     var initParams = (this.cloud && this.cloud.initialAuthParams) || {};
     this._pendingPasswordRecovery = !!(initParams.isRecovery && !initParams.error && !initParams.errorCode);
     this._initialAuthParams = initParams;
@@ -407,6 +408,7 @@
       self.pendingInvites = [];
       self.blockedUserIds = [];
       self.blockedUsers = [];
+      self._analyticsCache = {};
       self._initialized = false;
       self.app.onAuthChanged(false);
     });
@@ -777,6 +779,7 @@
         });
       }
       this.app.state = norm;
+      if (this._analyticsCache) delete this._analyticsCache[this.activeWorkspace || 'personal'];
       safeSet(this.getCacheKey(), JSON.stringify(norm));
       this.app.render();
       if (this.app.fullscreenMatchId != null) this.app.renderFullscreen();
@@ -1044,6 +1047,7 @@
       } else if (data.ok) {
         self.liveVersion = Number(data.version || (self.liveVersion + 1));
       }
+      if (self._analyticsCache) delete self._analyticsCache[wsId];
       self.pendingSync = false;
       self._setRealtimeStatus('live');
     }).catch(function(err) {
@@ -1077,6 +1081,7 @@
     }).select('id').single().then(function(res) {
       if (res.error) throw res.error;
       if (res.data && res.data.id) entry.cloudId = res.data.id;
+      if (self._analyticsCache) delete self._analyticsCache[wsId];
       return self.flushSync(true);
     }).catch(function(err) {
       console.error('Archive team tournament error', err);
@@ -1179,6 +1184,7 @@
         self.pendingSync = false;
         self._setRealtimeStatus('live');
         safeSet(self.getCacheKey(wsId), JSON.stringify(cleanState));
+        if (self._analyticsCache) delete self._analyticsCache[wsId];
         return { ok: true, workspace: wsId, cleanState: cleanState };
       })
       .catch(function(err) {
@@ -1417,6 +1423,118 @@
         return { ok: true };
       });
     });
+  };
+
+  // ===== READ-ONLY MULTI-TEAM ANALYTICS LOADER (FOR GRAFICI TAB) =====
+  CloudSync.prototype._summarizeAnalyticsData = function(wsId, name, avatarUrl, isPersonal, stateObj, historyArr) {
+    var hist = Array.isArray(historyArr) ? historyArr : [];
+    var activeMatches = (stateObj && Array.isArray(stateObj.matches)) ? stateObj.matches : [];
+    var playedActive = activeMatches.filter(function(m) { return m && m.played && !m.isByeAuto; });
+    var activeSport = (stateObj && stateObj.isTournamentActive && stateObj.sport) ? stateObj.sport : null;
+    var sportsMap = {};
+    var totalMatches = 0;
+
+    hist.forEach(function(t) {
+      var sp = t.sport || 'mini_tennis';
+      sportsMap[sp] = true;
+      var cnt = Array.isArray(t.matches) ? t.matches.filter(function(m) { return m && !m.isByeAuto; }).length : (t.matchesCount || 0);
+      totalMatches += cnt;
+    });
+    if (playedActive.length > 0) {
+      var spAct = activeSport || playedActive[0].sport || 'mini_tennis';
+      sportsMap[spAct] = true;
+      totalMatches += playedActive.length;
+    }
+
+    return {
+      wsId: wsId,
+      name: name,
+      avatarUrl: avatarUrl || null,
+      isPersonal: !!isPersonal,
+      history: hist,
+      activeMatches: activeMatches,
+      activeSport: activeSport,
+      activeTournamentName: (stateObj && stateObj.tournamentName) ? stateObj.tournamentName : '',
+      activeSportConfig: (stateObj && stateObj.sportConfig) ? stateObj.sportConfig : null,
+      activePlayers: (stateObj && Array.isArray(stateObj.players)) ? stateObj.players : [],
+      isTournamentActive: !!(stateObj && stateObj.isTournamentActive),
+      sportsCount: Object.keys(sportsMap).length,
+      tournamentsCount: hist.length + (playedActive.length > 0 ? 1 : 0),
+      matchesCount: totalMatches,
+      hasData: hist.length > 0 || playedActive.length > 0
+    };
+  };
+
+  CloudSync.prototype.loadWorkspaceAnalyticsData = function(wsId, forceRefresh) {
+    var self = this;
+    wsId = wsId || 'personal';
+    var isPers = wsId === 'personal';
+    var team = !isPers ? this.teams.find(function(t) { return t.id === wsId; }) : null;
+    var wsName = isPers ? tMsg('ws_personal', 'Spazio Personale') : (team ? team.name : 'TEAM');
+    var wsAvatar = isPers ? (this.profile && this.profile.avatar_url) : (team && team.avatar_url);
+
+    // Active workspace or offline/guest uses live app state directly
+    if (!this.sb || !this.isAuthenticated() || wsId === this.activeWorkspace) {
+      var liveSnap = this._summarizeAnalyticsData(wsId, wsName, wsAvatar, isPers, this.app.state, this.app.state.history);
+      this._analyticsCache[wsId] = liveSnap;
+      return Promise.resolve(liveSnap);
+    }
+
+    if (!forceRefresh && this._analyticsCache && this._analyticsCache[wsId]) {
+      return Promise.resolve(this._analyticsCache[wsId]);
+    }
+
+    if (isPers) {
+      return this.sb
+        .from('personal_state')
+        .select('state_json, history_json')
+        .eq('user_id', this.user.id)
+        .maybeSingle()
+        .then(function(res) {
+          var sj = (res && res.data && res.data.state_json) ? res.data.state_json : {};
+          var hj = (res && res.data && Array.isArray(res.data.history_json)) ? res.data.history_json : [];
+          var out = self._summarizeAnalyticsData('personal', wsName, wsAvatar, true, sj, hj);
+          self._analyticsCache['personal'] = out;
+          return out;
+        })
+        .catch(function() {
+          var cachedRaw = safeGet(self.getCacheKey('personal'));
+          var parsed = {};
+          try { if (cachedRaw) parsed = JSON.parse(cachedRaw); } catch(e) {}
+          return self._summarizeAnalyticsData('personal', wsName, wsAvatar, true, parsed, parsed.history || []);
+        });
+    }
+
+    return Promise.all([
+      this.sb.from('team_live_state').select('state_json').eq('team_id', wsId).maybeSingle(),
+      this.sb.from('team_tournaments').select('*').eq('team_id', wsId).order('created_at', { ascending: false })
+    ]).then(function(results) {
+      var sj = (results[0] && results[0].data && results[0].data.state_json) ? results[0].data.state_json : {};
+      var rows = (results[1] && Array.isArray(results[1].data)) ? results[1].data : [];
+      var hist = rows.map(function(r) { return self._mapTournamentRowToHistory(r); });
+      var out = self._summarizeAnalyticsData(wsId, wsName, wsAvatar, false, sj, hist);
+      self._analyticsCache[wsId] = out;
+      return out;
+    }).catch(function() {
+      var cachedRaw = safeGet(self.getCacheKey(wsId));
+      var parsed = {};
+      try { if (cachedRaw) parsed = JSON.parse(cachedRaw); } catch(e) {}
+      return self._summarizeAnalyticsData(wsId, wsName, wsAvatar, false, parsed, parsed.history || []);
+    });
+  };
+
+  CloudSync.prototype.loadAllWorkspacesAnalyticsSummary = function(forceRefresh) {
+    var self = this;
+    if (!this.isAuthenticated()) {
+      return this.loadWorkspaceAnalyticsData('personal', forceRefresh).then(function(pers) {
+        return [pers];
+      });
+    }
+    var reqs = (this.teams || []).map(function(t) {
+      return self.loadWorkspaceAnalyticsData(t.id, forceRefresh);
+    });
+    reqs.push(this.loadWorkspaceAnalyticsData('personal', forceRefresh));
+    return Promise.all(reqs);
   };
 
   global.CloudSync = CloudSync;
